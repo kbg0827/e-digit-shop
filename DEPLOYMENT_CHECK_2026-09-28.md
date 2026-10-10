@@ -1,0 +1,35 @@
+# Contrôle de pré-déploiement backend — 28 septembre 2026
+
+Contrôle du code local et lecture seule du panneau d'hébergement. La session AwardSpace a confirmé la présence du dossier `/home/www/e-digitshop.onlinewebshop.net`, des bases listées, de PHP 8.4.26 et de MySQL 8.0 ; aucune base ni donnée de client n'a été ouverte ou modifiée. Les valeurs privées de `php-api/.env` n'ont pas été imprimées.
+
+## Résultat
+
+**Publication suspendue : sauvegarde distante non obtenue.** Le code et le paquet final sont préparés localement, mais l'export SQL et le téléchargement des fichiers de production doivent d'abord être effectués par le propriétaire du compte. Une session du panneau AwardSpace est ouverte; le téléchargement distant par le navigateur automatisé a été refusé, et aucune autre méthode n'est utilisée pour contourner ce refus. Aucune migration ni publication n'a été faite. Le responsable du déploiement doit ensuite suivre `DEPLOYMENT.md`.
+
+| Contrôle | Résultat local | Conséquence |
+|---|---|---|
+| Configuration privée | Fichier local présent; clés nécessaires présentes. Validation `app_config()` réussie en mode production, URL HTTPS correspondant au domaine public, migrations automatiques désactivées par défaut, notifications désactivées. Nom de base `4771056_edigitshop`; utilisateur de base portant le même nom, conforme au [fonctionnement AwardSpace](https://www.awardspace.com/kb/database-manager/). Hash du code administrateur encore au format SHA-256 historique. | Conserver le fichier hors du paquet; planifier rotation vers `password_hash` salé. Confirmer dans le panneau que la configuration du serveur est bien celle réellement utilisée. |
+| Archive finale et constructeur | Le ZIP final `releases/edigit-shop-security-20260928.zip` a été reconstruit après la refonte : **279 entrées, 11 416 813 octets, SHA-256 `60FA7382C34F181466A7EC7CA8D3A874D47DD89875121B177CD2FA8762A4CF20`**. `.htaccess`, migration et CLI présents; `.env`, tests et diagnostic absents. Le constructeur fonctionne sous Windows PowerShell 5.1. | Ne publier que cette archive ou reconstruire et vérifier une nouvelle empreinte après tout changement applicatif. |
+| Patch final | `scripts/build-security-patch.ps1` conserve les octets binaires et teste avec `core.autocrlf=false`. Le patch final `releases/edigit-shop-security-20260928.patch` (SHA-256 `EE3471E0AE11F78E47DF5BE0BAFE720FA3E083201B8E0D8C3FC5B8B612465171`) a été appliqué contre l'archive source du 24 septembre, puis ses fichiers comparés octet par octet au ZIP final. | Facultatif; uniquement pour une installation correspondant exactement à l'archive source, ce qui n'est pas attesté pour le serveur. |
+| Migration | `CREATE TABLE IF NOT EXISTS testimonial_publication_consents` référence `testimonials` avec suppression en cascade; `UPDATE` idempotent met `approved=0` aux anciens avis sans preuve. Aucune preuve rétrospective n'est fabriquée. `scripts/migrate-security.php` refuse HTTP et `AUTO_MIGRATE=1`, puis marque la version. | Appliquer après sauvegarde SQL et avant remplacement de l'API. La sauvegarde préserve l'ancien état d'approbation administratif. Test MySQL réel non fait. |
+| MySQL local isolé | Aucun serveur/client MySQL ou MariaDB ni Docker détecté; ports locaux 3306/3307 sans instance confirmée. [AwardSpace interdit la connexion directe distante](https://www.awardspace.com/kb/database-manager/). | Droits CREATE/UPDATE/INSERT, clé étrangère et comportement SQL doivent être validés sur préproduction ou pendant la migration contrôlée. Ne pas utiliser la base de production comme simple banc de test. |
+| Accès CLI sur le plan Basic | [SSH indisponible sur Basic](https://www.awardspace.com/kb/ssh-mysql-import-export-sql-file/). Le [File Manager offre l'extraction ZIP aux comptes payants](https://www.awardspace.com/kb/file-manager-how-to-use/). | Appliquer la migration depuis le SQL de phpMyAdmin; le script PHP CLI reste utile sur un autre hébergement mais ne sera pas exécuté sur ce plan. |
+| Apache `.htaccess` | Routage `/api`, HTTPS sur domaine public, refus de `.env`, SQL/Markdown, `/scripts`, `/tests`, `/var` et `php-api/vendor`; en-têtes et contrôle cache présents. | Confirmer `AllowOverride`, `mod_rewrite`, `mod_headers` et syntaxe des directives sur l'hôte. Une directive non autorisée peut produire 500; des règles ignorées peuvent exposer les fichiers sensibles. |
+| Compatibilité PHP | `array_is_list` et autres signatures exigent PHP >=8.1. Le tableau de bord AwardSpace indique PHP 8.4.26 et MySQL 8.0 ; tests locaux effectués avec PHP portable 8.5.11, non avec le runtime hébergé. | Vérifier les extensions et le fonctionnement web réels ; l'accès CLI/SSH n'est pas disponible sur Basic. |
+
+## Procédure ordonnée
+
+1. Obtenir les accès autorisés au panneau et une fenêtre de maintenance. Identifier racine web et base réellement utilisée. Confirmer PHP >=8.1, `pdo_mysql`, `mbstring`, `openssl`, `mod_rewrite`, `mod_headers` et `.htaccess` actif.
+2. Exporter la base et télécharger les fichiers actuels avec configuration privée; garder les deux sauvegardes hors de la racine web. Noter heure, taille et empreintes.
+3. Construire l'archive complète depuis les sources finales par `scripts/build-production.ps1`; contrôler liste, exclusions et empreinte. Utiliser le patch uniquement si le serveur correspond exactement à l'archive source du patch.
+4. Sur AwardSpace Basic, sélectionner la base `4771056_edigitshop` dans phpMyAdmin et appliquer le SQL de la migration seule; la méthode CLI distante n'est pas disponible. Vérifier la nouvelle table et la désapprobation des anciens avis sans preuve avant changement d'API.
+5. Publier le frontend et le backend ensemble, en conservant le `.env` serveur. Valider les routes GET et les refus des chemins privés; vérifier les journaux. Faire les tests de soumission sur une préproduction isolée.
+6. Si échec, maintenir les écritures fermées et restaurer fichiers/base suivant `DEPLOYMENT.md`; si l'ancienne base SQL revient, empêcher explicitement le réaffichage d'anciens témoignages sans consentement.
+
+## Blocages et limites non résolus
+
+- La sauvegarde des fichiers de production et l'export MySQL n'ont pas encore été fournis par le propriétaire après refus d'autorisation de téléchargement via le navigateur automatisé. Ce refus n'a pas été contourné. Aucune publication ni migration réelle n'a été faite.
+- Le panneau indique PHP 8.4.26 et MySQL 8.0, mais les extensions, modules Apache, règles `AllowOverride`, permissions SQL et stockage temporaire n'ont pas été vérifiés ; aucun PHP CLI/SSH sur Basic.
+- Migration et flux de commandes non vérifiés sur MySQL réel. Les tests PHP locaux contrôlent les fonctions de sécurité et l'ordre des instructions de migration, pas le moteur SQL hébergé.
+- `php-api/.env` contient encore un hash administrateur SHA-256 non salé; la compatibilité a été conservée pour éviter un verrouillage. Planifier une rotation du code et du hash en privé.
+- Aucune notification ni commande réelle n'a été émise. SMTP/CallMeBot exigent des vérifications séparées avec données de test autorisées.

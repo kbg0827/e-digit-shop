@@ -1,0 +1,107 @@
+/* Light motion for the storefront. Content stays visible when JavaScript is unavailable. */
+@media (prefers-reduced-motion: no-preference) {
+    .ed-motion-enabled .ed-reveal {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+        transition: opacity 560ms ease, transform 560ms cubic-bezier(.2, .7, .2, 1);
+        transition-delay: var(--ed-motion-delay, 0ms);
+    }
+
+    .ed-motion-enabled .ed-reveal.ed-reveal-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    .ed-motion-enabled .bzz-hero-copy.ed-reveal {
+        transform: translate3d(-20px, 0, 0);
+    }
+
+    .ed-motion-enabled .bzz-hero-stage.ed-reveal {
+        transform: translate3d(20px, 0, 0);
+    }
+
+    .ed-motion-enabled .bzz-hero-copy.ed-reveal-visible,
+    .ed-motion-enabled .bzz-hero-stage.ed-reveal-visible {
+        transform: none;
+    }
+
+    /* Product cards retain their existing hover lift while fading into view. */
+    .ed-motion-enabled .bzz-product-card.ed-reveal {
+        transform: none;
+        transition: opacity 560ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+        transition-delay: var(--ed-motion-delay, 0ms), 0ms, 0ms, 0ms;
+    }
+
+    .ed-motion-enabled .bzz-product-card.ed-reveal-visible:hover {
+        transform: translateY(-6px);
+    }
+
+    .bzz-product-action,
+    .bzz-card-cart,
+    .bzz-primary-link,
+    .bzz-secondary-link,
+    .site-btn,
+    .primary-btn {
+        transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .bzz-product-action:active,
+    .bzz-card-cart:active,
+    .bzz-primary-link:active,
+    .bzz-secondary-link:active,
+    .site-btn:active,
+    .primary-btn:active {
+        transform: scale(.97);
+    }
+
+    .ed-cart-tap {
+        animation: ed-cart-tap 360ms cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .ed-cart-count-pop {
+        animation: ed-cart-count-pop 440ms cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .bzz-checkout-success {
+        animation: ed-confirm-in 420ms cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    #bzz-toast.active {
+        animation: ed-toast-in 420ms cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    @keyframes ed-cart-tap {
+        0%, 100% { transform: scale(1); }
+        45% { transform: scale(.91); }
+        72% { transform: scale(1.06); }
+    }
+
+    @keyframes ed-cart-count-pop {
+        0%, 100% { transform: scale(1); }
+        55% { transform: scale(1.28); }
+    }
+
+    @keyframes ed-confirm-in {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes ed-toast-in {
+        from { opacity: 0; transform: translate(-50%, 12px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ed-reveal,
+    .ed-reveal-visible,
+    .ed-cart-tap,
+    .ed-cart-count-pop,
+    .bzz-checkout-success,
+    #bzz-toast.active {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

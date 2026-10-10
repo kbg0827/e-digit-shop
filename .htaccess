@@ -1,0 +1,124 @@
+Options -Indexes
+ServerSignature Off
+RewriteEngine On
+
+# Git history must never be served when this working copy is a web root.
+RewriteRule (^|/)\.git(?:/|$) - [F,L,NC]
+
+# Canonical public host only: local HTTP previews remain available.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?e-digitshop\.onlinewebshop\.net(?::80)?$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://e-digitshop.onlinewebshop.net%{REQUEST_URI} [R=308,L,NE]
+
+RewriteCond %{HTTP_HOST} ^www\.e-digitshop\.onlinewebshop\.net$ [NC]
+RewriteRule ^ https://e-digitshop.onlinewebshop.net%{REQUEST_URI} [R=301,L,NE]
+
+# Redirect only URLs requested by the visitor; internal PHP rewrites stay internal.
+RewriteCond %{THE_REQUEST} \s/+index\.php(?:[?\s]) [NC]
+RewriteRule ^index\.php$ / [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+shop\.php(?:[?\s]) [NC]
+RewriteRule ^shop\.php$ /boutique [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+(?:robots|sitemap)\.php(?:[?\s]) [NC]
+RewriteRule ^robots\.php$ /robots.txt [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+(?:robots|sitemap)\.php(?:[?\s]) [NC]
+RewriteRule ^sitemap\.php$ /sitemap.xml [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+(?:contact|a-propos|formations|consultations|consultation|livres-ebooks|annonces|livraison-retours|mentions-legales|confidentialite|conditions-vente|conditions-utilisation|cookies)\.php(?:[?\s]) [NC]
+RewriteRule ^(contact|a-propos|formations|consultations|consultation|livres-ebooks|annonces|livraison-retours|mentions-legales|confidentialite|conditions-vente|conditions-utilisation|cookies)\.php$ /$1 [R=301,L,NE]
+RewriteRule ^(produit/[a-z0-9-]+|categorie/[a-z0-9-]+)/+$ /$1 [R=301,L,NE,NC]
+RewriteRule ^(boutique|contact|a-propos|formations|consultations|consultation|livres-ebooks|annonces|livraison-retours|mentions-legales|confidentialite|conditions-vente|conditions-utilisation|cookies)/+$ /$1 [R=301,L,NE,NC]
+
+ErrorDocument 404 /404.php
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml image/svg+xml application/manifest+json
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 day"
+    ExpiresByType application/javascript "access plus 1 day"
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/webp "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 7 days"
+    ExpiresByType font/woff2 "access plus 30 days"
+</IfModule>
+<Files "service-worker.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache"
+    </IfModule>
+</Files>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Cross-Origin-Resource-Policy "same-origin"
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+</IfModule>
+
+# PHP sends a per-response CSP nonce; never overwrite it at the Apache layer.
+<FilesMatch "\.(html|css|js|json|svg|webmanifest)$">
+    <IfModule mod_headers.c>
+        Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self'; manifest-src 'self'; worker-src 'self'"
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_mime.c>
+    AddType application/javascript .js
+    AddType text/css .css
+    AddType application/json .json
+    AddType application/manifest+json .webmanifest
+    AddType image/svg+xml .svg
+    AddType font/woff .woff
+    AddType font/woff2 .woff2
+</IfModule>
+
+<FilesMatch "^(account|admin|checkout|login|register)\.php$">
+    <IfModule mod_headers.c>
+        Header always set Cache-Control "no-store, private"
+    </IfModule>
+</FilesMatch>
+
+# Never expose dotfiles, production diagnostics, deployment material, OneDrive
+# conflict copies, or PHP modules that are only meant to be included internally.
+<FilesMatch "(^\.|^edigit-diagnostic\.php$|^edigit-update-.*\.zip$|^DEPLOYMENT\.md$|^MISE_EN_LIGNE-.*\.txt$|-DESKTOP-KDHL5IC\.|^(config|db|helpers|catalog|accounts|orders|favorites|submissions|notifications|validation|analytics|router)\.php$|\.sql$)">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "(?i)\.(md|log|bak|old|orig|ini|sqlite3?|zip|patch)$|^env\.">
+    Require all denied
+</FilesMatch>
+
+# Historical deployment folders are kept locally for recovery, but must never
+# become alternate public entry points.
+RewriteRule ^(?:_deploy_edigit_update_|_remote_backup_)(?:.*)$ - [F,L,NC]
+RewriteRule ^(?:scripts|tests)(?:/|$) - [F,L,NC]
+RewriteRule ^includes(?:/|$) - [F,L,NC]
+RewriteRule ^php-api/vendor(?:/|$) - [F,L,NC]
+RewriteRule ^(?:js/jquery-3\.3\.1\.min\.js|js/jquery-ui\.min\.js|css/jquery-ui\.min\.css|js/bootstrap\.min\.js|css/bootstrap\.min\.css)$ - [F,L,NC]
+RewriteRule ^(?:js/jquery\.magnific-popup\.min\.js|css/magnific-popup\.css)$ - [F,L,NC]
+RewriteRule ^(?:var|releases)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:AUDIT_|CORRECTIONS_).*\.md$ - [F,L,NC]
+
+# Local and production clean URLs.
+RewriteRule ^api(?:/(.*))?$ php-api/index.php [L,QSA,NC]
+RewriteRule ^produit/([a-z0-9-]+)/?$ product-details.php?product=$1 [L,QSA,NC]
+RewriteRule ^categorie/([a-z0-9-]+)/?$ categorie.php [L,QSA,NC]
+RewriteRule ^boutique/?$ shop.php [L,QSA,NC]
+RewriteRule ^contact/?$ contact.php [L,QSA,NC]
+RewriteRule ^a-propos/?$ a-propos.php [L,QSA,NC]
+RewriteRule ^formations/?$ formations.php [L,QSA,NC]
+RewriteRule ^consultations/?$ consultations.php [L,QSA,NC]
+RewriteRule ^consultation/?$ consultation.php [L,QSA,NC]
+RewriteRule ^livres-ebooks/?$ livres-ebooks.php [L,QSA,NC]
+RewriteRule ^annonces/?$ annonces.php [L,QSA,NC]
+RewriteRule ^livraison-retours/?$ livraison-retours.php [L,QSA,NC]
+RewriteRule ^mentions-legales/?$ mentions-legales.php [L,QSA,NC]
+RewriteRule ^confidentialite/?$ confidentialite.php [L,QSA,NC]
+RewriteRule ^conditions-vente/?$ conditions-vente.php [L,QSA,NC]
+RewriteRule ^conditions-utilisation/?$ conditions-utilisation.php [L,QSA,NC]
+RewriteRule ^cookies/?$ cookies.php [L,QSA,NC]
+RewriteRule ^robots\.txt$ robots.php [L,QSA,NC]
+RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA,NC]

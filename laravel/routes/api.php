@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\StoreController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', [StoreController::class, 'health']);
+Route::get('/catalog', [StoreController::class, 'catalog']);
+Route::get('/testimonials', [StoreController::class, 'testimonials']);
+Route::post('/testimonials', [StoreController::class, 'submitTestimonial']);
+Route::post('/orders', [StoreController::class, 'createOrder']);
+Route::post('/formation/inscription', [StoreController::class, 'submitFormation']);
+Route::post('/consultation/demande', [StoreController::class, 'submitConsultation']);
+Route::post('/auth/register', [StoreController::class, 'register']);
+Route::post('/auth/login', [StoreController::class, 'login']);
+Route::post('/auth/logout', [StoreController::class, 'logout']);
+Route::get('/account', [StoreController::class, 'account']);
+Route::put('/account', [StoreController::class, 'updateAccount']);
+Route::get('/favorites', [StoreController::class, 'favorites']);
+Route::post('/favorites', [StoreController::class, 'addFavorite']);
+Route::delete('/favorites/{productId}', [StoreController::class, 'removeFavorite']);
+Route::post('/analytics/pageview', [StoreController::class, 'pageview']);
+
+Route::get('/admin/status', [AdminController::class, 'status']);
+Route::post('/admin/register', [AdminController::class, 'register']);
+Route::post('/admin/login', [AdminController::class, 'login']);
+Route::post('/admin/logout', [AdminController::class, 'logout']);
+Route::get('/admin/session', [AdminController::class, 'session']);
+Route::get('/admin/maintenance', [AdminController::class, 'maintenance']);
+Route::put('/admin/maintenance', [AdminController::class, 'updateMaintenance']);
+Route::get('/admin/analytics', [AdminController::class, 'analytics']);
+Route::get('/admin/catalog', [AdminController::class, 'catalog']);
+Route::get('/admin/orders', [AdminController::class, 'orders']);
+Route::put('/admin/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
+Route::get('/admin/testimonials', [AdminController::class, 'testimonials']);
+Route::put('/admin/testimonials/{id}', [AdminController::class, 'updateTestimonial']);
+Route::delete('/admin/testimonials/{id}', [AdminController::class, 'deleteTestimonial']);
+Route::post('/admin/import', [AdminController::class, 'import']);
+Route::post('/admin/products/reset', [AdminController::class, 'resetProducts']);
+Route::post('/admin/products', [AdminController::class, 'createProduct']);
+Route::put('/admin/products/{id}', [AdminController::class, 'updateProduct']);
+Route::delete('/admin/products/{id}', [AdminController::class, 'deleteProduct']);
+Route::post('/admin/products/{id}/stock-adjustments', [InventoryController::class, 'adjust']);
+Route::get('/admin/products/{id}/stock-movements', [InventoryController::class, 'movements']);
+Route::post('/admin/discounts', [AdminController::class, 'createDiscount']);
+Route::put('/admin/discounts/{code}', [AdminController::class, 'updateDiscount']);
+Route::delete('/admin/discounts/{code}', [AdminController::class, 'deleteDiscount']);
+Route::get('/admin/formation-inscriptions', [AdminController::class, 'formations']);
+Route::delete('/admin/formation-inscriptions/{id}', [AdminController::class, 'deleteFormation']);
+Route::get('/admin/consultations', [AdminController::class, 'consultations']);
+Route::delete('/admin/consultations/{id}', [AdminController::class, 'deleteConsultation']);
