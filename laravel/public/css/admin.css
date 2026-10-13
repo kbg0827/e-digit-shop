@@ -156,6 +156,10 @@ table caption { text-align: left; padding: 12px 0; color: var(--admin-muted); }
 .bzz-admin-order-form fieldset label:has([type=checkbox]) { display: flex; align-items: start; font-weight: 500; }
 .bzz-admin-order-form legend { width: auto; padding: 0 6px; font-size: 12px; font-weight: 600; }
 .bzz-admin-order-form > button { justify-self: start; background: var(--admin-blue); color: #fff; }
+.bzz-admin-order-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+.bzz-admin-payment { min-width: 0; overflow-wrap: anywhere; }
+.bzz-admin-payment p { margin: 8px 0 14px; font-size: 12px; }
+.bzz-admin-payment button { background: var(--admin-blue); color: #fff; }
 .bzz-admin-order-history, .bzz-admin-stock-panel { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--admin-line); }
 summary { cursor: pointer; color: var(--admin-blue); font-size: 12px; font-weight: 600; }
 .bzz-admin-stock-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 12px; margin: 16px 0; }

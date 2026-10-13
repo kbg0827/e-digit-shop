@@ -6,6 +6,7 @@ use App\Services\NotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class PaymentReceiptTest extends TestCase
@@ -38,7 +39,8 @@ class PaymentReceiptTest extends TestCase
     {
         $this->withSession(['admin_passcode_authorized' => true]);
         $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk()
-            ->assertJsonPath('order.paymentReceipt.number', 'RECU-ED-TEST-1');
+            ->assertJsonPath('order.paymentReceipt.number', 'RECU-ED-TEST-1')
+            ->assertJsonPath('order.paymentReceipt.emailStatus', 'pending');
         $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk();
         $this->assertDatabaseCount('order_payment_receipts', 1);
         $this->assertDatabaseCount('notification_outbox', 1);
@@ -48,6 +50,65 @@ class PaymentReceiptTest extends TestCase
         $this->assertStringContainsString('50.00 USD', $sent->getTextBody());
         $this->assertStringContainsString('TX-TEST-1', $sent->getTextBody());
         $this->assertSame(0, app(NotificationService::class)->process()['processed']);
+        $this->getJson('/api/admin/orders')->assertOk()
+            ->assertJsonPath('orders.0.paymentReceipt.emailStatus', 'sent');
+    }
+
+    #[TestWith([null])]
+    #[TestWith([''])]
+    #[TestWith(['invalid-email'])]
+    public function test_payment_is_recorded_without_a_deliverable_email(?string $email): void
+    {
+        DB::table('orders')->where('id', 1)->update(['email' => $email]);
+        $this->withSession(['admin_passcode_authorized' => true]);
+
+        $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk()
+            ->assertJsonPath('order.paymentReceipt.number', 'RECU-ED-TEST-1')
+            ->assertJsonPath('order.paymentReceipt.emailStatus', 'missing_email');
+
+        $this->assertDatabaseHas('order_payment_receipts', ['order_id' => 1, 'amount' => 50, 'recipient' => '']);
+        $this->assertDatabaseHas('order_status_history', ['order_id' => 1, 'note' => 'Paiement vérifié manuellement : RECU-ED-TEST-1']);
+        $this->assertDatabaseCount('notification_outbox', 0);
+        $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk();
+        $this->assertDatabaseCount('order_payment_receipts', 1);
+        $this->assertDatabaseCount('order_status_history', 1);
+    }
+
+    public function test_disabled_notifications_defer_the_receipt_without_blocking_payment(): void
+    {
+        config(['services.edigit.notifications_enabled' => false]);
+        $this->withSession(['admin_passcode_authorized' => true]);
+
+        $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk()
+            ->assertJsonPath('order.paymentReceipt.emailStatus', 'paused')
+            ->assertJsonPath('order.paymentEmailEnabled', false);
+
+        $this->assertDatabaseCount('order_payment_receipts', 1);
+        $this->assertDatabaseHas('notification_outbox', ['type' => 'payment_receipt', 'status' => 'pending', 'attempts' => 0]);
+        $this->assertSame(['processed' => 0, 'failed' => 0, 'disabled' => true], app(NotificationService::class)->process());
+        app(NotificationService::class)->enqueue('order', ['number' => 'DISABLED-NOTIFICATION']);
+        $this->assertDatabaseCount('notification_outbox', 1);
+
+        config(['services.edigit.notifications_enabled' => true]);
+        $this->assertSame(1, app(NotificationService::class)->process()['processed']);
+        $this->assertDatabaseHas('notification_outbox', ['type' => 'payment_receipt', 'status' => 'sent']);
+        $this->assertSame('client@example.test', Mail::mailer()->getSymfonyTransport()->messages()->first()->getOriginalMessage()->getTo()[0]->getAddress());
+    }
+
+    public function test_email_failure_does_not_undo_payment_or_create_a_duplicate_receipt(): void
+    {
+        $this->withSession(['admin_passcode_authorized' => true]);
+        $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk();
+        Mail::shouldReceive('raw')->once()->andThrow(new \RuntimeException('Test transport unavailable'));
+
+        $this->assertSame(1, app(NotificationService::class)->process()['failed']);
+
+        $this->assertDatabaseHas('notification_outbox', ['type' => 'payment_receipt', 'status' => 'retry']);
+        $this->putJson('/api/admin/orders/1/status', $this->payment())->assertOk()
+            ->assertJsonPath('order.paymentReceipt.emailStatus', 'pending');
+        $this->assertDatabaseCount('order_payment_receipts', 1);
+        $this->assertDatabaseCount('notification_outbox', 1);
+        $this->assertDatabaseCount('order_status_history', 1);
     }
 
     public function test_invalid_payments_are_rejected_without_creating_receipts(): void

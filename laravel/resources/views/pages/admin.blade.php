@@ -18,7 +18,7 @@
 
     <link rel="stylesheet" href="css/fonts-local.css?v=20260928-security1">
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
-    <link rel="stylesheet" href="css/admin.css?v=20261005-maintenance1" type="text/css">
+    <link rel="stylesheet" href="css/admin.css?v=20261013-payment1" type="text/css">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
@@ -335,7 +335,7 @@
 
     <script src="js/bzzworld-products.js?v=20260928-security1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/edigit-admin.js?v=20261005-maintenance1"></script>
+    <script src="js/edigit-admin.js?v=20261013-payment1"></script>
 </body>
 
 </html>

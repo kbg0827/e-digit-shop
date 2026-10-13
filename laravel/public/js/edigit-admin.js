@@ -664,6 +664,40 @@
         }).join("") : '<div class="bzz-admin-empty">Aucune demande de consultation.</div>';
     }
 
+    function renderOrderPayment(order) {
+        var receipt = order.paymentReceipt;
+        if (receipt) {
+            var emailLabels = {
+                missing_email: "Reçu enregistré. Aucun email envoyé : adresse client absente ou invalide.",
+                paused: "Reçu enregistré. Envoi en attente de la réactivation des notifications email.",
+                pending: "Reçu enregistré. Email en attente d’envoi ou de nouvelle tentative.",
+                sent: "Reçu envoyé par email.",
+                failed: "Paiement enregistré. Échec de l’envoi du reçu : contactez le responsable du site.",
+                unknown: "Reçu enregistré. État de l’envoi par email indisponible."
+            };
+            return '<section class="bzz-admin-payment" role="status"><h4>Paiement validé</h4><p><strong>' +
+                escapeHtml(receipt.number) + '</strong> · ' + escapeHtml(receipt.amount + ' ' + receipt.currency) +
+                '</p><p>' + escapeHtml(emailLabels[receipt.emailStatus] || emailLabels.unknown) + '</p></section>';
+        }
+        var reason = order.status === "annulee" ? "Commande annulée : validation du paiement indisponible." :
+            (order.containsQuote ? "Commande sur devis : le montant définitif doit être établi avant validation." :
+                (!(Number(order.total) > 0) ? "Aucun montant positif à encaisser pour cette commande." : ""));
+        if (reason) {
+            return '<section class="bzz-admin-payment"><h4>Paiement non validable</h4><p>' + escapeHtml(reason) + '</p></section>';
+        }
+        var emailNotice = !(order.customer || {}).email ?
+            "Sans email client : le paiement et le reçu seront enregistrés, sans envoi par email." :
+            (order.paymentEmailEnabled === false ? "Notifications email désactivées : le paiement sera enregistré et le reçu attendra leur réactivation." :
+                "Le paiement sera enregistré et le reçu sera mis en attente d’envoi par email.");
+        return '<form class="bzz-admin-payment bzz-admin-order-form" data-payment-confirm="' + escapeHtml(String(order.id)) + '">' +
+            '<input type="hidden" name="status" value="' + escapeHtml(order.status) + '">' +
+            '<fieldset><legend>Paiement à valider</legend><p>' + escapeHtml(emailNotice) + '</p>' +
+            '<label>Montant reçu (USD)<input name="paymentAmount" type="number" min="0.01" step="0.01" required value="' + escapeHtml(String(order.total)) + '"></label>' +
+            '<label>Moyen de paiement<select name="paymentMethod" required><option>Mobile Money</option><option>Virement bancaire</option><option>Espèces</option><option>Autre</option></select></label>' +
+            '<label>Référence du paiement ou du justificatif<input name="paymentReference" type="text" required maxlength="160" placeholder="Transaction, reçu de caisse ou justificatif"></label>' +
+            '<button type="submit">Valider le paiement</button></fieldset></form>';
+    }
+
     function renderOrders() {
         var target = qs("#admin-orders");
         if (!target) return;
@@ -692,18 +726,13 @@
                             (entry.note ? '<p>' + escapeHtml(entry.note) + '</p>' : '') + '</li>';
                     }).join('') + '</ol></details>' : '') +
                 '</div>' +
-                '<form class="bzz-admin-product-actions bzz-admin-order-form" data-order-update="' + escapeHtml(String(order.id)) + '">' +
+                '<div class="bzz-admin-product-actions bzz-admin-order-actions"><form class="bzz-admin-order-form" data-order-update="' + escapeHtml(String(order.id)) + '">' +
                     '<label>Statut<select name="status" class="bzz-admin-status-select" required>' + options + '</select></label>' +
                     '<label>Transporteur<input name="carrier" type="text" maxlength="120" value="' + escapeHtml(order.carrier || '') + '" placeholder="Nom du transporteur"></label>' +
                     '<label>Numéro de suivi<input name="trackingNumber" type="text" maxlength="120" value="' + escapeHtml(order.trackingNumber || '') + '" placeholder="Référence de suivi"></label>' +
                     '<label>Note visible par le client<textarea name="note" rows="2" maxlength="500" placeholder="Information de suivi à communiquer au client"></textarea></label>' +
-                    (order.paymentReceipt ? '<p><strong>Paiement validé :</strong> ' + escapeHtml(order.paymentReceipt.number) + ' · ' + escapeHtml(order.paymentReceipt.amount + ' USD') + '</p>' : (order.status !== 'annulee' && !order.containsQuote && customer.email && Number(order.total) > 0 ?
-                        '<fieldset><legend>Validation manuelle du paiement</legend><label>Montant reçu (USD)<input name="paymentAmount" type="number" min="0.01" step="0.01" value="' + escapeHtml(String(order.total)) + '"></label>' +
-                        '<label>Moyen de paiement<select name="paymentMethod"><option>Mobile Money</option><option>Virement bancaire</option><option>Espèces</option><option>Autre</option></select></label>' +
-                        '<label>Référence du paiement<input name="paymentReference" type="text" maxlength="160" placeholder="Référence de transaction ou justificatif"></label>' +
-                        '<label><input name="confirmPayment" type="checkbox"> Je confirme avoir vérifié et reçu le paiement intégral. Envoyer le reçu au client.</label></fieldset>' : '')) +
                     '<button type="submit">Enregistrer le suivi</button>' +
-                '</form>' +
+                '</form>' + renderOrderPayment(order) + '</div>' +
             '</article>';
         }).join("") : '<div class="bzz-admin-empty">Aucune commande enregistrée.</div>';
     }
@@ -1228,31 +1257,44 @@
         });
 
         qs("#admin-orders").addEventListener("submit", function (event) {
-            var form = event.target.closest("[data-order-update]");
+            var form = event.target.closest("[data-order-update], [data-payment-confirm]");
             if (!form) return;
             event.preventDefault();
             var values = new FormData(form);
-            var confirmPayment = values.get("confirmPayment") === "on";
-            if (confirmPayment && !window.confirm("Confirmer la réception réelle du paiement intégral et envoyer le reçu au client ?")) return;
+            var confirmPayment = form.hasAttribute("data-payment-confirm");
             var button = form.querySelector('[type="submit"]');
             if (button.disabled) return;
+            if (confirmPayment && !window.confirm("Confirmez-vous avoir vérifié et reçu le paiement intégral de " + values.get("paymentAmount") + " USD ? Cette action enregistre le paiement.")) return;
+            var buttonLabel = button.textContent;
             button.disabled = true;
             button.textContent = "Enregistrement...";
-            api.admin.updateOrderStatus(form.getAttribute("data-order-update"), {
-                status: String(values.get("status") || ""),
-                carrier: String(values.get("carrier") || "").trim(),
-                trackingNumber: String(values.get("trackingNumber") || "").trim(),
-                note: String(values.get("note") || "").trim(),
-                confirmPayment: confirmPayment,
-                paymentAmount: Number(values.get("paymentAmount") || 0),
-                paymentMethod: String(values.get("paymentMethod") || ""),
-                paymentReference: String(values.get("paymentReference") || "").trim()
-            }).then(function () {
-                return refreshAdminRequests();
+            var payload = { status: String(values.get("status") || "") };
+            if (confirmPayment) {
+                Object.assign(payload, {
+                    confirmPayment: true,
+                    paymentAmount: Number(values.get("paymentAmount") || 0),
+                    paymentMethod: String(values.get("paymentMethod") || ""),
+                    paymentReference: String(values.get("paymentReference") || "").trim()
+                });
+            } else {
+                Object.assign(payload, {
+                    carrier: String(values.get("carrier") || "").trim(),
+                    trackingNumber: String(values.get("trackingNumber") || "").trim(),
+                    note: String(values.get("note") || "").trim()
+                });
+            }
+            api.admin.updateOrderStatus(form.getAttribute(confirmPayment ? "data-payment-confirm" : "data-order-update"), payload).then(function (data) {
+                if (data.order) {
+                    orders = orders.map(function (order) { return order.id === data.order.id ? data.order : order; });
+                    renderOrders();
+                    renderOverview();
+                } else {
+                    return refreshAdminRequests();
+                }
             }).catch(function (error) {
                 button.disabled = false;
-                button.textContent = "Enregistrer le suivi";
-                alert(error.message || "Impossible d'enregistrer le suivi de la commande.");
+                button.textContent = buttonLabel;
+                alert(error.message || (confirmPayment ? "Impossible de valider le paiement." : "Impossible d'enregistrer le suivi de la commande."));
             });
         });
 

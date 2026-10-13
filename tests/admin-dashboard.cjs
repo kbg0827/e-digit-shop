@@ -29,14 +29,15 @@ async function run() {
         }
     }
     page.on('pageerror', e => errors.push(e.message));
-    let analyticsFailure = false, requestFailure = false, maintenanceEnabled = false, maintenanceFailure = false;
+    let analyticsFailure = false, requestFailure = false, maintenanceEnabled = false, maintenanceFailure = false, paymentFailure = false;
     const writes = [];
     const long = 'DescriptionTrèsLongueSansEspaces'.repeat(6);
     const statuses = {nouvelle:'Nouvelle',confirmee:'Confirmée',livree:'Livrée',annulee:'Annulée'};
     const orders = [
         {id:901, number:'TEST-901', status:'nouvelle', total:125.50, createdAt:'2026-10-05 12:00:00', customer:{firstName:'Client',lastName:'De vérification',phone:'+243000000000',email:'test@example.test',city:'Kinshasa'}, items:[{name:long,quantity:2}],allowedStatuses:['nouvelle','confirmee','annulee'],notes:long,history:[],paymentReceipt:null},
         {id:900, number:'TEST-900', status:'livree', total:65,createdAt:'2026-10-04 12:00:00',customer:{firstName:'Test'},items:[],allowedStatuses:['livree'],paymentReceipt:{number:'TEST-RECU',amount:65,currency:'USD'}},
-        {id:899, number:'TEST-899', status:'annulee', total:9999,createdAt:'2026-10-03 12:00:00',customer:{firstName:'Test'},items:[],allowedStatuses:['annulee'],paymentReceipt:null}
+        {id:899, number:'TEST-899', status:'annulee', total:9999,createdAt:'2026-10-03 12:00:00',customer:{firstName:'Test'},items:[],allowedStatuses:['annulee'],paymentReceipt:null},
+        {id:898, number:'TEST-SANS-EMAIL', status:'confirmee', total:65,createdAt:'2026-10-13 12:00:00',customer:{firstName:'Sans email',email:''},items:[],allowedStatuses:['confirmee','annulee'],containsQuote:false,paymentReceipt:null,paymentEmailEnabled:false,carrier:'Transporteur conservé',trackingNumber:'SUIVI-TEST'}
     ];
     const products = catalog.products.map((p,i)=>({...p,quantity:i === 0 ? 2 : 20, lowStockThreshold:5}));
     const daily = Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,8,6+i)).toISOString().slice(0,10),views:[8,10,6,14,23,17,11,12,18,25][i%10]}));
@@ -52,6 +53,16 @@ async function run() {
                 maintenanceEnabled = request.postDataJSON().enabled;
             }
             data = {enabled:maintenanceEnabled};
+        }
+        else if (/\/orders\/\d+\/status$/.test(url) && request.method()==='PUT') {
+            const order = orders.find(o=>url.endsWith('/'+o.id+'/status'));
+            const payload = request.postDataJSON();
+            if (payload.confirmPayment) {
+                if (paymentFailure) return route.fulfill({status:503,json:{message:'Validation momentanément indisponible.'}});
+                order.paymentReceipt = {number:'RECU-'+order.number,amount:payload.paymentAmount,currency:'USD',emailStatus:order.customer.email ? 'pending' : 'missing_email'};
+            }
+            order.status = payload.status;
+            data = {order};
         }
         else if (url.endsWith('/status')) data = {setupRequired:false};
         else if (url.endsWith('/catalog')) data = {...catalog, products, discounts:[{code:'TEST10',type:'percent',value:10,note:long,active:true}]};
@@ -70,7 +81,7 @@ async function run() {
     });
     await page.goto(base+'/admin.php');
     await page.locator('#admin-total-products').filter({hasText:String(products.length)}).waitFor();
-    await page.locator('#admin-order-count').filter({hasText:'3'}).waitFor();
+    await page.locator('#admin-order-count').filter({hasText:'4'}).waitFor();
     await page.locator('#admin-audience-chart svg').waitFor({state:'attached'});
     check((await page.locator('#admin-revenue').textContent()).includes('65,00'), 'Revenue must only include confirmed payment receipts');
     const structure = await page.locator('[data-admin-view]').evaluateAll(nodes=>nodes.map(n=>({view:n.dataset.adminView,parent:n.parentElement.className})));
@@ -144,6 +155,47 @@ async function run() {
     await page.waitForTimeout(100);
     check(writes.some(w=>w.url.endsWith('/901/status')&&w.body.status==='confirmee'), 'Order tracking still calls the existing API');
     if (!legacy) {
+        check(!writes.find(w=>w.url.endsWith('/901/status')).body.confirmPayment, 'Saving tracking never confirms a payment');
+        const paymentForm = page.locator('[data-payment-confirm="898"]');
+        check(await paymentForm.isVisible(), 'An order without email can be paid');
+        check((await paymentForm.textContent()).includes('Sans email client'), 'Missing email has a clear explanation');
+        check(await page.locator('[data-payment-confirm="899"]').count()===0, 'Cancelled orders cannot be paid');
+        check((await page.locator('#admin-orders').textContent()).includes('Commande annulée :'), 'Cancelled orders explain the restriction');
+        check(await page.locator('[data-payment-confirm="900"]').count()===0, 'An existing receipt cannot be confirmed again');
+        const beforePayment = writes.length;
+        await paymentForm.getByRole('button',{name:'Valider le paiement'}).click();
+        check(writes.length===beforePayment, 'A missing payment reference prevents submission');
+        await paymentForm.locator('[name=paymentReference]').fill('CAISSE-TEST-898');
+        await paymentForm.locator('[name=paymentMethod]').selectOption('Espèces');
+        page.once('dialog', dialog=>dialog.dismiss());
+        await paymentForm.getByRole('button',{name:'Valider le paiement'}).click();
+        check(writes.length===beforePayment, 'Dismissing the confirmation sends no payment write');
+        paymentFailure = true;
+        const paymentError = new Promise(resolve=>{
+            page.once('dialog', async dialog=>{
+                check(dialog.type()==='confirm', 'Payment requires explicit confirmation');
+                await dialog.accept();
+                page.once('dialog', async errorDialog=>{
+                    check(errorDialog.message()==='Validation momentanément indisponible.', 'Payment failures show the server error');
+                    await errorDialog.dismiss();
+                    resolve();
+                });
+            });
+        });
+        await paymentForm.getByRole('button',{name:'Valider le paiement'}).click();
+        await paymentError;
+        check(await paymentForm.getByRole('button',{name:'Valider le paiement'}).isEnabled(), 'A failed payment can be retried');
+        paymentFailure = false;
+        page.once('dialog', dialog=>dialog.accept());
+        await paymentForm.getByRole('button',{name:'Valider le paiement'}).click();
+        await page.locator('#admin-orders').getByText('RECU-TEST-SANS-EMAIL',{exact:true}).waitFor();
+        check((await page.locator('#admin-orders').textContent()).includes('Aucun email envoyé'), 'Recorded payments without email do not claim email delivery');
+        check(await page.locator('[data-payment-confirm="898"]').count()===0, 'Successful validation removes the payment action');
+        const paymentWrite = writes.filter(w=>w.url.endsWith('/898/status')).at(-1);
+        assert.deepEqual(paymentWrite.body,{status:'confirmee',confirmPayment:true,paymentAmount:65,paymentMethod:'Espèces',paymentReference:'CAISSE-TEST-898'});
+        checks++;
+        check(await page.locator('[data-order-update="898"] [name=trackingNumber]').inputValue()==='SUIVI-TEST', 'Payment preserves delivery tracking');
+        await page.screenshot({path:path.join(output,'payment-confirmed-test.png'),fullPage:true});
         const toggle = page.locator('#admin-maintenance-toggle');
         check(await toggle.getAttribute('aria-checked')==='false', 'Maintenance starts disabled');
         const before = writes.length;

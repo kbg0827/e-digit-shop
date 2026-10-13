@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Mail;
 
 final class NotificationService
 {
-    public function enqueue(string $type, array $payload): void
+    public function enqueue(string $type, array $payload, bool $deferWhenDisabled = false): void
     {
-        if (! $this->enabled()) {
+        if (! $this->enabled() && ! $deferWhenDisabled) {
             return;
         }
         DB::table('notification_outbox')->insert([
@@ -92,7 +92,7 @@ final class NotificationService
         return ['processed' => $processed, 'failed' => $failed, 'disabled' => false];
     }
 
-    private function enabled(): bool
+    public function enabled(): bool
     {
         return filter_var(config('services.edigit.notifications_enabled', env('NOTIFICATIONS_ENABLED', false)), FILTER_VALIDATE_BOOLEAN);
     }

@@ -217,9 +217,6 @@ final class OrderService
         if ($order->status === 'annulee' || $order->contains_quote || (float) $order->total <= 0) {
             ApiSupport::fail(409, 'Le paiement ne peut pas être confirmé pour cette commande.');
         }
-        if (! filter_var($order->email, FILTER_VALIDATE_EMAIL)) {
-            ApiSupport::fail(400, 'Une adresse email client valide est nécessaire pour envoyer le reçu.');
-        }
         $amount = ApiSupport::number($input['paymentAmount'] ?? null);
         if ($amount === null || (int) round($amount * 100) !== (int) round((float) $order->total * 100)) {
             ApiSupport::fail(400, 'Le montant reçu doit correspondre au total de la commande en USD.');
@@ -229,22 +226,39 @@ final class OrderService
         if (! in_array($method, ['Mobile Money', 'Virement bancaire', 'Espèces', 'Autre'], true) || $reference === '') {
             ApiSupport::fail(400, 'Précisez le moyen de paiement et sa référence.');
         }
-        if (! filter_var(config('services.edigit.notifications_enabled', env('NOTIFICATIONS_ENABLED', false)), FILTER_VALIDATE_BOOLEAN)) {
-            ApiSupport::fail(409, 'Activez les notifications email avant de valider un paiement.');
-        }
+        $recipient = filter_var($order->email, FILTER_VALIDATE_EMAIL) ? (string) $order->email : '';
         $number = 'RECU-'.$order->order_number;
         $confirmedAt = ApiSupport::isoNow();
         DB::table('order_payment_receipts')->insert([
             'order_id' => $order->id, 'receipt_number' => $number, 'amount' => $amount,
             'currency' => 'USD', 'method' => $method, 'reference' => $reference,
-            'recipient' => $order->email, 'confirmed_by_admin_id' => $adminId, 'confirmed_at' => $confirmedAt,
+            'recipient' => $recipient, 'confirmed_by_admin_id' => $adminId, 'confirmed_at' => $confirmedAt,
         ]);
-        $this->notifications->enqueue('payment_receipt', $this->payload($order) + [
-            'recipient' => $order->email, 'receiptNumber' => $number, 'paidAmount' => $amount,
-            'paymentMethod' => $method, 'paymentReference' => $reference, 'paidAt' => $confirmedAt,
-            'customerName' => trim($order->first_name.' '.($order->last_name ?? '')),
-        ]);
+        if ($recipient !== '') {
+            $this->notifications->enqueue('payment_receipt', $this->payload($order) + [
+                'recipient' => $recipient, 'receiptNumber' => $number, 'paidAmount' => $amount,
+                'paymentMethod' => $method, 'paymentReference' => $reference, 'paidAt' => $confirmedAt,
+                'customerName' => trim($order->first_name.' '.($order->last_name ?? '')),
+            ], deferWhenDisabled: true);
+        }
         $this->recordHistory((int) $order->id, $order->status, $order->status, 'Paiement vérifié manuellement : '.$number, adminId: $adminId);
+    }
+
+    private function receiptEmailStatus(object $receipt): string
+    {
+        if (! filter_var($receipt->recipient, FILTER_VALIDATE_EMAIL)) {
+            return 'missing_email';
+        }
+        $status = DB::table('notification_outbox')->where('type', 'payment_receipt')
+            ->where('payload->receiptNumber', $receipt->receipt_number)->orderByDesc('id')->value('status');
+        if ($status === 'sent' || $status === 'failed') {
+            return $status;
+        }
+        if ($status === null) {
+            return 'unknown';
+        }
+
+        return $this->notifications->enabled() ? 'pending' : 'paused';
     }
 
     private function ordersFor(array $rows, bool $admin = false): array
@@ -294,6 +308,10 @@ final class OrderService
             'reference' => $receipt->reference, 'confirmedAt' => $receipt->confirmed_at,
         ] : null;
         if ($admin) {
+            $payload['paymentEmailEnabled'] = $this->notifications->enabled();
+            if ($receipt) {
+                $payload['paymentReceipt']['emailStatus'] = $this->receiptEmailStatus($receipt);
+            }
             $payload['allowedStatuses'] = array_merge([$row->status], self::TRANSITIONS[$row->status] ?? []);
             $payload['customerId'] = $row->customer_id === null ? null : (int) $row->customer_id;
             $payload['customer'] = [
