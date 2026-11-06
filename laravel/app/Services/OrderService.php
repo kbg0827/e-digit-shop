@@ -150,20 +150,13 @@ final class OrderService
             $totalBv += $lineBv ?? 0;
             $normalized[] = compact('product', 'quantity', 'price', 'lineTotal', 'bv', 'lineBv');
         }
-        $discountCode = ApiSupport::code(ApiSupport::text($input, 'discountCode'));
-        $discountAmount = 0.0;
-        if ($discountCode !== '') {
-            $discount = DB::table('discounts')->where('code', $discountCode)->where('active', 1)->first();
-            if ($discount) {
-                $value = (float) $discount->value;
-                $discountAmount = $discount->type === 'fixed' ? min($value, $subtotal) : min($subtotal * $value / 100, $subtotal);
-            } else {
-                $discountCode = '';
-            }
-        }
+        $pricing = app(PromotionService::class)->pricing($input, $marketId, $totalBv, $subtotal, $containsQuote);
+        $discountCode = $pricing['code'] ?: ($pricing['gifts'][0]['code'] ?? '');
+        $discountAmount = $pricing['amount'];
+        $promotionSnapshot = json_encode($pricing['snapshot'], JSON_UNESCAPED_UNICODE);
         $total = max(0, $subtotal - $discountAmount + (ApiSupport::number($settings['deliveryFee'] ?? null) ?? 0));
 
-        return DB::transaction(function () use ($currentCustomer, $firstName, $lastName, $email, $phone, $address1, $address2, $city, $country, $notes, $marketId, $discountCode, $discountAmount, $subtotal, $totalBv, $total, $containsQuote, $normalized): array {
+        return DB::transaction(function () use ($currentCustomer, $firstName, $lastName, $email, $phone, $address1, $address2, $city, $country, $notes, $marketId, $discountCode, $discountAmount, $subtotal, $totalBv, $total, $containsQuote, $normalized, $promotionSnapshot): array {
             $timestamp = ApiSupport::isoNow();
             if ($currentCustomer) {
                 DB::table('customers')->where('id', $currentCustomer->id)->update([
@@ -179,7 +172,7 @@ final class OrderService
                 'market_id' => $marketId, 'discount_code' => $discountCode ?: null,
                 'discount_amount' => $discountAmount, 'subtotal' => $subtotal, 'total_bv' => $totalBv,
                 'total' => $total, 'contains_quote' => $containsQuote, 'status' => 'nouvelle',
-                'notes' => $notes, 'created_at' => $timestamp,
+                'notes' => $notes, 'created_at' => $timestamp, 'promotion_snapshot' => $promotionSnapshot,
             ]);
             $number = 'ED'.gmdate('Ymd').'-'.str_pad((string) $id, 5, '0', STR_PAD_LEFT);
             DB::table('orders')->where('id', $id)->update(['order_number' => $number]);
@@ -286,6 +279,7 @@ final class OrderService
         $payload = [
             'id' => (int) $row->id, 'number' => $row->order_number, 'status' => $row->status,
             'market' => $row->market_id, 'subtotal' => (float) $row->subtotal,
+            'promotions' => json_decode($row->promotion_snapshot ?? '{}', true) ?: [],
             'discountCode' => $row->discount_code, 'discountAmount' => (float) $row->discount_amount,
             'totalBv' => (float) $row->total_bv, 'total' => (float) $row->total,
             'containsQuote' => (bool) $row->contains_quote, 'createdAt' => $row->created_at,

@@ -1,0 +1,21 @@
+-- USA price sheet and November campaigns. Safe to rerun without reactivating edited offers.
+SET @promotion_ddl = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE discounts ADD COLUMN rules JSON NULL', 'DO 0') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'discounts' AND COLUMN_NAME = 'rules');
+PREPARE promotion_statement FROM @promotion_ddl;
+EXECUTE promotion_statement;
+DEALLOCATE PREPARE promotion_statement;
+SET @promotion_ddl = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE orders ADD COLUMN promotion_snapshot JSON NULL', 'DO 0') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'promotion_snapshot');
+PREPARE promotion_statement FROM @promotion_ddl;
+EXECUTE promotion_statement;
+DEALLOCATE PREPARE promotion_statement;
+INSERT INTO discounts (code,type,value,note,active,rules,created_at,updated_at) VALUES ('FLASH-ALPHAMETA-NOV26','gift',1,'Vente flash — 100 BV sur un seul reçu.',1,'{"automatic":true,"countries":["CD","CI","ML","GN","SN","TG","BJ","GH"],"minBv":100,"startsOn":"2026-11-01","endsOn":"2026-11-10","distributorOnly":true,"gift":"1 carton d’AlphaMeta"}','2026-11-06T00:00:00Z','2026-11-06T00:00:00Z') ON DUPLICATE KEY UPDATE code = VALUES(code);
+INSERT INTO discounts (code,type,value,note,active,rules,created_at,updated_at) VALUES ('FLASH-ALPHAVMAX-NOV26','gift',1,'Vente flash — 100 BV sur un seul reçu.',1,'{"automatic":true,"countries":["UG"],"minBv":100,"startsOn":"2026-11-01","endsOn":"2026-11-10","distributorOnly":true,"gift":"1 boîte d’AlphaVmax"}','2026-11-06T00:00:00Z','2026-11-06T00:00:00Z') ON DUPLICATE KEY UPDATE code = VALUES(code);
+INSERT INTO discounts (code,type,value,note,active,rules,created_at,updated_at) VALUES ('FLASH-ZENBRU-NOV26','gift',1,'Vente flash — 100 BV sur un seul reçu.',1,'{"automatic":true,"countries":["CM","CG","GA","TD"],"minBv":100,"startsOn":"2026-11-01","endsOn":"2026-11-10","distributorOnly":true,"gift":"1 set de Café ZenBru"}','2026-11-06T00:00:00Z','2026-11-06T00:00:00Z') ON DUPLICATE KEY UPDATE code = VALUES(code);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'alpha-blossom','usa',57 FROM products WHERE id = 'alpha-blossom' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'alphavmax','usa',57 FROM products WHERE id = 'alphavmax' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'minoseed','usa',57 FROM products WHERE id = 'minoseed' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'angel-moon','usa',59 FROM products WHERE id = 'angel-moon' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'alphameta','usa',60 FROM products WHERE id = 'alphameta' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'alphaspin-straw','usa',199 FROM products WHERE id = 'alphaspin-straw' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'ismart-s3-pillow','usa',230 FROM products WHERE id = 'ismart-s3-pillow' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'alphaspin','usa',639 FROM products WHERE id = 'alphaspin' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);
+INSERT INTO product_prices (product_id,market_id,amount) SELECT 'ismart-s3','usa',1480 FROM products WHERE id = 'ismart-s3' AND EXISTS (SELECT 1 FROM markets WHERE id = 'usa') ON DUPLICATE KEY UPDATE amount = VALUES(amount);

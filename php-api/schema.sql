@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS product_highlights (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS discounts (
+    rules JSON NULL,
     code VARCHAR(100) PRIMARY KEY,
     type VARCHAR(20) NOT NULL,
     value DECIMAL(12,2) NOT NULL,
@@ -108,6 +109,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS orders (
+    promotion_snapshot JSON NULL,
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     order_number VARCHAR(80) UNIQUE,
     customer_id BIGINT NULL,

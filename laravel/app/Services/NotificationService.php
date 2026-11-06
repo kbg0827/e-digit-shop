@@ -110,6 +110,12 @@ final class NotificationService
             $customer = is_array($payload['customer'] ?? null) ? $payload['customer'] : [];
             $name = trim(($customer['firstName'] ?? '').' '.($customer['lastName'] ?? '')) ?: 'Client';
             $items = array_map(fn (array $item): string => ($item['name'] ?? 'Produit').' x'.($item['quantity'] ?? 0), $payload['items'] ?? []);
+            foreach ($payload['promotions']['gifts'] ?? [] as $gift) {
+                $items[] = 'Cadeau : '.$gift['label'].' ('.$gift['code'].')';
+            }
+            if (! empty($payload['promotions']['distributorId'])) {
+                $items[] = 'Distributeur à vérifier : '.$payload['promotions']['distributorId'].' / '.$payload['promotions']['country'];
+            }
 
             return [
                 'Nouvelle commande '.($payload['number'] ?? ''),

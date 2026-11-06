@@ -260,6 +260,14 @@
                         </div>
 
                         <input id="discount-original-code" type="hidden">
+                        <div class="bzz-admin-check"><input id="discount-automatic" type="checkbox" checked><label for="discount-automatic">Appliquer automatiquement dès que les conditions sont remplies</label></div>
+                        <div class="bzz-admin-field"><label for="discount-min-bv">Minimum BV par commande</label><input id="discount-min-bv" type="number" min="0" step="0.01" value="0"></div>
+                        <div class="bzz-admin-field"><label for="discount-countries">Pays d’enregistrement (codes ISO séparés par des virgules ; vide = tous)</label><input id="discount-countries" type="text" placeholder="CD,CI,ML,GN,SN,TG,BJ,GH"><small>CD = RDC, CG = Congo, GN = Guinée, BJ = Bénin. UG = Ouganda. L’heure locale du pays détermine la validité.</small></div>
+                        <div class="bzz-admin-field"><label for="discount-start">Début inclus</label><input id="discount-start" type="date"></div>
+                        <div class="bzz-admin-field"><label for="discount-end">Dernier jour inclus (désactivation à minuit)</label><input id="discount-end" type="date"></div>
+                        <div class="bzz-admin-check"><input id="discount-distributor" type="checkbox"><label for="discount-distributor">Réservé aux distributeurs enregistrés</label></div>
+                        <div class="bzz-admin-field"><label for="discount-gift">Cadeau offert (si type cadeau ; 1 par commande)</label><input id="discount-gift" type="text" maxlength="255" placeholder="1 carton d’AlphaMeta"></div>
+
 
                         <div class="bzz-admin-field">
                             <label for="discount-code">Code *</label>
@@ -271,6 +279,7 @@
                                 <label for="discount-type">Type</label>
                                 <select id="discount-type" name="type">
                                     <option value="percent">Pourcentage</option>
+                                    <option value="gift">Cadeau offert</option>
                                     <option value="fixed">Montant fixe</option>
                                 </select>
                             </div>
@@ -333,9 +342,9 @@
         </section>
     </main>
 
-    <script src="js/bzzworld-products.js?v=20260928-security1"></script>
+    <script src="js/bzzworld-products.js?v=20261106-promotions1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/edigit-admin.js?v=20261013-payment1"></script>
+    <script src="js/edigit-admin.js?v=20261106-promotions1"></script>
 </body>
 
 </html>

@@ -7,6 +7,7 @@
     var markets = window.BZZWORLD_MARKETS || [];
     var baseProducts = window.BZZWORLD_PRODUCTS || [];
     var products = [];
+    var catalogPromotionCountries = {};
     var discounts = [];
     var formationRequests = [];
     var consultations = [];
@@ -331,7 +332,8 @@
     function normalizeDiscount(discount) {
         var normalized = Object.assign({}, discount || {});
         normalized.code = normalizeCode(normalized.code);
-        normalized.type = normalized.type === "fixed" ? "fixed" : "percent";
+        normalized.type = ["fixed", "gift"].indexOf(normalized.type) >= 0 ? normalized.type : "percent";
+        normalized.rules = normalized.rules || {};
         normalized.value = Math.max(toOptionalNumber(normalized.value) || 0, 0);
         normalized.note = normalized.note || "";
         normalized.active = normalized.active !== false;
@@ -378,6 +380,7 @@
         baseProducts = Array.isArray(payload.products) ? payload.products : baseProducts;
         products = (payload.products || []).map(normalizeProduct);
         discounts = (payload.discounts || []).map(normalizeDiscount);
+        catalogPromotionCountries = payload.promotionCountries || {};
         renderCategories();
         renderStats();
         renderProducts();
@@ -577,7 +580,20 @@
     }
 
     function discountLabel(discount) {
+        if (discount.type === "gift") return discount.rules.gift || "Cadeau";
         return discount.type === "fixed" ? formatPrice({ price: discount.value }) : discount.value + "%";
+    }
+
+    function promotionStatus(discount) {
+        if (!discount.active) return "Inactif";
+        var rules = discount.rules || {};
+        var dates = (rules.countries && rules.countries.length ? rules.countries : [""]).map(function (code) {
+            var info = (catalogPromotionCountries || {})[code];
+            return new Intl.DateTimeFormat("en-CA", {timeZone: info ? info.timezone : "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+        });
+        if (rules.endsOn && dates.every(function (date) { return date > rules.endsOn; })) return "Terminée — désactivée";
+        if (rules.startsOn && dates.every(function (date) { return date < rules.startsOn; })) return "À venir";
+        return "Actif";
     }
 
     function renderDiscounts() {
@@ -595,9 +611,9 @@
                         '<h3>' + escapeHtml(discount.code) + '</h3>' +
                         '<p>' + escapeHtml(discount.note || "Code promotionnel") + '</p>' +
                         '<div class="bzz-admin-product-meta">' +
-                            '<span>' + escapeHtml(discount.type === "fixed" ? "Montant fixe" : "Pourcentage") + '</span>' +
+                            '<span>' + escapeHtml(discount.type === "gift" ? "Cadeau offert" : (discount.type === "fixed" ? "Montant fixe" : "Pourcentage")) + '</span>' +
                             '<span>' + escapeHtml(discountLabel(discount)) + '</span>' +
-                            (discount.active ? '<span>Actif</span>' : '<span>Inactif</span>') +
+                            ('<span>' + escapeHtml(promotionStatus(discount)) + '</span><span>' + escapeHtml((discount.rules.automatic ? 'Automatique' : 'Code manuel') + ' · ' + (discount.rules.minBv || 0) + ' BV · ' + (discount.rules.countries || []).join(', ') + ' · ' + (discount.rules.startsOn || 'Sans début') + ' au ' + (discount.rules.endsOn || 'Sans fin')) + '</span>') +
                         '</div>' +
                     '</div>' +
                     '<div class="bzz-admin-product-actions">' +
@@ -717,6 +733,8 @@
                 '<div class="bzz-admin-product-main">' +
                     '<h3>' + escapeHtml(order.number || ("#" + order.id)) + '</h3>' +
                     '<p>' + escapeHtml(customerName) + ' · ' + escapeHtml(customer.phone || "Sans téléphone") + '</p>' +
+                    ((order.promotions && order.promotions.gifts) || []).map(function (gift) { return '<p><strong>Cadeau à préparer : ' + escapeHtml(gift.label) + '</strong> · ' + escapeHtml(gift.code) + '</p>'; }).join('') +
+                    (order.promotions && order.promotions.distributorId ? '<p>Distributeur à vérifier : ' + escapeHtml(order.promotions.distributorId) + ' · ' + escapeHtml(order.promotions.country) + '</p>' : '') +
                     '<div class="bzz-admin-product-meta"><span>' + escapeHtml(order.createdAt || "") + '</span><span>' + escapeHtml(order.total + " USD") + '</span><span>' + escapeHtml(customer.city || customer.country || "Adresse à confirmer") + '</span></div>' +
                     '<p>' + escapeHtml(items || "Aucun article") + '</p>' +
                     (order.notes ? '<p><strong>Note :</strong> ' + escapeHtml(order.notes) + '</p>' : "") +
@@ -805,7 +823,13 @@
         qs("#discount-code").readOnly = false;
         qs("#discount-form-title").textContent = "Nouveau code";
         qs("#discount-type").value = "percent";
+        qs("#discount-value").disabled = false;
+        qs("#discount-value").required = true;
         qs("#discount-active").checked = true;
+        qs("#discount-automatic").checked = true;
+        qs("#discount-min-bv").value = 0;
+        ["countries", "start", "end", "gift"].forEach(function (key) { qs("#discount-" + key).value = ""; });
+        qs("#discount-distributor").checked = false;
     }
 
     function fillForm(product) {
@@ -840,9 +864,19 @@
         qs("#discount-code").value = discount.code;
         qs("#discount-code").readOnly = true;
         qs("#discount-type").value = discount.type;
+        qs("#discount-value").disabled = discount.type === "gift";
+        qs("#discount-value").required = discount.type !== "gift";
         qs("#discount-value").value = discount.value;
         qs("#discount-note").value = discount.note || "";
         qs("#discount-active").checked = discount.active !== false;
+        var rules = discount.rules || {};
+        qs("#discount-automatic").checked = !!rules.automatic;
+        qs("#discount-min-bv").value = rules.minBv || 0;
+        qs("#discount-countries").value = (rules.countries || []).join(",");
+        qs("#discount-start").value = rules.startsOn || "";
+        qs("#discount-end").value = rules.endsOn || "";
+        qs("#discount-gift").value = rules.gift || "";
+        qs("#discount-distributor").checked = !!rules.distributorOnly;
         qs("#discount-form-title").textContent = "Modifier " + discount.code;
         qs("#discount-form").scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -886,9 +920,14 @@
         return normalizeDiscount({
             code: qs("#discount-code").value,
             type: qs("#discount-type").value,
-            value: qs("#discount-value").value,
+            value: qs("#discount-type").value === "gift" ? 1 : qs("#discount-value").value,
             note: qs("#discount-note").value.trim(),
-            active: qs("#discount-active").checked
+            active: qs("#discount-active").checked,
+            rules: {automatic: qs("#discount-automatic").checked,
+                minBv: Number(qs("#discount-min-bv").value),
+                countries: qs("#discount-countries").value.toUpperCase().split(/[,;\s]+/).filter(Boolean),
+                startsOn: qs("#discount-start").value, endsOn: qs("#discount-end").value,
+                gift: qs("#discount-gift").value.trim(), distributorOnly: qs("#discount-distributor").checked}
         });
     }
 
@@ -1101,6 +1140,12 @@
         qs("#product-form").addEventListener("submit", saveFormProduct);
         qs("#discount-reset").addEventListener("click", resetDiscountForm);
         qs("#discount-form").addEventListener("submit", saveFormDiscount);
+        qs("#discount-type").addEventListener("change", function () {
+            var gift = this.value === "gift";
+            qs("#discount-value").required = !gift;
+            qs("#discount-value").disabled = gift;
+            if (gift) qs("#discount-value").value = 1;
+        });
         qs("#admin-search").addEventListener("input", function () {
             search = this.value;
             renderProducts();

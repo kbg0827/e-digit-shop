@@ -23,6 +23,10 @@
     var activeMarketId = initialMarketId();
     var products = loadCatalogProducts(window.BZZWORLD_PRODUCTS || []);
     var backendDiscounts = null;
+    var promotionCountries = {};
+    var promotionSelection = {country: activeMarketId === "rdc" ? "CD" : (activeMarketId === "usa" ? "US" : ""), distributorId: ""};
+    var promotionClockOffset = 0;
+    var lastPromotionSignature = "";
     var storeTitle = "E-Digit shop";
     var brandLogo = "img/brand/e-digit-logo-wide.png";
     var brandHero = "img/brand/e-digit-brand-hero.png";
@@ -180,7 +184,7 @@
     function normalizeDiscount(discount) {
         var normalized = Object.assign({}, discount || {});
         normalized.code = normalizeCode(normalized.code);
-        normalized.type = normalized.type === "fixed" ? "fixed" : "percent";
+        normalized.type = ["fixed", "gift"].indexOf(normalized.type) >= 0 ? normalized.type : "percent";
         normalized.value = Math.max(toOptionalNumber(normalized.value) || 0, 0);
         normalized.note = normalized.note || "";
         normalized.active = normalized.active !== false;
@@ -242,6 +246,9 @@
             return product.active !== false;
         });
         backendDiscounts = Array.isArray(payload.discounts) ? payload.discounts : [];
+        promotionCountries = payload.promotionCountries || {};
+        var serverTime = Date.parse(payload.serverTime);
+        promotionClockOffset = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
         activeMarketId = normalizeMarketId(activeMarketId);
         writeLocalValue(marketKey, activeMarketId);
     }
@@ -261,38 +268,86 @@
         });
     }
 
-    function activeDiscount() {
-        var code = normalizeCode(readLocalValue(appliedDiscountKey));
-        if (!code) {
-            return null;
-        }
+    function promotionContext() {
+        return {country: promotionSelection.country, distributorId: promotionSelection.distributorId,
+            market: activeMarketId, bv: bvSubtotal(getCart()), containsQuote: hasQuoteItem(getCart())};
+    }
 
-        return loadDiscounts().find(function (discount) {
-            return discount.code === code;
-        }) || null;
+    function promotionEligible(offer, context, instant) {
+        var rules = offer.rules || {};
+        var info = promotionCountries[context.country];
+        if (!offer.active || context.containsQuote || context.bv < Number(rules.minBv || 0)) return false;
+        if ((rules.countries || []).length && (!info || rules.countries.indexOf(context.country) < 0 || info.market !== context.market)) return false;
+        if (rules.distributorOnly && !context.distributorId.trim()) return false;
+        var parts = new Intl.DateTimeFormat("en-CA", {timeZone: info ? info.timezone : "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit"}).formatToParts(instant || new Date(Date.now() + promotionClockOffset));
+        var part = function (type) { return parts.find(function (p) { return p.type === type; }).value; };
+        var today = part("year") + "-" + part("month") + "-" + part("day");
+        return (!rules.startsOn || today >= rules.startsOn) && (!rules.endsOn || today <= rules.endsOn);
+    }
+
+    function activeDiscount() {
+        return discountSummary(pricedSubtotal(getCart())).discount;
     }
 
     function discountAmount(discount, subtotal) {
-        if (!discount || subtotal <= 0) {
-            return 0;
-        }
-
-        if (discount.type === "fixed") {
-            return Math.min(discount.value, subtotal);
-        }
-
-        return Math.min(subtotal * discount.value / 100, subtotal);
+        if (!discount || discount.type === "gift" || subtotal <= 0) return 0;
+        return Math.round(Math.min(discount.type === "fixed" ? discount.value : subtotal * discount.value / 100, subtotal) * 100) / 100;
     }
 
-    function discountSummary(subtotal) {
-        var discount = activeDiscount();
-        var amount = discountAmount(discount, subtotal);
+    function discountSummary(subtotal, selection) {
+        var requested = normalizeCode(readLocalValue(appliedDiscountKey));
+        var context = Object.assign(promotionContext(), selection || {});
+        var best = null, amount = 0, gifts = [];
+        loadDiscounts().forEach(function (offer) {
+            var rules = offer.rules || {};
+            if ((!rules.automatic && offer.code !== requested) || !promotionEligible(offer, context)) return;
+            if (offer.type === "gift") {
+                gifts.push({code: offer.code, label: rules.gift, quantity: 1});
+            } else if (discountAmount(offer, subtotal) > amount) {
+                best = offer;
+                amount = discountAmount(offer, subtotal);
+            }
+        });
+        return {discount: best, amount: amount, gifts: gifts, total: Math.max(subtotal - amount + (config.deliveryFee || 0), 0)};
+    }
 
-        return {
-            discount: amount > 0 ? discount : null,
-            amount: amount,
-            total: Math.max(subtotal - amount + (config.deliveryFee || 0), 0)
-        };
+    function promotionFieldsMarkup() {
+        var choices = Object.keys(promotionCountries).filter(function (code) { return promotionCountries[code].market === activeMarketId; });
+        return '<div class="bzz-discount-box bzz-promotion-fields"><h6>Promotions automatiques</h6>' +
+            '<p>Les offres éligibles sont appliquées automatiquement selon les BV, le pays et leur validité. Un cadeau par offre et par commande.</p>' +
+            '<label for="promotion-country">Pays d’enregistrement BZZWORLD</label><select id="promotion-country" name="promotionCountry" data-promotion-field><option value="">Choisir le pays</option>' +
+            choices.map(function (code) { return '<option value="' + code + '"' + (promotionSelection.country === code ? ' selected' : '') + '>' + escapeHtml(promotionCountries[code].label) + '</option>'; }).join('') + '</select>' +
+            '<label for="promotion-distributor">Numéro distributeur BZZWORLD</label><input id="promotion-distributor" name="distributorId" data-promotion-field maxlength="120" value="' + escapeHtml(promotionSelection.distributorId) + '" placeholder="Pour les offres réservées aux distributeurs">' +
+            '<p>Votre enregistrement sera vérifié par notre équipe avant la remise du cadeau.</p></div>';
+    }
+
+    function promotionSummaryMarkup(pricing) {
+        var text = (pricing.gifts || []).map(function (gift) {
+            return '<p><strong>Cadeau offert : ' + escapeHtml(gift.label) + '</strong><br>Code automatique : ' + escapeHtml(gift.code) + '</p>';
+        }).join('');
+        if (pricing.discount) text += '<p>Code ' + escapeHtml(pricing.discount.code) + (pricing.discount.rules && pricing.discount.rules.automatic ? ' appliqué automatiquement' : '') + ' : −' + escapeHtml(formatPrice(pricing.amount)) + '</p>';
+        if (!text) text = '<p>Aucune promotion éligible pour ce panier. Vérifiez le seuil BV, le pays d’enregistrement, le numéro distributeur et les dates.</p>';
+        var deadlines = loadDiscounts().filter(function (offer) { return pricing.gifts.some(function (gift) { return gift.code === offer.code; }) || (pricing.discount && pricing.discount.code === offer.code); }).map(function (offer) { return offer.rules && offer.rules.endsOn; }).filter(Boolean);
+        if (deadlines.length) text += '<p>Valable jusqu’au ' + escapeHtml(deadlines.sort()[0].split('-').reverse().join('/')) + ' inclus, heure du pays d’enregistrement.</p>';
+        return text;
+    }
+
+    function refreshPromotionResults() {
+        if (!document.querySelector('[data-promotion-summary]')) return;
+        var subtotal = pricedSubtotal(getCart());
+        var pricing = discountSummary(subtotal);
+        var signature = JSON.stringify([activeMarketId, subtotal, pricing]);
+        if (signature === lastPromotionSignature) return;
+        lastPromotionSignature = signature;
+        var codeInput = document.getElementById("bzz-discount-code");
+        var automatic = pricing.discount && pricing.discount.rules && pricing.discount.rules.automatic;
+        if (codeInput && (automatic || codeInput.getAttribute("data-auto-discount") === "true")) {
+            codeInput.value = automatic ? pricing.discount.code : "";
+            codeInput.setAttribute("data-auto-discount", automatic ? "true" : "false");
+        }
+        document.querySelectorAll('[data-promotion-summary]').forEach(function (node) { node.innerHTML = promotionSummaryMarkup(pricing); });
+        document.querySelectorAll('[data-pricing-discount]').forEach(function (node) { node.textContent = pricing.discount ? '−' + formatPrice(pricing.amount) : formatPrice(0); });
+        document.querySelectorAll('[data-pricing-total]').forEach(function (node) { node.textContent = hasQuoteItem(getCart()) ? 'À confirmer' : formatPrice(pricing.total); });
     }
 
     function byId(id) {
@@ -2115,14 +2170,18 @@
                 '</tr>';
         }).join("") : '<tr><td colspan="5"><div class="bzz-empty">Ton panier est vide. Ajoute un produit depuis la boutique.</div></td></tr>';
 
+        var couponBox = document.querySelector('.discount__content');
+        if (couponBox) couponBox.innerHTML = '<h6>Code complémentaire</h6><div class="bzz-discount-control"><input id="bzz-discount-code" type="text" placeholder="Code facultatif"><button type="button" data-apply-discount>Appliquer</button></div><p>Les promotions éligibles sont déjà appliquées automatiquement.</p>';
         totalBox.innerHTML = '' +
             '<h6>Total panier</h6>' +
+            promotionFieldsMarkup() +
+            '<div data-promotion-summary aria-live="polite">' + promotionSummaryMarkup(pricing) + '</div>' +
             '<ul>' +
                 '<li>Tarif applique <span>' + escapeHtml(market.label) + '</span></li>' +
                 '<li>Sous-total chiffre <span>' + escapeHtml(formatPrice(subtotal)) + '</span></li>' +
-                (pricing.discount ? '<li>Code ' + escapeHtml(pricing.discount.code) + ' <span>-' + escapeHtml(formatPrice(pricing.amount)) + '</span></li>' : '') +
+                ('<li>Remise <span data-pricing-discount>' + escapeHtml(formatPrice(pricing.amount)) + '</span></li>') +
                 '<li>Total BV <span>' + escapeHtml(formatBV(totalBV)) + '</span></li>' +
-                '<li>Total <span>' + escapeHtml(containsQuote ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
+                '<li>Total <span data-pricing-total>' + escapeHtml(containsQuote ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
             '</ul>' +
             '<a href="./checkout.php" class="primary-btn' + (cart.length ? "" : " disabled") + '">Valider la commande</a>';
 
@@ -2195,15 +2254,17 @@
                             '<ul>' +
                                 '<li>Tarif applique <span>' + escapeHtml(market.label) + '</span></li>' +
                                 '<li>Sous-total chiffre <span>' + escapeHtml(formatPrice(subtotal)) + '</span></li>' +
-                                (pricing.discount ? '<li>Code ' + escapeHtml(pricing.discount.code) + ' <span>-' + escapeHtml(formatPrice(pricing.amount)) + '</span></li>' : '') +
+                                ('<li>Remise <span data-pricing-discount>' + escapeHtml(formatPrice(pricing.amount)) + '</span></li>') +
                                 '<li>Total BV <span>' + escapeHtml(formatBV(totalBV)) + '</span></li>' +
-                                '<li>Total <span>' + escapeHtml(containsQuote ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
+                                '<li>Total <span data-pricing-total>' + escapeHtml(containsQuote ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
                             '</ul>' +
                         '</div>' +
+                        promotionFieldsMarkup() +
+                        '<div data-promotion-summary aria-live="polite">' + promotionSummaryMarkup(pricing) + '</div>' +
                         '<div class="bzz-discount-box">' +
                             '<label for="bzz-discount-code">Code promo</label>' +
                             '<div class="bzz-discount-control">' +
-                                '<input id="bzz-discount-code" type="text" value="' + escapeHtml(pricing.discount ? pricing.discount.code : "") + '" placeholder="E-DIGIT10">' +
+                                '<input id="bzz-discount-code" data-auto-discount="' + !!(pricing.discount && pricing.discount.rules && pricing.discount.rules.automatic) + '" type="text" value="' + escapeHtml(pricing.discount ? pricing.discount.code : "") + '" placeholder="E-DIGIT10">' +
                                 '<button type="button" data-apply-discount>Appliquer</button>' +
                             '</div>' +
                             (pricing.discount ? '<button class="bzz-discount-remove" type="button" data-clear-discount>Retirer le code</button>' : '') +
@@ -2222,7 +2283,7 @@
         var coupon = document.querySelector(".coupon__link");
         if (coupon) {
             coupon.classList.add("bzz-checkout-notice");
-            coupon.innerHTML = '<span class="icon_tag_alt"></span> Vous avez un code promo ? Appliquez-le dans le résumé du panier.';
+            coupon.innerHTML = '<span class="icon_tag_alt"></span> Les promotions éligibles sont appliquées automatiquement. Un code complémentaire peut être saisi dans le résumé.';
         }
 
         restoreCheckoutValues(loadCheckoutDraft());
@@ -2288,7 +2349,7 @@
 
         form.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (control) {
             if (control.type === "checkbox" || control.type === "radio" || control.type === "password") return;
-            if (control.name !== "market" && control.name !== "country" && Object.prototype.hasOwnProperty.call(values, control.name)) {
+            if (control.name !== "market" && control.name !== "country" && control.name !== "promotionCountry" && control.name !== "distributorId" && Object.prototype.hasOwnProperty.call(values, control.name)) {
                 control.value = values[control.name];
             }
         });
@@ -2321,6 +2382,7 @@
         }
 
         activeMarketId = next;
+        promotionSelection.country = next === "rdc" ? "CD" : (next === "usa" ? "US" : "");
         writeLocalValue(marketKey, activeMarketId);
         renderPricingSurfaces(captureCheckoutValues());
         showToast("Tarif " + activeMarket().label + " applique");
@@ -2338,7 +2400,7 @@
             return;
         }
 
-        if (!discount) {
+        if (!discount || !promotionEligible(discount, promotionContext())) {
             removeLocalValue(appliedDiscountKey);
             renderCartPage();
             renderCheckoutPage();
@@ -2434,6 +2496,8 @@
 
         lines.push("");
         lines.push("Sous-total chiffre: " + formatPrice(subtotal));
+        (pricing.gifts || []).forEach(function (gift) { lines.push("Cadeau offert : " + gift.label + " — " + gift.code); });
+        if (formData.get("distributorId")) lines.push("Distributeur : " + formData.get("distributorId") + " / " + formData.get("promotionCountry"));
         if (pricing.discount) {
             lines.push("Code promo: " + pricing.discount.code + " (-" + formatPrice(pricing.amount) + ")");
         }
@@ -2474,7 +2538,7 @@
         var subtotal = pricedSubtotal(cart);
         var totalBV = bvSubtotal(cart);
         var containsQuote = hasQuoteItem(cart);
-        var pricing = discountSummary(subtotal);
+        var pricing = discountSummary(subtotal, {country: formData.get("promotionCountry") || "", distributorId: formData.get("distributorId") || ""});
         var market = activeMarket();
         var submitButton = form.querySelector("[type='submit']");
         if (submitButton && submitButton.disabled) return;
@@ -2510,6 +2574,8 @@
             window.EDIGIT_API.createOrder({
                 market: activeMarketId,
                 discountCode: pricing.discount ? pricing.discount.code : "",
+                promotionCountry: formData.get("promotionCountry") || "",
+                distributorId: formData.get("distributorId") || "",
                 notes: formData.get("notes") || "",
                 legalAccepted: true,
                 customer: {
@@ -2531,7 +2597,9 @@
             }).then(function (response) {
                 var number = response && response.order ? response.order.number : "";
                 var order = (response && response.order) || {};
-                var message = buildCheckoutMessage(formData, cart, subtotal, totalBV, containsQuote, pricing, market, number);
+                pricing = {discount: order.discountAmount > 0 ? {code: order.discountCode} : null,
+                    amount: Number(order.discountAmount || 0), gifts: (order.promotions && order.promotions.gifts) || [], total: order.total};
+                var message = buildCheckoutMessage(formData, cart, order.subtotal, order.totalBv, order.containsQuote, pricing, market, number);
                 var whatsappUrl = whatsappOrderUrl(message);
                 if (!number) throw new Error("La confirmation de commande est incomplète. Votre panier est conservé.");
                 clearCheckoutAfterWhatsapp(number, order, true, whatsappUrl);
@@ -2783,6 +2851,12 @@
                 updateQuantity(input.getAttribute("data-cart-input"), input.value);
             }
 
+            var promotionField = event.target.closest('[data-promotion-field]');
+            if (promotionField) {
+                promotionSelection.country = (document.querySelector('[name="promotionCountry"]') || {}).value || "";
+                promotionSelection.distributorId = (document.querySelector('[name="distributorId"]') || {}).value || "";
+                refreshPromotionResults();
+            }
             if (checkoutControl) {
                 saveCheckoutDraft(captureCheckoutValues());
             }
@@ -2853,6 +2927,8 @@
         renderCartPage();
         renderCheckoutPage();
         wireEvents();
+        window.setInterval(refreshPromotionResults, 1000);
+        document.addEventListener("visibilitychange", refreshPromotionResults);
         applyBackgrounds(document);
         syncMarketControls();
         window.setTimeout(releasePreloader, 600);

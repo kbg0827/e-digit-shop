@@ -238,6 +238,8 @@ function build_notification_text(string $type, array $payload): array
             . "Téléphone : {$phone}\n"
             . "Email : {$email}\n"
             . 'Articles : ' . implode(', ', $items) . "\n"
+            . 'Cadeaux : ' . implode(', ', array_column($payload['promotions']['gifts'] ?? [], 'label')) . "\n"
+            . 'Distributeur à vérifier : ' . ($payload['promotions']['distributorId'] ?? '') . ' / ' . ($payload['promotions']['country'] ?? '') . "\n"
             . 'Total : ' . (string) ($payload['total'] ?? 0) . " USD\n"
             . 'Date : ' . (string) ($payload['createdAt'] ?? now_iso());
         return [$subject, $body, $email, $displayName];

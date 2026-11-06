@@ -11492,3 +11492,10 @@ select:focus-visible, textarea:focus-visible {
 .consultation-page-heading { padding-top: 24px; }
 .consultation-page-heading h1 { color: #143957; font-size: clamp(24px, 4vw, 38px); line-height: 1.3; overflow-wrap: anywhere; text-align: center; }
 .home-page .home-editorial__copy p a { background: none; border-radius: 0; color: #116da0; display: inline; font-size: inherit; padding: 0; text-decoration: underline; }
+
+/* Automatic cart promotions. */
+.bzz-promotion-fields select, .bzz-promotion-fields input { display:block; width:100%; min-height:44px; padding:10px; margin:8px 0 14px; border:1px solid #dce3e8; border-radius:8px; background:#fff; }
+.bzz-promotion-fields label { display:block; font-weight:600; }
+.bzz-promotion-fields p, [data-promotion-summary] p { font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+[data-promotion-summary] { padding:12px; margin:12px 0; background:#eff8ee; border-radius:8px; }
+.bzz-admin-code .bzz-admin-product-meta { flex-wrap:wrap; }

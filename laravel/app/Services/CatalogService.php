@@ -11,6 +11,8 @@ final class CatalogService
     {
         return [
             'config' => $this->settings(),
+            'promotionCountries' => $this->promotionCountries(),
+            'serverTime' => now()->utc()->toIso8601String(),
             'categories' => DB::table('categories')->orderBy('label')->get()->map(fn (object $row): array => ['id' => $row->id, 'label' => $row->label])->all(),
             'markets' => DB::table('markets')->orderBy('id')->get()->map(fn (object $row): array => [
                 'id' => $row->id,
@@ -27,8 +29,16 @@ final class CatalogService
                     'value' => (float) $row->value,
                     'note' => $row->note ?? '',
                     'active' => (bool) $row->active,
+                    'rules' => promotion_decode_rules($row->rules ?? null),
                 ])->all(),
         ];
+    }
+
+    private function promotionCountries(): array
+    {
+        app(PromotionService::class);
+
+        return promotion_countries();
     }
 
     public function settings(): array
@@ -213,10 +223,14 @@ final class CatalogService
     {
         $code = ApiSupport::limited(ApiSupport::code(ApiSupport::text($input, 'code')), 100, 'Le code');
         $typeInput = ApiSupport::text($input, 'type');
-        if (! in_array($typeInput, ['', 'fixed', 'percent'], true)) {
+        if (! in_array($typeInput, ['', 'fixed', 'percent', 'gift'], true)) {
             ApiSupport::fail(400, 'Type de remise invalide.');
         }
-        $type = $typeInput === 'fixed' ? 'fixed' : 'percent';
+        $type = in_array($typeInput, ['fixed', 'gift'], true) ? $typeInput : 'percent';
+        $rules = app(PromotionService::class)->rules($input['rules'] ?? []);
+        if ($type === 'gift' && $rules['gift'] === '') {
+            ApiSupport::fail(400, 'Le cadeau de la promotion est obligatoire.');
+        }
         $value = max(0, ApiSupport::numericField($input, 'value') ?? 0);
         if ($code === '' || $value <= 0 || ($type === 'percent' && $value > 100)) {
             ApiSupport::fail(400, 'Code promotionnel invalide.');
@@ -227,10 +241,11 @@ final class CatalogService
         $timestamp = ApiSupport::isoNow();
         DB::table('discounts')->updateOrInsert(['code' => $code], [
             'type' => $type, 'value' => $value, 'note' => $note, 'active' => $active,
+            'rules' => json_encode($rules, JSON_UNESCAPED_UNICODE),
             'updated_at' => $timestamp,
         ] + ($exists ? [] : ['created_at' => $timestamp]));
 
-        return compact('code', 'type', 'value', 'note', 'active');
+        return compact('code', 'type', 'value', 'note', 'active', 'rules');
     }
 
     public function import(array $input): void

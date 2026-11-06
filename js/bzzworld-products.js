@@ -1,5 +1,5 @@
 /* Bzzworld catalogue data.
-   Prices and BV are based on the country price sheets provided on 2026-06-19. */
+   Country price sheets: 2026-06-19; USA updated from the sheet supplied on 2026-11-06. */
 (function () {
     "use strict";
 
@@ -109,7 +109,7 @@
                 afrique: 37000,
                 "sans-bzzworld": 45000,
                 europe: 73,
-                usa: 56
+                usa: 59
             },
             image: "img/products/angel-moon.jpg",
             sourceUrl: "https://www.bzzworld.com/fr_af/products/angel-moon-af/",
@@ -159,7 +159,7 @@
                 afrique: 37000,
                 "sans-bzzworld": 45000,
                 europe: 61,
-                usa: 57
+                usa: 60
             },
             image: "img/products/alpha-meta.jpg",
             sourceUrl: "https://www.bzzworld.com/fr_af/products/alphameta-af/",
@@ -249,7 +249,8 @@
             prices: {
                 rdc: 65,
                 afrique: 38000,
-                "sans-bzzworld": 45000
+                "sans-bzzworld": 45000,
+                usa: 57
             },
             image: "img/products/savon-minoseed.jpg",
             sourceUrl: "https://www.bzzworld.com/fr_af/products/minoseed/",
@@ -294,7 +295,8 @@
                 rdc: 220,
                 afrique: 128000,
                 "sans-bzzworld": 145000,
-                europe: 233
+                europe: 233,
+                usa: 199
             },
             image: "img/products/alphaspin-straw.jpg",
             sourceUrl: "https://www.youtube.com/watch?v=zs5npaC7t04",
@@ -317,7 +319,8 @@
             prices: {
                 rdc: 240,
                 afrique: 145000,
-                "sans-bzzworld": 175000
+                "sans-bzzworld": 175000,
+                usa: 230
             },
             image: "img/products/ismart-s3-pillow.jpg",
             sourceUrl: "https://www.bzzworld.com/fr_af/products/ismarts3/",
@@ -367,7 +370,7 @@
                 rdc: 1460,
                 afrique: 915000,
                 "sans-bzzworld": 1100000,
-                usa: 1600
+                usa: 1480
             },
             image: "img/products/ismart-s3.jpg",
             sourceUrl: "https://www.bzzworld.com/fr_af/products/ismarts3/",

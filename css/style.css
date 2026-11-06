@@ -10801,3 +10801,10 @@ select:focus-visible, textarea:focus-visible {
 @media (max-width: 767px) {
     .bzz-contact-map { min-height: 0; padding: 28px; }
 }
+
+/* Automatic cart promotions. */
+.bzz-promotion-fields select, .bzz-promotion-fields input { display:block; width:100%; min-height:44px; padding:10px; margin:8px 0 14px; border:1px solid #dce3e8; border-radius:8px; background:#fff; }
+.bzz-promotion-fields label { display:block; font-weight:600; }
+.bzz-promotion-fields p, [data-promotion-summary] p { font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+[data-promotion-summary] { padding:12px; margin:12px 0; background:#eff8ee; border-radius:8px; }
+.bzz-admin-code .bzz-admin-product-meta { flex-wrap:wrap; }

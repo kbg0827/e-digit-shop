@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/promotions.php';
 
 function read_js_assignment(string $source, string $name): array
 {
@@ -254,7 +255,8 @@ function normalize_discount(array $payload): array
 {
     return [
         'code' => normalize_code($payload['code'] ?? ''),
-        'type' => ($payload['type'] ?? '') === 'fixed' ? 'fixed' : 'percent',
+        'type' => in_array($payload['type'] ?? '', ['fixed', 'gift'], true) ? $payload['type'] : 'percent',
+        'rules' => promotion_normalize_rules($payload['rules'] ?? []),
         'value' => max(optional_float($payload['value'] ?? null) ?? 0, 0),
         'note' => trim((string) ($payload['note'] ?? '')),
         'active' => truthy($payload['active'] ?? null, true),
@@ -263,7 +265,14 @@ function normalize_discount(array $payload): array
 
 function upsert_discount(PDO $pdo, array $payload): array
 {
-    $discount = normalize_discount($payload);
+    try {
+        $discount = normalize_discount($payload);
+    } catch (InvalidArgumentException $exception) {
+        fail(400, $exception->getMessage());
+    }
+    if ($discount['type'] === 'gift' && $discount['rules']['gift'] === '') {
+        fail(400, 'Le cadeau de la promotion est obligatoire.');
+    }
     if ($discount['code'] === '' || $discount['value'] <= 0) {
         fail(400, 'Code promotionnel invalide.');
     }
@@ -272,14 +281,14 @@ function upsert_discount(PDO $pdo, array $payload): array
     }
     $timestamp = now_iso();
     $statement = $pdo->prepare(
-        'INSERT INTO discounts (code, type, value, note, active, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
+        'INSERT INTO discounts (code, type, value, note, active, rules, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE type = VALUES(type), value = VALUES(value),
-         note = VALUES(note), active = VALUES(active), updated_at = VALUES(updated_at)'
+         note = VALUES(note), active = VALUES(active), rules = VALUES(rules), updated_at = VALUES(updated_at)'
     );
     $statement->execute([
         $discount['code'], $discount['type'], $discount['value'], $discount['note'],
-        $discount['active'] ? 1 : 0, $timestamp, $timestamp,
+        $discount['active'] ? 1 : 0, json_encode($discount['rules'], JSON_UNESCAPED_UNICODE), $timestamp, $timestamp,
     ]);
     return $discount;
 }
@@ -406,6 +415,7 @@ function catalog_payload(PDO $pdo, bool $includeInactive = false): array
         'value' => (float) $row['value'],
         'note' => $row['note'] ?? '',
         'active' => (bool) $row['active'],
+        'rules' => promotion_decode_rules($row['rules'] ?? null),
     ], $pdo->query($discountSql)->fetchAll());
 
     return [
@@ -414,5 +424,7 @@ function catalog_payload(PDO $pdo, bool $includeInactive = false): array
         'markets' => $markets,
         'products' => catalog_products($pdo, $includeInactive),
         'discounts' => $discounts,
+        'promotionCountries' => promotion_countries(),
+        'serverTime' => gmdate('c'),
     ];
 }

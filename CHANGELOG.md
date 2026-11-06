@@ -4,6 +4,25 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.1.0 — 2026-11-06
+
+- Mise à jour des neuf tarifs USA et BV d’après la fiche fournie.
+- Application automatique des promotions éligibles selon le pays d’enregistrement,
+  les BV du panier et les dates, avec contrôle serveur à la création de commande.
+- Ventes flash du 1er au 10 novembre 2026 : un carton AlphaMeta, une boîte
+  AlphaVmax ou un set ZenBru offert dès 100 BV, selon les pays des affiches.
+- Expiration à minuit après le dernier jour inclus, heure locale du pays ;
+  retrait de l’avantage dans un panier resté ouvert, sans tâche planifiée.
+- Conditions et cadeaux modifiables dans l’administration ; numéro distributeur
+  déclaré conservé pour vérification avant remise du cadeau.
+- Historique des cadeaux conservé dans les commandes, notifications et comptes.
+- Migration additive PHP/MySQL et Laravel ; mise à jour ciblée des prix USA
+  existants sans réinitialiser le catalogue ni réactiver une offre désactivée.
+
+- Vérifications : 16 tests Laravel (175 assertions), 206 contrôles métier,
+  196 comparaisons navigateur/serveur, 18 tarifs USA vérifiés, contrôles
+  navigateur du panier, 253 contrôles administratifs et suites de régression.
+
 ## 1.0.1 — 2026-10-13
 
 - Correction de la validation manuelle des paiements Laravel sans email client.

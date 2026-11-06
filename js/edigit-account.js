@@ -164,6 +164,7 @@
                 '<div><strong>' + escapeHtml(number) + '</strong><small>' + escapeHtml(date) + '</small></div>' +
                 '<span class="bzz-account-status">' + escapeHtml(status) + '</span>' +
                 '<b>' + escapeHtml(total) + ' $</b>' +
+                ((order.promotions && order.promotions.gifts) || []).map(function (gift) { return '<p>Cadeau offert : ' + escapeHtml(gift.label) + '</p>'; }).join('') +
                 "</div>";
         }).join("");
     }
