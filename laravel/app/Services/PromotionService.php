@@ -20,13 +20,12 @@ final class PromotionService
     public function pricing(array $input, string $market, float $bv, float $subtotal, bool $containsQuote): array
     {
         $country = strtoupper(ApiSupport::text($input, 'promotionCountry'));
-        $distributorId = ApiSupport::limited(ApiSupport::text($input, 'distributorId'), 120, 'Le numéro distributeur');
         $context = ['country' => $country, 'market' => $market, 'bv' => $bv,
-            'distributorId' => $distributorId, 'containsQuote' => $containsQuote];
+            'containsQuote' => $containsQuote];
         $offers = DB::table('discounts')->where('active', 1)->orderBy('code')->get()->map(fn (object $row): array => (array) $row)->all();
         $pricing = promotion_pricing($offers, $context, $subtotal,
             ApiSupport::code(ApiSupport::text($input, 'discountCode')), now()->toDateTimeImmutable());
-        $pricing['snapshot'] = ['gifts' => $pricing['gifts'], 'country' => $country, 'distributorId' => $distributorId];
+        $pricing['snapshot'] = ['gifts' => $pricing['gifts'], 'country' => $country];
 
         return $pricing;
     }

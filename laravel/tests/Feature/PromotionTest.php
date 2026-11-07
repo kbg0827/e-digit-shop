@@ -48,22 +48,37 @@ class PromotionTest extends TestCase
             ->assertCreated()->assertJsonPath('order.promotions.gifts', []);
     }
 
-    public function test_wrong_country_market_missing_distributor_and_subthreshold_do_not_award_gift(): void
+    public function test_wrong_country_market_and_subthreshold_do_not_award_gift(): void
     {
-        foreach ([['promotionCountry' => 'US'], ['market' => 'usa'], ['distributorId' => ''],
+        foreach ([['promotionCountry' => 'US'], ['market' => 'usa'],
             ['items' => [['id' => 'angel-moon', 'quantity' => 3]]]] as $changes) {
             $this->postJson('/api/orders', array_replace($this->order(), $changes))
                 ->assertCreated()->assertJsonPath('order.promotions.gifts', []);
         }
     }
 
-    public function test_uganda_and_central_africa_receive_their_own_gifts_once_per_receipt(): void
+    public function test_uganda_and_central_africa_receive_one_gift_per_complete_100_bv(): void
     {
-        foreach (['UG' => '1 boîte d’AlphaVmax', 'CM' => '1 set de Café ZenBru', 'CG' => '1 set de Café ZenBru'] as $country => $gift) {
+        foreach (['UG' => '2 boîtes d’AlphaVmax', 'CM' => '2 sets de Café ZenBru', 'CG' => '2 sets de Café ZenBru'] as $country => $gift) {
             $this->postJson('/api/orders', array_replace($this->order(), ['promotionCountry' => $country, 'market' => 'afrique',
                 'items' => [['id' => 'angel-moon', 'quantity' => 8]]]))->assertCreated()
                 ->assertJsonCount(1, 'order.promotions.gifts')->assertJsonPath('order.promotions.gifts.0.label', $gift)
-                ->assertJsonPath('order.promotions.gifts.0.quantity', 1)->assertJsonPath('order.totalBv', 200);
+                ->assertJsonPath('order.promotions.gifts.0.quantity', 2)->assertJsonPath('order.totalBv', 200);
+        }
+    }
+
+    public function test_legacy_distributor_constraint_is_ignored_and_quantities_are_recomputed_by_server(): void
+    {
+        $offer = DB::table('discounts')->where('code', 'FLASH-ALPHAMETA-NOV26')->first();
+        $rules = json_decode($offer->rules, true);
+        $rules['distributorOnly'] = true;
+        DB::table('discounts')->where('code', $offer->code)->update(['rules' => json_encode($rules)]);
+        foreach ([7 => [1, '1 carton d’AlphaMeta'], 8 => [2, '2 cartons d’AlphaMeta'], 10 => [2, '2 cartons d’AlphaMeta'], 12 => [3, '3 cartons d’AlphaMeta']] as $quantity => [$gifts, $label]) {
+            $this->postJson('/api/orders', array_replace($this->order(), ['items' => [['id' => 'angel-moon', 'quantity' => $quantity]],
+                'promotions' => ['gifts' => [['quantity' => 99]]]]))->assertCreated()
+                ->assertJsonPath('order.promotions.gifts.0.quantity', $gifts)
+                ->assertJsonPath('order.promotions.gifts.0.label', $label)
+                ->assertJsonMissingPath('order.promotions.distributorId');
         }
     }
 
@@ -101,7 +116,7 @@ class PromotionTest extends TestCase
 
     private function order(): array
     {
-        return ['market' => 'rdc', 'promotionCountry' => 'CD', 'distributorId' => 'TEST-123', 'legalAccepted' => true,
+        return ['market' => 'rdc', 'promotionCountry' => 'CD', 'legalAccepted' => true,
             'customer' => ['firstName' => 'Test', 'phone' => '+243812345678', 'address1' => 'Adresse de test', 'country' => 'RDC'],
             'items' => [['id' => 'angel-moon', 'quantity' => 4]]];
     }

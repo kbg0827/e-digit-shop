@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** Country codes refer to the distributor's country of registration. */
+/** Countries determine campaign eligibility and local expiry dates. */
 function promotion_countries(): array
 {
     return [
@@ -38,7 +38,7 @@ function promotion_seed_discounts(): array
         'note' => 'Vente flash du 1er au 10 novembre 2026 — 100 BV sur un seul reçu.',
         'rules' => ['automatic' => true, 'countries' => $offer[2], 'minBv' => 100,
             'startsOn' => '2026-11-01', 'endsOn' => '2026-11-10',
-            'distributorOnly' => true, 'gift' => $offer[1]],
+            'gift' => $offer[1]],
     ], $offers);
 }
 
@@ -72,7 +72,7 @@ function promotion_normalize_rules(mixed $rules): array
     if (! is_numeric($minBv) || ! is_finite((float) $minBv) || (float) $minBv < 0) {
         throw new InvalidArgumentException('Seuil BV invalide.');
     }
-    foreach (['automatic', 'distributorOnly'] as $field) {
+    foreach (['automatic'] as $field) {
         if (isset($rules[$field]) && ! is_bool($rules[$field])) {
             throw new InvalidArgumentException('Option de promotion invalide.');
         }
@@ -84,7 +84,7 @@ function promotion_normalize_rules(mixed $rules): array
 
     return ['automatic' => $rules['automatic'] ?? false, 'countries' => array_values(array_unique($countries)),
         'minBv' => (float) $minBv, 'startsOn' => $rules['startsOn'] ?? '', 'endsOn' => $rules['endsOn'] ?? '',
-        'distributorOnly' => $rules['distributorOnly'] ?? false, 'gift' => trim($gift)];
+        'gift' => trim($gift)];
 }
 
 function promotion_decode_rules(mixed $rules): array
@@ -104,10 +104,7 @@ function promotion_eligible(array $offer, array $context, ?DateTimeImmutable $no
         || $countryInfo['market'] !== ($context['market'] ?? ''))) {
         return false;
     }
-    if ((float) ($context['bv'] ?? 0) < $rules['minBv'] || ! empty($context['containsQuote'])) {
-        return false;
-    }
-    if ($rules['distributorOnly'] && trim((string) ($context['distributorId'] ?? '')) === '') {
+    if ((float) ($context['bv'] ?? 0) < $rules['minBv']) {
         return false;
     }
     $today = ($now ?? new DateTimeImmutable('now'))->setTimezone(new DateTimeZone($countryInfo['timezone'] ?? 'Africa/Lagos'))->format('Y-m-d');
@@ -116,7 +113,21 @@ function promotion_eligible(array $offer, array $context, ?DateTimeImmutable $no
         && ($rules['endsOn'] === '' || $today <= $rules['endsOn']);
 }
 
-/** One monetary discount (the best eligible offer), plus one gift per campaign and receipt. */
+/** Format the quantity without changing historical order snapshots. */
+function promotion_gift_label(string $gift, int $quantity): string
+{
+    if ($quantity <= 1) {
+        return $gift;
+    }
+    if (preg_match('/^1 (carton|boîte|set)(?=\s|$)/u', $gift)) {
+        return preg_replace_callback('/^1 (carton|boîte|set)(?=\s|$)/u',
+            static fn (array $match): string => $quantity.' '.$match[1].'s', $gift);
+    }
+
+    return $quantity.' × '.$gift;
+}
+
+/** One monetary discount, plus a gift for each complete BV threshold. */
 function promotion_pricing(array $offers, array $context, float $subtotal, string $requestedCode = '', ?DateTimeImmutable $now = null): array
 {
     $result = ['code' => '', 'amount' => 0.0, 'gifts' => []];
@@ -126,7 +137,8 @@ function promotion_pricing(array $offers, array $context, float $subtotal, strin
             continue;
         }
         if ($offer['type'] === 'gift') {
-            $result['gifts'][] = ['code' => $offer['code'], 'label' => $rules['gift'], 'quantity' => 1];
+            $quantity = $rules['minBv'] > 0 ? (int) floor((float) ($context['bv'] ?? 0) / $rules['minBv']) : 1;
+            $result['gifts'][] = ['code' => $offer['code'], 'label' => promotion_gift_label($rules['gift'], $quantity), 'quantity' => $quantity];
 
             continue;
         }

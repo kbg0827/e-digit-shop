@@ -601,7 +601,6 @@
                     '<h3>' + escapeHtml(order.number || ("#" + order.id)) + '</h3>' +
                     '<p>' + escapeHtml(customerName) + ' · ' + escapeHtml(customer.phone || "Sans téléphone") + '</p>' +
                     ((order.promotions && order.promotions.gifts) || []).map(function (gift) { return '<p><strong>Cadeau à préparer : ' + escapeHtml(gift.label) + '</strong> · ' + escapeHtml(gift.code) + '</p>'; }).join('') +
-                    (order.promotions && order.promotions.distributorId ? '<p>Distributeur à vérifier : ' + escapeHtml(order.promotions.distributorId) + ' · ' + escapeHtml(order.promotions.country) + '</p>' : '') +
                     '<div class="bzz-admin-product-meta"><span>' + escapeHtml(order.createdAt || "") + '</span><span>' + escapeHtml(order.total + " USD") + '</span><span>' + escapeHtml(customer.city || customer.country || "Adresse à confirmer") + '</span></div>' +
                     '<p>' + escapeHtml(items || "Aucun article") + '</p>' +
                     (order.notes ? '<p><strong>Note :</strong> ' + escapeHtml(order.notes) + '</p>' : "") +
@@ -684,7 +683,6 @@
         qs("#discount-automatic").checked = true;
         qs("#discount-min-bv").value = 0;
         ["countries", "start", "end", "gift"].forEach(function (key) { qs("#discount-" + key).value = ""; });
-        qs("#discount-distributor").checked = false;
     }
 
     function fillForm(product) {
@@ -730,7 +728,6 @@
         qs("#discount-start").value = rules.startsOn || "";
         qs("#discount-end").value = rules.endsOn || "";
         qs("#discount-gift").value = rules.gift || "";
-        qs("#discount-distributor").checked = !!rules.distributorOnly;
         qs("#discount-form-title").textContent = "Modifier " + discount.code;
         qs("#discount-form").scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -780,7 +777,7 @@
                 minBv: Number(qs("#discount-min-bv").value),
                 countries: qs("#discount-countries").value.toUpperCase().split(/[,;\s]+/).filter(Boolean),
                 startsOn: qs("#discount-start").value, endsOn: qs("#discount-end").value,
-                gift: qs("#discount-gift").value.trim(), distributorOnly: qs("#discount-distributor").checked}
+                gift: qs("#discount-gift").value.trim()}
         });
     }
 

@@ -251,16 +251,13 @@ function create_order(PDO $pdo, array $data): array
     require_text_length((string) ($data['notes'] ?? ''), 2000, 'La note');
 
     $promotionCountry = strtoupper(trim(input_text($data, 'promotionCountry')));
-    $distributorId = trim(input_text($data, 'distributorId'));
-    require_text_length($distributorId, 120, 'Le numéro distributeur');
     $promotionContext = ['country' => $promotionCountry, 'market' => $marketId,
-        'distributorId' => $distributorId, 'bv' => $totalBv, 'containsQuote' => $containsQuote];
+        'bv' => $totalBv, 'containsQuote' => $containsQuote];
     $offers = $pdo->query('SELECT * FROM discounts WHERE active = 1 ORDER BY code')->fetchAll();
     $pricing = promotion_pricing($offers, $promotionContext, $subtotal, normalize_code($data['discountCode'] ?? ''));
     $discountCode = $pricing['code'] ?: ($pricing['gifts'][0]['code'] ?? '');
     $discountAmount = $pricing['amount'];
-    $promotionSnapshot = json_encode(['gifts' => $pricing['gifts'], 'country' => $promotionCountry,
-        'distributorId' => $distributorId], JSON_UNESCAPED_UNICODE);
+    $promotionSnapshot = json_encode(['gifts' => $pricing['gifts'], 'country' => $promotionCountry], JSON_UNESCAPED_UNICODE);
     $deliveryFee = optional_float($settings['deliveryFee'] ?? null) ?? 0;
     $total = max($subtotal - $discountAmount + $deliveryFee, 0);
 

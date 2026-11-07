@@ -113,9 +113,6 @@ final class NotificationService
             foreach ($payload['promotions']['gifts'] ?? [] as $gift) {
                 $items[] = 'Cadeau : '.$gift['label'].' ('.$gift['code'].')';
             }
-            if (! empty($payload['promotions']['distributorId'])) {
-                $items[] = 'Distributeur à vérifier : '.$payload['promotions']['distributorId'].' / '.$payload['promotions']['country'];
-            }
 
             return [
                 'Nouvelle commande '.($payload['number'] ?? ''),

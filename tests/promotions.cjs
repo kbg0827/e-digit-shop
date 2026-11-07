@@ -7,13 +7,20 @@ const root = path.join(__dirname, '..');
 const php = path.join(root, 'tests/runtime/php/php.exe');
 const data = JSON.parse(execFileSync(php, ['-n', '-d', 'extension_dir=' + path.join(root,'tests/runtime/php/ext'), '-d', 'extension=mbstring', path.join(__dirname,'promotions.php'), '--fixtures'], {encoding:'utf8'}));
 assert.equal(fs.readFileSync(path.join(root,'php-api/promotions.php'),'utf8'),fs.readFileSync(path.join(root,'laravel/app/Support/promotion-functions.php'),'utf8'));
-const source = fs.readFileSync(path.join(root,'js/bzzworld-store.js'),'utf8');
-const context = {promotionCountries:data.countries, Intl, Date};
-const start = source.indexOf('    function promotionEligible(');
-vm.runInNewContext(source.slice(start,source.indexOf('    function activeDiscount(',start)),context);
-for(const fixture of data.fixtures) {
-  const gifts = data.offers.filter(offer=>context.promotionEligible(offer,fixture.context,new Date(fixture.time))).map(offer=>offer.code);
-  assert.deepEqual(gifts,fixture.result.gifts.map(gift=>gift.code));
+for (const file of ['js/bzzworld-store.js','laravel/public/js/bzzworld-store.js']) {
+  const source = fs.readFileSync(path.join(root,file),'utf8');
+  let fixture;
+  const context = {promotionCountries:data.countries, Intl, Date:class extends Date {static now(){return Date.parse(fixture.time);}},
+    promotionClockOffset:0, promotionContext:()=>fixture.context, loadDiscounts:()=>data.offers,
+    readLocalValue:()=>'', normalizeCode:value=>value, appliedDiscountKey:'test', config:{}};
+  const start = source.indexOf('    function promotionEligible(');
+  vm.runInNewContext(source.slice(start,source.indexOf('    function activeDiscount(',start)),context);
+  const pricingStart=source.indexOf('    function discountAmount(');
+  vm.runInNewContext(source.slice(pricingStart,source.indexOf('    function promotionFieldsMarkup(',pricingStart)),context);
+  for(fixture of data.fixtures) {
+    const actual=context.discountSummary(260);
+    assert.deepEqual(JSON.parse(JSON.stringify(actual.gifts)),fixture.result.gifts);
+  }
 }
 const catalog = {window:{}};
 vm.runInNewContext(fs.readFileSync(path.join(root,'js/bzzworld-products.js'),'utf8'), catalog);
@@ -22,4 +29,4 @@ for(const [id,price] of Object.entries({'alpha-blossom':57,alphavmax:57,minoseed
   assert.equal(catalog.window.BZZWORLD_PRODUCTS.find(p=>p.id===id).prices.usa,price);
   assert.equal(seed.products.find(p=>p.id===id).prices.usa,price);
 }
-console.log(`${data.fixtures.length} browser/server promotion comparisons and 18 USA price checks passed.`);
+console.log(`${data.fixtures.length * 2} browser/server quantity and country comparisons and 18 USA price checks passed.`);

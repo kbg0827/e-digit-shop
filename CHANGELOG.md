@@ -4,6 +4,20 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.1.1 — 2026-11-07
+
+- Suppression du numéro distributeur et de sa contrainte dans le panier,
+  la commande et l’administration, y compris pour les offres déjà enregistrées.
+- Cadeaux calculés selon le pays et chaque tranche complète de BV :
+  100 BV = 1 cadeau, 200 BV = 2 cadeaux, 300 BV = 3 cadeaux pour les ventes flash.
+- Les dates de validité et l’expiration automatique restent appliquées.
+- Les cadeaux sont recalculés à chaque modification du panier et par le serveur ;
+  les commandes historiques conservent leurs avantages enregistrés.
+- Aucun changement de schéma ni réinitialisation des promotions nécessaire.
+- Vérifications : 8 tests serveur (81 assertions), 525 contrôles métier,
+  1 032 comparaisons des pays et quantités entre serveur et interfaces,
+  et 40 contrôles navigateur du panier et de l’expiration sur mobile et ordinateur.
+
 ## 1.1.0 — 2026-11-06
 
 - Mise à jour des neuf tarifs USA et BV d’après la fiche fournie.

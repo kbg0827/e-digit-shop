@@ -117,7 +117,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/magnific-popup-1.2.0.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/owl.carousel.min.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/slicknav.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/style.css?v=20261106-promotions1')) ?>" type="text/css">
+    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/style.css?v=20261107-promotions2')) ?>" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -254,9 +254,9 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <script src="<?= e(\App\Support\Seo::asset('js/jquery.slicknav.js')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/owl.carousel.min.js')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/jquery.nicescroll.min.js')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-products.js?v=20261106-promotions1')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-products.js?v=20261107-promotions2')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/edigit-api.js?v=20260929-laravel1')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261106-promotions1')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261107-promotions2')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/main.js?v=20260928-security1')) ?>"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

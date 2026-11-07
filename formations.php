@@ -14,7 +14,7 @@
         ],
     ]); ?>
     <link rel="stylesheet" href="css/fonts-local.css?v=20260928-security1">
-    <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css"><link rel="stylesheet" href="css/font-awesome.min.css" type="text/css"><link rel="stylesheet" href="css/elegant-icons.css" type="text/css"><link rel="stylesheet" href="css/slicknav.min.css" type="text/css"><link rel="stylesheet" href="css/style.css?v=20261106-promotions1" type="text/css">
+    <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css"><link rel="stylesheet" href="css/font-awesome.min.css" type="text/css"><link rel="stylesheet" href="css/elegant-icons.css" type="text/css"><link rel="stylesheet" href="css/slicknav.min.css" type="text/css"><link rel="stylesheet" href="css/style.css?v=20261107-promotions2" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 <body class="legal-page">
@@ -29,7 +29,7 @@
         <div class="col-md-6"><article class="legal-card"><h2>Formation Communication Digitale</h2><p>Créer des contenus, organiser un calendrier et améliorer sa présence professionnelle en ligne.</p><a class="site-btn" href="./consultation.php#formation">Voir la formation</a></article></div>
         <div class="col-lg-12"><article class="legal-card"><h2>Avant votre inscription</h2><p>Demandez le programme, le tarif total, les dates, le format et les conditions de report ou d’annulation. Une formation ne garantit ni emploi, ni titre reconnu, ni résultat financier. Consultez les <a href="./conditions-vente.php">conditions de vente</a>.</p></article></div>
     </div></div></section></main>
-    <footer class="footer"></footer><script src="js/jquery-3.7.1.min.js"></script><script src="js/bootstrap-4.6.2.bundle.min.js"></script><script src="js/jquery.slicknav.js"></script><script src="js/bzzworld-products.js?v=20261106-promotions1"></script><script src="js/edigit-api.js?v=20260928-security1"></script><script src="js/bzzworld-store.js?v=20261106-promotions1"></script><script src="js/main.js?v=20260928-security1"></script>
+    <footer class="footer"></footer><script src="js/jquery-3.7.1.min.js"></script><script src="js/bootstrap-4.6.2.bundle.min.js"></script><script src="js/jquery.slicknav.js"></script><script src="js/bzzworld-products.js?v=20261107-promotions2"></script><script src="js/edigit-api.js?v=20260928-security1"></script><script src="js/bzzworld-store.js?v=20261107-promotions2"></script><script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>
 </html>
