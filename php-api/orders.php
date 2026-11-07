@@ -31,6 +31,7 @@ function order_payload(PDO $pdo, array $row, ?array $preloadedItems = null): arr
         'discountCode' => $row['discount_code'],
         'discountAmount' => (float) $row['discount_amount'],
         'promotions' => json_decode($row['promotion_snapshot'] ?? '{}', true) ?: [],
+        'delivery' => json_decode($row['delivery_snapshot'] ?? '{}', true) ?: [],
         'totalBv' => (float) $row['total_bv'],
         'total' => (float) $row['total'],
         'containsQuote' => (bool) $row['contains_quote'],
@@ -258,13 +259,25 @@ function create_order(PDO $pdo, array $data): array
     $discountCode = $pricing['code'] ?: ($pricing['gifts'][0]['code'] ?? '');
     $discountAmount = $pricing['amount'];
     $promotionSnapshot = json_encode(['gifts' => $pricing['gifts'], 'country' => $promotionCountry], JSON_UNESCAPED_UNICODE);
-    $deliveryFee = optional_float($settings['deliveryFee'] ?? null) ?? 0;
+    try {
+        $delivery = delivery_quote(catalog_delivery_rates($pdo), $data, $marketId);
+    } catch (InvalidArgumentException $exception) {
+        fail(400, $exception->getMessage());
+    }
+    if ($delivery['included']) {
+        if ($city !== '' && mb_strtolower(trim($city)) !== 'kinshasa') {
+            fail(400, 'Le tarif par commune concerne uniquement une livraison à Kinshasa.');
+        }
+        $city = 'Kinshasa';
+    }
+    $deliveryFee = $delivery['fee'];
+    $deliverySnapshot = json_encode($delivery, JSON_UNESCAPED_UNICODE);
     $total = max($subtotal - $discountAmount + $deliveryFee, 0);
 
     return transaction($pdo, static function () use (
         $pdo, $data, $notes, $customer, $firstName, $lastName, $email, $phone,
         $address1, $address2, $city, $country, $marketId, $discountCode,
-        $discountAmount, $subtotal, $totalBv, $total, $containsQuote, $normalized, $promotionSnapshot
+        $discountAmount, $subtotal, $totalBv, $total, $containsQuote, $normalized, $promotionSnapshot, $deliverySnapshot
     ): array {
         if ($customer) {
             $update = $pdo->prepare(
@@ -283,8 +296,8 @@ function create_order(PDO $pdo, array $data): array
                 customer_id, first_name, last_name, email, phone, address1,
                 address2, city, country, market_id, discount_code,
                 discount_amount, subtotal, total_bv, total, contains_quote,
-                status, notes, created_at, promotion_snapshot
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                status, notes, created_at, promotion_snapshot, delivery_snapshot
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $statement->execute([
             $customer['id'] ?? null, $firstName, $lastName, $email, $phone,
@@ -292,7 +305,7 @@ function create_order(PDO $pdo, array $data): array
             $discountCode ?: null, $discountAmount, $subtotal, $totalBv, $total,
             $containsQuote ? 1 : 0, 'nouvelle',
             $notes,
-            now_iso(), $promotionSnapshot,
+            now_iso(), $promotionSnapshot, $deliverySnapshot,
         ]);
         $orderId = (int) $pdo->lastInsertId();
         $orderNumber = 'ED' . gmdate('Ymd') . '-' . str_pad((string) $orderId, 5, '0', STR_PAD_LEFT);

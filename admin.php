@@ -74,6 +74,7 @@
                     <a href="#overview" data-admin-nav="overview" aria-current="page"><i class="fa fa-th-large" aria-hidden="true"></i><span>Vue d’ensemble</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#orders" data-admin-nav="orders"><i class="fa fa-shopping-bag" aria-hidden="true"></i><span>Commandes</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#products" data-admin-nav="products"><i class="fa fa-cube" aria-hidden="true"></i><span>Produits & stock</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+                    <a href="#delivery" data-admin-nav="delivery"><i class="fa fa-truck" aria-hidden="true"></i><span>Livraison</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#discounts" data-admin-nav="discounts"><i class="fa fa-ticket" aria-hidden="true"></i><span>Promotions</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#formations" data-admin-nav="formations"><i class="fa fa-graduation-cap" aria-hidden="true"></i><span>Formations</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#consultations" data-admin-nav="consultations"><i class="fa fa-calendar-check-o" aria-hidden="true"></i><span>Consultations</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
@@ -241,6 +242,20 @@
                     </section>
                 </section>
 
+
+                <section class="admin-view bzz-admin-grid bzz-admin-code-grid" data-admin-view="delivery" hidden>
+                    <form id="delivery-rate-form" class="bzz-admin-panel bzz-admin-form">
+                        <div class="bzz-admin-form-head"><div><span class="bzz-kicker">Kinshasa</span><h2>Frais de livraison par commune</h2></div></div>
+                        <p>5 USD jusqu’à 10 km du point de référence à la Gombe ; 10 USD au-delà. Les distances Google Maps sont indicatives et les tarifs restent modifiables.</p>
+                        <div class="bzz-admin-field"><label for="delivery-rate-id">Commune</label><select id="delivery-rate-id" required></select></div>
+                        <div class="bzz-admin-field"><label for="delivery-rate-amount">Forfait par commande</label><select id="delivery-rate-amount" required><option value="5">Zone proche — 5 USD</option><option value="10">Zone éloignée — 10 USD</option></select></div>
+                        <label class="bzz-admin-check"><input id="delivery-rate-active" type="checkbox" checked><span>Livraison disponible dans cette commune</span></label>
+                        <button type="submit" class="site-btn">Enregistrer le tarif</button>
+                        <p id="delivery-rate-feedback" role="status"></p>
+                    </form>
+                    <section class="bzz-admin-panel bzz-admin-list"><div class="bzz-admin-list-head"><h2>Les 24 communes</h2></div><div id="admin-delivery-rates" class="bzz-admin-products"></div></section>
+                </section>
+
                 <section class="admin-view bzz-admin-grid bzz-admin-code-grid" data-admin-view="discounts" hidden>
                     <form id="discount-form" class="bzz-admin-panel bzz-admin-form">
                         <div class="bzz-admin-form-head">
@@ -333,9 +348,9 @@
         </section>
     </main>
 
-    <script src="js/bzzworld-products.js?v=20261107-promotions2"></script>
+    <script src="js/bzzworld-products.js?v=20261107-delivery1"></script>
     <script src="js/edigit-api.js?v=20260928-security1"></script>
-    <script src="js/edigit-admin.js?v=20261107-promotions2"></script>
+    <script src="js/edigit-admin.js?v=20261107-delivery1"></script>
 </body>
 
 </html>

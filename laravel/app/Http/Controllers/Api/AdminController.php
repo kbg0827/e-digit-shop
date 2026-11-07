@@ -7,6 +7,7 @@ use App\Services\AccountService;
 use App\Services\AnalyticsService;
 use App\Services\ApiSupport;
 use App\Services\CatalogService;
+use App\Services\DeliveryService;
 use App\Services\IndexNowService;
 use App\Services\OrderService;
 use App\Services\SiteMaintenance;
@@ -25,6 +26,14 @@ final class AdminController extends Controller
         public AnalyticsService $analytics,
         public IndexNowService $indexNow,
     ) {}
+
+    public function saveDeliveryRate(Request $request, string $id): JsonResponse
+    {
+        $this->accounts->requireAdmin($request);
+
+        return response()->json(['deliveryRate' => app(DeliveryService::class)->save(
+            array_replace(ApiSupport::jsonInput($request), ['id' => $id]))]);
+    }
 
     public function status(): JsonResponse
     {

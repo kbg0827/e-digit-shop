@@ -240,6 +240,7 @@ function build_notification_text(string $type, array $payload): array
             . 'Articles : ' . implode(', ', $items) . "\n"
             . 'Cadeaux : ' . implode(', ', array_column($payload['promotions']['gifts'] ?? [], 'label')) . "\n"
             . 'Pays de la promotion : ' . ($payload['promotions']['country'] ?? '') . "\n"
+            . 'Livraison : ' . (!empty($payload['delivery']['included']) ? ($payload['delivery']['commune'] . ' — ' . $payload['delivery']['fee'] . ' USD inclus') : 'Non incluse — à confirmer') . "\n"
             . 'Total : ' . (string) ($payload['total'] ?? 0) . " USD\n"
             . 'Date : ' . (string) ($payload['createdAt'] ?? now_iso());
         return [$subject, $body, $email, $displayName];

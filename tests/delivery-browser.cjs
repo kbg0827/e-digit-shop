@@ -1,0 +1,60 @@
+/* All writes are intercepted by browser fixtures; no real orders or messages are created. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.join(__dirname,'..'),base=process.env.DELIVERY_TEST_URL||'http://127.0.0.1:8000';
+assert(['localhost','127.0.0.1'].includes(new URL(base).hostname));
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'laravel/database/seeders/catalogue.json'),'utf8'));
+catalog.deliveryRates=JSON.parse(fs.readFileSync(path.join(root,'php-api/delivery-zones.json'),'utf8')).rates;
+catalog.discounts=[{code:'AUTO10',type:'percent',value:10,active:true,rules:{automatic:true,countries:['CD'],minBv:100}}];
+catalog.serverTime='2026-11-07T12:00:00Z';catalog.promotionCountries={CD:{label:'RDC',market:'rdc',timezone:'Africa/Kinshasa'}};
+let checks=0;
+async function run(){
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{for(const width of [390,1280]){
+  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'}),errors=[];let orderInput;
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/api/catalog',route=>route.fulfill({json:catalog}));
+  await page.route('**/api/testimonials',route=>route.fulfill({json:{testimonials:[]}}));
+  await page.route('**/api/account',route=>route.fulfill({status:401,json:{error:'Not signed in'}}));
+  await page.route('**/api/orders',route=>{orderInput=route.request().postDataJSON();return route.fulfill({status:503,json:{message:'Test local — aucune commande créée.'}});});
+  await page.addInitScript(()=>{if(!sessionStorage.getItem('delivery_browser_seeded')){localStorage.setItem('bzzworld_cart_v1',JSON.stringify([{id:'angel-moon',quantity:4}]));localStorage.setItem('bzzworld_market_v1','rdc');sessionStorage.setItem('delivery_browser_seeded','1');}});
+  await page.goto(base+'/shop-cart.php');
+  await page.locator('#delivery-commune option[value="gombe"]').waitFor({state:'attached'});
+  assert.equal(await page.locator('#delivery-commune option').count(),25);checks++;
+  assert((await page.locator('[data-delivery-fee]').textContent()).includes('Non incluse'));checks++;
+  await page.locator('[name="includeDelivery"]').check();
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('À confirmer'));checks++;
+  await page.locator('#delivery-commune').selectOption('gombe');
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('239'));checks++;
+  assert((await page.locator('[data-delivery-fee]').textContent()).includes('5'));checks++;
+  await page.locator('#delivery-commune').selectOption('maluku');
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('244'));checks++;
+  await page.locator('[name="includeDelivery"]').uncheck();
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('234'));checks++;
+  await page.locator('[name="includeDelivery"]').check();
+  await page.locator('[data-cart-input]').fill('8');await page.locator('[data-cart-input]').press('Tab');
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('478'));checks++;
+  await page.goto(base+'/checkout.php');
+  await page.locator('#delivery-commune option[value="gombe"]').waitFor({state:'attached'});
+  assert(await page.locator('[name="includeDelivery"]').isChecked());checks++;
+  assert.equal(await page.locator('#delivery-commune').inputValue(),'maluku');checks++;
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('478'));checks++;
+  await page.locator('#checkout-firstName').fill('Test local');await page.locator('#checkout-phone').fill('+243812345678');await page.locator('#checkout-address1').fill('Adresse de test');await page.locator('#checkout-legal').check();
+  await page.locator('#delivery-commune').selectOption('gombe');
+  assert((await page.locator('[data-pricing-total]').textContent()).includes('473'));checks++;
+  assert.equal(await page.locator('#checkout-firstName').inputValue(),'Test local');checks++;
+  assert(await page.locator('#checkout-legal').isChecked());checks++;
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));checks++;
+  await page.screenshot({path:path.join(root,'tests/results/delivery-checkout-'+width+'.png'),fullPage:true});
+  await page.locator('.bzz-checkout-submit').click();
+  await page.waitForFunction(()=>document.querySelector('.bzz-checkout-submit')?.disabled===false);
+  assert.equal(orderInput?.includeDelivery,true);checks++;assert.equal(orderInput.deliveryRateId,'gombe');checks++;assert.equal(orderInput.items[0].quantity,8);checks++;
+  await page.locator('[data-market-select]').first().selectOption('usa',{force:true});
+  assert(await page.locator('[name="includeDelivery"]').isDisabled());checks++;
+  assert((await page.locator('[data-delivery-fee]').textContent()).includes('Non incluse'));checks++;
+  assert.deepEqual(errors,[]);checks++;
+  await page.close();
+ }}finally{await browser.close();}
+ console.log(`${checks} delivery browser checks passed on mobile and desktop.`);
+}
+fs.mkdirSync(path.join(root,'tests/results'),{recursive:true});run().catch(error=>{console.error(error);process.exitCode=1;});

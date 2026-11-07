@@ -10808,3 +10808,10 @@ select:focus-visible, textarea:focus-visible {
 .bzz-promotion-fields p, [data-promotion-summary] p { font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
 [data-promotion-summary] { padding:12px; margin:12px 0; background:#eff8ee; border-radius:8px; }
 .bzz-admin-code .bzz-admin-product-meta { flex-wrap:wrap; }
+
+/* Commune delivery selection. */
+.bzz-delivery-fields select { display:block; width:100%; min-height:44px; padding:10px; margin:8px 0 14px; border:1px solid #dce3e8; border-radius:8px; background:#fff; }
+.bzz-delivery-choice { display:flex; align-items:flex-start; gap:10px; line-height:1.5; margin-bottom:14px; }
+.bzz-delivery-choice input { width:18px; height:18px; flex:0 0 18px; margin-top:3px; }
+.bzz-delivery-fields p { font-size:13px; line-height:1.6; }
+[data-total-label] { font-weight:inherit; }

@@ -178,6 +178,7 @@
                 '<div><strong>' + escapeHtml(number) + '</strong><small>' + escapeHtml(date) + '</small></div>' +
                 '<span class="bzz-account-status">' + escapeHtml(orderStatusLabel(status)) + '</span>' +
                 '<b>' + escapeHtml(total) + ' $</b>' +
+                (order.delivery && order.delivery.included ? '<p>Livraison à ' + escapeHtml(order.delivery.commune) + ' : ' + escapeHtml(order.delivery.fee) + ' USD inclus</p>' : '') +
                 ((order.promotions && order.promotions.gifts) || []).map(function (gift) { return '<p>Cadeau offert : ' + escapeHtml(gift.label) + '</p>'; }).join('') +
                 '</div>' +
                 (delivery ? '<p class="bzz-account-delivery"><i class="fa fa-truck" aria-hidden="true"></i> <strong>Livraison :</strong> ' + escapeHtml(delivery) + '</p>' : '') +

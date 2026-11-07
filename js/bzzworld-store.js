@@ -30,6 +30,9 @@
     var products = loadCatalogProducts(window.BZZWORLD_PRODUCTS || []);
     var backendDiscounts = null;
     var promotionCountries = {};
+    var deliveryRates = [];
+    var deliveryChoiceKey = "edigit_delivery_choice_v1";
+    var deliverySelection = loadDeliveryChoice();
     var promotionSelection = {country: activeMarketId === "rdc" ? "CD" : (activeMarketId === "usa" ? "US" : "")};
     var promotionClockOffset = 0;
     var lastPromotionSignature = "";
@@ -255,6 +258,7 @@
         });
         backendDiscounts = Array.isArray(payload.discounts) ? payload.discounts : [];
         promotionCountries = payload.promotionCountries || {};
+        deliveryRates = Array.isArray(payload.deliveryRates) ? payload.deliveryRates : [];
         var serverTime = Date.parse(payload.serverTime);
         promotionClockOffset = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
         activeMarketId = normalizeMarketId(activeMarketId);
@@ -307,7 +311,41 @@
         return Math.round(Math.min(discount.type === "fixed" ? discount.value : subtotal * discount.value / 100, subtotal) * 100) / 100;
     }
 
-    function discountSummary(subtotal, selection) {
+    function loadDeliveryChoice() {
+        try {
+            var value = JSON.parse(sessionStorage.getItem("edigit_delivery_choice_v1") || "{}");
+            return {included: value.included === true, rateId: typeof value.rateId === "string" && /^[a-z-]{1,120}$/.test(value.rateId) ? value.rateId : ""};
+        } catch (error) { return {included: false, rateId: ""}; }
+    }
+
+    function saveDeliveryChoice() {
+        try { sessionStorage.setItem(deliveryChoiceKey, JSON.stringify(deliverySelection)); } catch (error) {}
+    }
+
+    function deliverySummary(choice) {
+        choice = choice || deliverySelection;
+        if (!choice.included || activeMarketId !== "rdc") return {included: false, fee: 0};
+        var rate = deliveryRates.find(function (item) { return item.id === choice.rateId && item.active !== false; });
+        if (!rate || [5, 10].indexOf(Number(rate.amount)) < 0) return {included: true, fee: 0, error: "Choisissez une commune avec un tarif disponible."};
+        return {included: true, fee: Number(rate.amount), rateId: rate.id, commune: rate.commune, city: "Kinshasa", currency: "USD"};
+    }
+
+    function deliveryFeeLabel(delivery) {
+        return delivery.error ? "À confirmer" : (delivery.included ? formatPrice(delivery.fee) : "Non incluse");
+    }
+
+    function deliveryFieldsMarkup() {
+        var applicable = activeMarketId === "rdc" && deliveryRates.length > 0;
+        var included = applicable && deliverySelection.included;
+        return '<div class="bzz-discount-box bzz-delivery-fields"><h6>Livraison à Kinshasa</h6>' +
+            '<label class="bzz-delivery-choice"><input type="checkbox" name="includeDelivery" value="1" data-delivery-field' + (included ? ' checked' : '') + (applicable ? '' : ' disabled') + '><span>Inclure les frais de livraison dans mon total</span></label>' +
+            '<label for="delivery-commune">Commune de livraison</label><select id="delivery-commune" name="deliveryRateId" data-delivery-field' + (applicable ? '' : ' disabled') + (included ? ' required' : '') + '><option value="">Choisir votre commune</option>' +
+            deliveryRates.filter(function (rate) { return rate.active !== false; }).map(function (rate) {
+                return '<option value="' + escapeHtml(rate.id) + '"' + (rate.id === deliverySelection.rateId ? ' selected' : '') + '>' + escapeHtml(rate.commune + ' — ' + (rate.amount === null ? 'à confirmer' : rate.amount + ' USD')) + '</option>';
+            }).join('') + '</select><p data-delivery-status>' + (applicable ? '5 USD en zone proche ou 10 USD en zone éloignée. Un seul forfait par commande.' : 'La livraison pour ce pays ou cette destination sera confirmée par notre équipe.') + '</p></div>';
+    }
+
+    function discountSummary(subtotal, selection, deliveryChoice) {
         var requested = normalizeCode(readLocalValue(appliedDiscountKey));
         var context = Object.assign(promotionContext(), selection || {});
         var best = null, amount = 0, gifts = [];
@@ -322,7 +360,8 @@
                 amount = discountAmount(offer, subtotal);
             }
         });
-        return {discount: best, amount: amount, gifts: gifts, total: Math.max(subtotal - amount + (config.deliveryFee || 0), 0)};
+        var delivery = deliverySummary(deliveryChoice);
+        return {discount: best, amount: amount, gifts: gifts, delivery: delivery, total: Math.max(subtotal - amount + delivery.fee, 0)};
     }
 
     function promotionFieldsMarkup() {
@@ -360,7 +399,12 @@
         }
         document.querySelectorAll('[data-promotion-summary]').forEach(function (node) { node.innerHTML = promotionSummaryMarkup(pricing); });
         document.querySelectorAll('[data-pricing-discount]').forEach(function (node) { node.textContent = pricing.discount ? '−' + formatPrice(pricing.amount) : formatPrice(0); });
-        document.querySelectorAll('[data-pricing-total]').forEach(function (node) { node.textContent = hasQuoteItem(getCart()) ? 'À confirmer' : formatPrice(pricing.total); });
+        document.querySelectorAll('[data-pricing-total]').forEach(function (node) { node.textContent = hasQuoteItem(getCart()) || pricing.delivery.error ? 'À confirmer' : formatPrice(pricing.total); });
+        document.querySelectorAll('[data-delivery-fee]').forEach(function (node) { node.textContent = deliveryFeeLabel(pricing.delivery); });
+        document.querySelectorAll('[data-total-label]').forEach(function (node) { node.textContent = pricing.delivery.included ? 'Total livraison incluse' : 'Total hors livraison'; });
+        var commune = document.querySelector('[name="deliveryRateId"]');
+        if (commune) commune.required = pricing.delivery.included;
+        document.querySelectorAll('[data-delivery-status]').forEach(function (node) { node.textContent = pricing.delivery.error || (pricing.delivery.included ? 'Livraison incluse pour ' + pricing.delivery.commune + ' : ' + formatPrice(pricing.delivery.fee) + '.' : 'Les frais de livraison ne sont pas inclus dans le total.'); });
     }
 
     function byId(id) {
@@ -2100,6 +2144,7 @@
         if (couponBox) couponBox.innerHTML = '<h6>Code complémentaire</h6><div class="bzz-discount-control"><input id="bzz-discount-code" type="text" placeholder="Code facultatif"><button type="button" data-apply-discount>Appliquer</button></div><p>Les promotions éligibles sont déjà appliquées automatiquement.</p>';
         totalBox.innerHTML = '' +
             '<h6>Total panier</h6>' +
+            deliveryFieldsMarkup() +
             promotionFieldsMarkup() +
             '<div data-promotion-summary aria-live="polite">' + promotionSummaryMarkup(pricing) + '</div>' +
             '<ul>' +
@@ -2107,7 +2152,8 @@
                 '<li>Sous-total chiffre <span>' + escapeHtml(formatPrice(subtotal)) + '</span></li>' +
                 ('<li>Remise <span data-pricing-discount>' + escapeHtml(formatPrice(pricing.amount)) + '</span></li>') +
                 '<li>Total BV <span>' + escapeHtml(formatBV(totalBV)) + '</span></li>' +
-                '<li>Total <span data-pricing-total>' + escapeHtml(containsQuote ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
+                '<li>Livraison <span data-delivery-fee>' + escapeHtml(deliveryFeeLabel(pricing.delivery)) + '</span></li>' +
+                '<li><b data-total-label>' + (pricing.delivery.included ? 'Total livraison incluse' : 'Total hors livraison') + '</b> <span data-pricing-total>' + escapeHtml(containsQuote || pricing.delivery.error ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
             '</ul>' +
             '<a href="./checkout.php" class="primary-btn' + (cart.length ? "" : " disabled") + '">Valider la commande</a>';
 
@@ -2182,10 +2228,12 @@
                                 '<li>Sous-total chiffre <span>' + escapeHtml(formatPrice(subtotal)) + '</span></li>' +
                                 ('<li>Remise <span data-pricing-discount>' + escapeHtml(formatPrice(pricing.amount)) + '</span></li>') +
                                 '<li>Total BV <span>' + escapeHtml(formatBV(totalBV)) + '</span></li>' +
-                                '<li>Total <span data-pricing-total>' + escapeHtml(containsQuote ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
+                                '<li>Livraison <span data-delivery-fee>' + escapeHtml(deliveryFeeLabel(pricing.delivery)) + '</span></li>' +
+                '<li><b data-total-label>' + (pricing.delivery.included ? 'Total livraison incluse' : 'Total hors livraison') + '</b> <span data-pricing-total>' + escapeHtml(containsQuote || pricing.delivery.error ? "A confirmer" : formatPrice(pricing.total)) + '</span></li>' +
                             '</ul>' +
                         '</div>' +
-                        promotionFieldsMarkup() +
+                        deliveryFieldsMarkup() +
+            promotionFieldsMarkup() +
                         '<div data-promotion-summary aria-live="polite">' + promotionSummaryMarkup(pricing) + '</div>' +
                         '<div class="bzz-discount-box">' +
                             '<label for="bzz-discount-code">Code promo</label>' +
@@ -2275,7 +2323,7 @@
 
         form.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (control) {
             if (control.type === "checkbox" || control.type === "radio" || control.type === "password") return;
-            if (control.name !== "market" && control.name !== "country" && control.name !== "promotionCountry" && Object.prototype.hasOwnProperty.call(values, control.name)) {
+            if (control.name !== "market" && control.name !== "country" && control.name !== "promotionCountry" && control.name !== "deliveryRateId" && Object.prototype.hasOwnProperty.call(values, control.name)) {
                 control.value = values[control.name];
             }
         });
@@ -2310,6 +2358,7 @@
         }
 
         activeMarketId = next;
+        if (next !== "rdc") { deliverySelection = {included: false, rateId: ""}; saveDeliveryChoice(); }
         promotionSelection.country = next === "rdc" ? "CD" : (next === "usa" ? "US" : "");
         writeLocalValue(marketKey, activeMarketId);
         renderPricingSurfaces(captureCheckoutValues());
@@ -2424,6 +2473,8 @@
 
         lines.push("");
         lines.push("Sous-total chiffre: " + formatPrice(subtotal));
+        if (pricing.delivery && pricing.delivery.included && !pricing.delivery.error) lines.push("Livraison à " + pricing.delivery.commune + " : " + formatPrice(pricing.delivery.fee));
+        else lines.push("Livraison non incluse — à confirmer avant paiement.");
         (pricing.gifts || []).forEach(function (gift) { lines.push("Cadeau offert : " + gift.label + " — " + gift.code); });
         if (pricing.discount) {
             lines.push("Code promo: " + pricing.discount.code + " (-" + formatPrice(pricing.amount) + ")");
@@ -2465,7 +2516,7 @@
         var subtotal = pricedSubtotal(cart);
         var totalBV = bvSubtotal(cart);
         var containsQuote = hasQuoteItem(cart);
-        var pricing = discountSummary(subtotal, {country: formData.get("promotionCountry") || ""});
+        var pricing = discountSummary(subtotal, {country: formData.get("promotionCountry") || ""}, {included: formData.get("includeDelivery") === "1", rateId: formData.get("deliveryRateId") || ""});
         var market = activeMarket();
         var submitButton = form.querySelector("[type='submit']");
         if (submitButton && submitButton.disabled) return;
@@ -2489,6 +2540,7 @@
             return;
         }
 
+        if (pricing.delivery && pricing.delivery.error) { showToast(pricing.delivery.error); return; }
         var checkoutMessage = buildCheckoutMessage(formData, cart, subtotal, totalBV, containsQuote, pricing, market, "");
         var checkoutWhatsappUrl = whatsappOrderUrl(checkoutMessage);
 
@@ -2502,6 +2554,8 @@
                 market: activeMarketId,
                 discountCode: pricing.discount ? pricing.discount.code : "",
                 promotionCountry: formData.get("promotionCountry") || "",
+                includeDelivery: formData.get("includeDelivery") === "1",
+                deliveryRateId: formData.get("deliveryRateId") || "",
                 notes: formData.get("notes") || "",
                 legalAccepted: true,
                 customer: {
@@ -2524,7 +2578,7 @@
                 var number = response && response.order ? response.order.number : "";
                 var order = (response && response.order) || {};
                 pricing = {discount: order.discountAmount > 0 ? {code: order.discountCode} : null,
-                    amount: Number(order.discountAmount || 0), gifts: (order.promotions && order.promotions.gifts) || [], total: order.total};
+                    amount: Number(order.discountAmount || 0), gifts: (order.promotions && order.promotions.gifts) || [], delivery: order.delivery || {included:false,fee:0}, total: order.total};
                 var message = buildCheckoutMessage(formData, cart, order.subtotal, order.totalBv, order.containsQuote, pricing, market, number);
                 var whatsappUrl = whatsappOrderUrl(message);
                 if (!number) throw new Error("La confirmation de commande est incomplète. Votre panier est conservé.");
@@ -2760,6 +2814,12 @@
             var promotionField = event.target.closest('[data-promotion-field]');
             if (promotionField) {
                 promotionSelection.country = (document.querySelector('[name="promotionCountry"]') || {}).value || "";
+                refreshPromotionResults();
+            }
+            if (event.target.closest('[data-delivery-field]')) {
+                deliverySelection = {included: !!(document.querySelector('[name="includeDelivery"]') || {}).checked,
+                    rateId: (document.querySelector('[name="deliveryRateId"]') || {}).value || ""};
+                saveDeliveryChoice();
                 refreshPromotionResults();
             }
             if (checkoutControl) {

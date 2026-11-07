@@ -4,6 +4,22 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.2.0 — 2026-11-07
+
+- Choix de la commune de Kinshasa dans le panier et la commande, avec possibilité
+  d’inclure directement le forfait de livraison au total.
+- Grille des 24 communes : 5 USD en zone proche et 10 USD en zone éloignée.
+  Classement initial à partir des points de référence Google Maps et d’un seuil
+  commercial de 10 km depuis l’avenue de la Gombe ; tarifs modifiables dans l’administration.
+- Commune et montant conservés dans la commande, le compte client, les notifications
+  et le reçu. Les modifications futures de tarifs ne changent pas les anciennes commandes.
+- Prix de livraison relu côté serveur ; une remise ou les BV ne s’appliquent pas au transport.
+- Choix mémorisé dans l’onglet entre le panier et la commande, sans stocker l’adresse complète.
+- Migration additive PHP/MySQL et Laravel, sans réinitialisation des données existantes.
+- Vérifications : 6 tests livraison (89 assertions), 8 tests promotions (81 assertions),
+  57 contrôles métier livraison, 42 contrôles navigateur du panier et 282 contrôles
+  administratifs sur 12 largeurs d’écran.
+
 ## 1.1.1 — 2026-11-07
 
 - Suppression du numéro distributeur et de sa contrainte dans le panier,

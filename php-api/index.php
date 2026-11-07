@@ -328,6 +328,12 @@ try {
             }
         }
 
+        if ($method === 'PUT' && ($parts[2] ?? '') === 'delivery-rates' && count($parts) === 4) {
+            $input = json_input();
+            $input['id'] = $parts[3];
+            api_response(200, ['deliveryRate' => save_delivery_rate($pdo, $input)]);
+        }
+
         if (($parts[2] ?? '') === 'discounts') {
             if ($method === 'POST' && count($parts) === 3) {
                 $discount = transaction($pdo, static fn(): array => upsert_discount($pdo, json_input()));

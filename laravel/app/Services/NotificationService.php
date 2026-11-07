@@ -103,6 +103,9 @@ final class NotificationService
             $items = array_map(fn (array $item): string => ($item['name'] ?? 'Article').' x'.($item['quantity'] ?? 0).' : '.number_format((float) ($item['lineTotal'] ?? 0), 2, '.', '').' USD', $payload['items'] ?? []);
             $body = "E-DIGIT SHOP — REÇU DE PAIEMENT\n\nBonjour ".($payload['customerName'] ?? '').",\n\nNous confirmons la réception de votre paiement, vérifié manuellement par notre équipe.\n\nReçu : ".($payload['receiptNumber'] ?? '')."\nCommande : ".($payload['number'] ?? '')."\nDate de validation : ".($payload['paidAt'] ?? '')."\nMontant reçu : ".number_format((float) ($payload['paidAmount'] ?? 0), 2, '.', '')." USD\nMoyen de paiement : ".($payload['paymentMethod'] ?? '')."\nRéférence : ".($payload['paymentReference'] ?? '')."\n\nArticles :\n".implode("\n", $items)."\n\nSous-total : ".number_format((float) ($payload['subtotal'] ?? 0), 2, '.', '')." USD\nRemise : ".number_format((float) ($payload['discountAmount'] ?? 0), 2, '.', '')." USD\nTotal réglé : ".number_format((float) ($payload['paidAmount'] ?? 0), 2, '.', '')." USD\n\nConservez cet email comme justificatif de paiement. Pour toute question : support@e-digitshop.com\nhttps://e-digitshop.com/";
 
+            $deliveryLine = ! empty($payload['delivery']['included']) ? 'Livraison à '.$payload['delivery']['commune'].' : '.number_format((float) $payload['delivery']['fee'], 2, '.', '').' USD inclus' : 'Livraison non incluse';
+            $body = str_replace("\nTotal réglé : ", "\n".$deliveryLine."\nTotal réglé : ", $body);
+
             return ['Reçu de paiement '.($payload['receiptNumber'] ?? ''), $body, 'support@e-digitshop.com'];
         }
         $createdAt = (string) ($payload['createdAt'] ?? ApiSupport::isoNow());
@@ -110,6 +113,7 @@ final class NotificationService
             $customer = is_array($payload['customer'] ?? null) ? $payload['customer'] : [];
             $name = trim(($customer['firstName'] ?? '').' '.($customer['lastName'] ?? '')) ?: 'Client';
             $items = array_map(fn (array $item): string => ($item['name'] ?? 'Produit').' x'.($item['quantity'] ?? 0), $payload['items'] ?? []);
+            $items[] = ! empty($payload['delivery']['included']) ? 'Livraison à '.$payload['delivery']['commune'].' : '.$payload['delivery']['fee'].' USD inclus' : 'Livraison non incluse — à confirmer';
             foreach ($payload['promotions']['gifts'] ?? [] as $gift) {
                 $items[] = 'Cadeau : '.$gift['label'].' ('.$gift['code'].')';
             }

@@ -9,6 +9,7 @@
     var products = [];
     var catalogPromotionCountries = {};
     var discounts = [];
+    var deliveryRates = [];
     var formationRequests = [];
     var consultations = [];
     var orders = [];
@@ -37,7 +38,7 @@
     }
 
     function showAdminView(view, focus) {
-        var views = ["overview", "orders", "products", "discounts", "formations", "consultations", "testimonials", "analytics"];
+        var views = ["overview", "orders", "products", "delivery", "discounts", "formations", "consultations", "testimonials", "analytics"];
         if (views.indexOf(view) === -1) view = "overview";
         document.querySelectorAll("[data-admin-view]").forEach(function (panel) {
             panel.hidden = panel.getAttribute("data-admin-view") !== view;
@@ -322,6 +323,8 @@
         products = (payload.products || []).map(normalizeProduct);
         discounts = (payload.discounts || []).map(normalizeDiscount);
         catalogPromotionCountries = payload.promotionCountries || {};
+        deliveryRates = payload.deliveryRates || [];
+        renderDeliveryRates();
         renderCategories();
         renderStats();
         renderProducts();
@@ -499,6 +502,26 @@
         return "Actif";
     }
 
+    function renderDeliveryRates() {
+        var select = qs("#delivery-rate-id");
+        var previous = select.value;
+        select.innerHTML = deliveryRates.map(function (rate) { return '<option value="' + escapeHtml(rate.id) + '">' + escapeHtml(rate.commune) + '</option>'; }).join('');
+        if (deliveryRates.some(function (rate) { return rate.id === previous; })) select.value = previous;
+        qs("#admin-delivery-rates").innerHTML = deliveryRates.length ? deliveryRates.map(function (rate) {
+            var referenceNames = {kinshasa:'Commune de Kinshasa', nsele:'Nsele', ndjili:'Ndjili', 'mont-ngafula':'Mont Ngafula'};
+            var destination = (referenceNames[rate.id] || rate.commune) + ', Democratic Republic of the Congo';
+            var url = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent('Avenue de la Gombe, Kinshasa') + '&destination=' + encodeURIComponent(destination) + '&travelmode=driving';
+            return '<article class="bzz-admin-product"><div class="bzz-admin-product-main"><h3>' + escapeHtml(rate.commune) + '</h3><p>' + escapeHtml(rate.amount === null ? 'Tarif à confirmer' : rate.amount + ' USD par commande') + '</p><p>' + escapeHtml((rate.active ? 'Disponible' : 'Indisponible') + (typeof rate.distanceKm === 'number' ? ' · Environ ' + rate.distanceKm + ' km' : '')) + '</p><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Voir l’itinéraire Google Maps</a></div><div class="bzz-admin-product-actions"><button type="button" data-edit-delivery="' + escapeHtml(rate.id) + '">Modifier</button></div></article>';
+        }).join('') : '<p>Aucun tarif de livraison disponible.</p>';
+        fillDeliveryRate();
+    }
+
+    function fillDeliveryRate() {
+        var rate = deliveryRates.find(function (item) { return item.id === qs("#delivery-rate-id").value; });
+        qs("#delivery-rate-amount").value = rate && rate.amount !== null ? String(rate.amount) : "5";
+        qs("#delivery-rate-active").checked = !rate || rate.active !== false;
+    }
+
     function renderDiscounts() {
         var target = qs("#admin-discounts");
 
@@ -600,6 +623,7 @@
                 '<div class="bzz-admin-product-main">' +
                     '<h3>' + escapeHtml(order.number || ("#" + order.id)) + '</h3>' +
                     '<p>' + escapeHtml(customerName) + ' · ' + escapeHtml(customer.phone || "Sans téléphone") + '</p>' +
+                    (order.delivery && order.delivery.included ? '<p><strong>Livraison : ' + escapeHtml(order.delivery.commune) + ' · ' + escapeHtml(order.delivery.fee) + ' USD inclus</strong></p>' : '') +
                     ((order.promotions && order.promotions.gifts) || []).map(function (gift) { return '<p><strong>Cadeau à préparer : ' + escapeHtml(gift.label) + '</strong> · ' + escapeHtml(gift.code) + '</p>'; }).join('') +
                     '<div class="bzz-admin-product-meta"><span>' + escapeHtml(order.createdAt || "") + '</span><span>' + escapeHtml(order.total + " USD") + '</span><span>' + escapeHtml(customer.city || customer.country || "Adresse à confirmer") + '</span></div>' +
                     '<p>' + escapeHtml(items || "Aucun article") + '</p>' +
@@ -988,6 +1012,19 @@
         qs("#admin-lock").addEventListener("click", lock);
         qs("#product-reset").addEventListener("click", resetForm);
         qs("#product-form").addEventListener("submit", saveFormProduct);
+        qs("#delivery-rate-id").addEventListener("change", fillDeliveryRate);
+        qs("#admin-delivery-rates").addEventListener("click", function (event) {
+            var button = event.target.closest('[data-edit-delivery]');
+            if (!button) return;
+            qs("#delivery-rate-id").value = button.getAttribute('data-edit-delivery'); fillDeliveryRate();
+            qs("#delivery-rate-form").scrollIntoView({block: "start", behavior: "instant"});
+        });
+        qs("#delivery-rate-form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            var button = this.querySelector('[type="submit"]'); button.disabled = true;
+            var rate = {id: qs("#delivery-rate-id").value, amount: Number(qs("#delivery-rate-amount").value), active: qs("#delivery-rate-active").checked};
+            api.admin.saveDeliveryRate(rate).then(refreshAdminCatalog).then(function () { qs("#delivery-rate-feedback").textContent = "Tarif de livraison enregistré."; }).catch(function (error) { qs("#delivery-rate-feedback").textContent = error.message || "Le tarif n’a pas été enregistré."; }).finally(function () { button.disabled = false; });
+        });
         qs("#discount-reset").addEventListener("click", resetDiscountForm);
         qs("#discount-form").addEventListener("submit", saveFormDiscount);
         qs("#discount-type").addEventListener("change", function () {

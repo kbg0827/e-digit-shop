@@ -19,6 +19,15 @@ CREATE TABLE IF NOT EXISTS markets (
     currency_label VARCHAR(32) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS delivery_rates (
+    id VARCHAR(120) PRIMARY KEY,
+    commune VARCHAR(120) NOT NULL,
+    amount DECIMAL(12,2) NULL,
+    distance_km DECIMAL(8,2) NULL,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    updated_at VARCHAR(40) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS products (
     id VARCHAR(180) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -109,6 +118,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS orders (
+    delivery_snapshot JSON NULL,
     promotion_snapshot JSON NULL,
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     order_number VARCHAR(80) UNIQUE,

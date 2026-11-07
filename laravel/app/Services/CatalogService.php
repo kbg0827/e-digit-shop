@@ -11,6 +11,7 @@ final class CatalogService
     {
         return [
             'config' => $this->settings(),
+            'deliveryRates' => app(DeliveryService::class)->rates($includeInactive),
             'promotionCountries' => $this->promotionCountries(),
             'serverTime' => now()->utc()->toIso8601String(),
             'categories' => DB::table('categories')->orderBy('label')->get()->map(fn (object $row): array => ['id' => $row->id, 'label' => $row->label])->all(),

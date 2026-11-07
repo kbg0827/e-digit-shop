@@ -188,6 +188,9 @@
                     method: "POST"
                 });
             },
+            saveDeliveryRate: function (rate) {
+                return request("/api/admin/delivery-rates/" + encodeURIComponent(rate.id), {method: "PUT", body: rate});
+            },
             saveDiscount: function (discount, originalCode) {
                 return request(originalCode ? "/api/admin/discounts/" + encodeURIComponent(originalCode) : "/api/admin/discounts", {
                     method: originalCode ? "PUT" : "POST",

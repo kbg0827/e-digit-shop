@@ -1,0 +1,200 @@
+{
+  "origin": "Avenue de la Gombe, Kinshasa, RDC",
+  "nearThresholdKm": 10,
+  "checkedOn": "2026-11-07",
+  "source": "Google Maps — itinéraires routiers vers les points de référence des communes. Classement forfaitaire initial, modifiable par l’administration ; la distance réelle dépend du quartier.",
+  "rates": [
+    {
+      "id": "bandalungwa",
+      "commune": "Bandalungwa",
+      "distanceKm": 5.6,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Bandalungwa%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "barumbu",
+      "commune": "Barumbu",
+      "distanceKm": 7.4,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Barumbu%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "bumbu",
+      "commune": "Bumbu",
+      "distanceKm": 7.9,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Bumbu%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "gombe",
+      "commune": "Gombe",
+      "distanceKm": 3.4,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Gombe%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "kalamu",
+      "commune": "Kalamu",
+      "distanceKm": 6.4,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Kalamu%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "kasa-vubu",
+      "commune": "Kasa-Vubu",
+      "distanceKm": 4.6,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Kasa-Vubu%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "kimbanseke",
+      "commune": "Kimbanseke",
+      "distanceKm": 20.4,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Kimbanseke%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "kinshasa",
+      "commune": "Kinshasa",
+      "distanceKm": 5.5,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Commune%20de%20Kinshasa%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "kintambo",
+      "commune": "Kintambo",
+      "distanceKm": 4.1,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Kintambo%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "kisenso",
+      "commune": "Kisenso",
+      "distanceKm": 17.4,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Kisenso%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "lemba",
+      "commune": "Lemba",
+      "distanceKm": 13.4,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Lemba%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "limete",
+      "commune": "Limete",
+      "distanceKm": 11.5,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Limete%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "lingwala",
+      "commune": "Lingwala",
+      "distanceKm": 1.9,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Lingwala%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "makala",
+      "commune": "Makala",
+      "distanceKm": 8.3,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Makala%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "maluku",
+      "commune": "Maluku",
+      "distanceKm": 108,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Maluku%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "masina",
+      "commune": "Masina",
+      "distanceKm": 18.2,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Masina%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "matete",
+      "commune": "Matete",
+      "distanceKm": 13.7,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Matete%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "mont-ngafula",
+      "commune": "Mont-Ngafula",
+      "distanceKm": 23.4,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Mont%20Ngafula%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "ndjili",
+      "commune": "N’djili",
+      "distanceKm": 16.6,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Ndjili%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "ngaba",
+      "commune": "Ngaba",
+      "distanceKm": 13.7,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Ngaba%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "ngaliema",
+      "commune": "Ngaliema",
+      "distanceKm": 9.1,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Ngaliema%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "ngiri-ngiri",
+      "commune": "Ngiri-Ngiri",
+      "distanceKm": 6,
+      "amount": 5,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Ngiri-Ngiri%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "nsele",
+      "commune": "N’sele",
+      "distanceKm": 26.5,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Nsele%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    },
+    {
+      "id": "selembao",
+      "commune": "Selembao",
+      "distanceKm": 11.9,
+      "amount": 10,
+      "active": true,
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=Avenue%20de%20la%20Gombe%2C%20Kinshasa&destination=Selembao%2C%20Democratic%20Republic%20of%20the%20Congo&travelmode=driving"
+    }
+  ]
+}

@@ -12,7 +12,8 @@ for (const file of ['js/bzzworld-store.js','laravel/public/js/bzzworld-store.js'
   let fixture;
   const context = {promotionCountries:data.countries, Intl, Date:class extends Date {static now(){return Date.parse(fixture.time);}},
     promotionClockOffset:0, promotionContext:()=>fixture.context, loadDiscounts:()=>data.offers,
-    readLocalValue:()=>'', normalizeCode:value=>value, appliedDiscountKey:'test', config:{}};
+    readLocalValue:()=>'', normalizeCode:value=>value, appliedDiscountKey:'test', config:{},
+    deliverySelection:{included:false,rateId:''}, activeMarketId:'rdc', deliveryRates:[]};
   const start = source.indexOf('    function promotionEligible(');
   vm.runInNewContext(source.slice(start,source.indexOf('    function activeDiscount(',start)),context);
   const pricingStart=source.indexOf('    function discountAmount(');

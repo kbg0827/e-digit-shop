@@ -10,7 +10,7 @@ assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Use a local
 const legacy = process.env.ADMIN_TEST_VARIANT === 'legacy';
 const output = path.join(__dirname, 'results', legacy ? 'admin-dashboard-legacy' : 'admin-dashboard');
 fs.mkdirSync(output, { recursive: true });
-const views = ['overview','orders','products','discounts','formations','consultations','testimonials','analytics'];
+const views = ['overview','orders','products','delivery','discounts','formations','consultations','testimonials','analytics'];
 let checks = 0;
 function check(condition, message) { assert(condition, message); checks++; }
 
@@ -40,6 +40,7 @@ async function run() {
         {id:898, number:'TEST-SANS-EMAIL', status:'confirmee', total:65,createdAt:'2026-10-13 12:00:00',customer:{firstName:'Sans email',email:''},items:[],allowedStatuses:['confirmee','annulee'],containsQuote:false,paymentReceipt:null,paymentEmailEnabled:false,carrier:'Transporteur conservé',trackingNumber:'SUIVI-TEST'}
     ];
     const products = catalog.products.map((p,i)=>({...p,quantity:i === 0 ? 2 : 20, lowStockThreshold:5}));
+    const deliveryRates = JSON.parse(fs.readFileSync(path.join(__dirname,'../php-api/delivery-zones.json'),'utf8')).rates;
     const daily = Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,8,6+i)).toISOString().slice(0,10),views:[8,10,6,14,23,17,11,12,18,25][i%10]}));
     await page.route('**/api/admin/**', async route => {
         const request = route.request();
@@ -65,7 +66,11 @@ async function run() {
             data = {order};
         }
         else if (url.endsWith('/status')) data = {setupRequired:false};
-        else if (url.endsWith('/catalog')) data = {...catalog, products, discounts:[{code:'TEST10',type:'percent',value:10,note:long,active:true}]};
+        else if (url.includes('/delivery-rates/') && request.method()==='PUT') {
+            const rate = deliveryRates.find(item=>url.endsWith('/'+item.id));
+            Object.assign(rate,request.postDataJSON());data={deliveryRate:rate};
+        }
+        else if (url.endsWith('/catalog')) data = {...catalog, products, deliveryRates, discounts:[{code:'TEST10',type:'percent',value:10,note:long,active:true}]};
         else if (url.endsWith('/analytics')) {
             if (analyticsFailure) return route.fulfill({status:503,json:{message:'Statistiques momentanément indisponibles.'}});
             data = {total:daily.reduce((sum,d)=>sum+d.views,0),today:daily.at(-1).views,daily,pages:[{label:'Boutique',views:245},{label:'Accueil',views:187}]};
@@ -85,7 +90,7 @@ async function run() {
     await page.locator('#admin-audience-chart svg').waitFor({state:'attached'});
     check((await page.locator('#admin-revenue').textContent()).includes('65,00'), 'Revenue must only include confirmed payment receipts');
     const structure = await page.locator('[data-admin-view]').evaluateAll(nodes=>nodes.map(n=>({view:n.dataset.adminView,parent:n.parentElement.className})));
-    check(structure.length === 8 && structure.every(n=>n.parent==='bzz-admin-shell'), 'Each view must be an independent sibling');
+    check(structure.length === views.length && structure.every(n=>n.parent==='bzz-admin-shell'), 'Each view must be an independent sibling');
     check(await page.locator('[data-admin-view]:visible').count()===1, 'Exactly one view is visible');
     check(await page.locator('[id]').evaluateAll(ns=>new Set(ns.map(n=>n.id)).size===ns.length), 'IDs must be unique');
     await page.screenshot({path:path.join(output,'desktop-test.png'),fullPage:true});
@@ -131,6 +136,17 @@ async function run() {
         }
     }
     await page.setViewportSize({width:1440,height:1050});
+    await page.locator('#admin-navigation [data-admin-nav="delivery"]').click();
+    check(await page.locator('#admin-delivery-rates article').count()===24,'All 24 delivery communes are configurable');
+    await page.locator('#delivery-rate-id').selectOption('maluku');
+    check(await page.locator('#delivery-rate-amount').inputValue()==='10','Far commune loads the 10 USD rate');
+    await page.locator('#delivery-rate-amount').selectOption('5');
+    await page.locator('#delivery-rate-active').uncheck();
+    await page.locator('#delivery-rate-form [type="submit"]').click();
+    await page.locator('#delivery-rate-feedback').filter({hasText:'enregistré'}).waitFor();
+    check(writes.some(write=>write.url.endsWith('/delivery-rates/maluku')&&write.body.amount===5&&write.body.active===false),'Delivery edits preserve commune, tariff and availability');
+    check(await page.locator('#delivery-rate-amount').inputValue()==='5','Saved delivery tariff is reloaded from catalog');
+    check(await page.locator('#delivery-rate-active').isChecked()===false,'Saved delivery availability is reloaded from catalog');
     await page.locator('#admin-global-search').fill(products[0].name);
     await page.locator('#admin-global-search-form button').click();
     check(await page.locator('#admin-products article').count()>=1, 'Search returns actual catalog results');

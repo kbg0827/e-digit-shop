@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/promotions.php';
+require_once __DIR__ . '/delivery.php';
 
 function read_js_assignment(string $source, string $name): array
 {
@@ -393,6 +394,27 @@ function catalog_products(PDO $pdo, bool $includeInactive = false): array
     return $products;
 }
 
+function catalog_delivery_rates(PDO $pdo, bool $includeInactive = false): array
+{
+    return array_map('delivery_rate_payload', $pdo->query('SELECT * FROM delivery_rates'
+        . ($includeInactive ? '' : ' WHERE active = 1') . ' ORDER BY commune')->fetchAll());
+}
+
+function save_delivery_rate(PDO $pdo, array $input): array
+{
+    try {
+        $rate = delivery_normalize_rate($input);
+    } catch (InvalidArgumentException $exception) {
+        fail(400, $exception->getMessage());
+    }
+    $statement = $pdo->prepare('INSERT INTO delivery_rates (id, commune, amount, active, updated_at)
+        VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE commune = VALUES(commune), amount = VALUES(amount),
+        active = VALUES(active), updated_at = VALUES(updated_at)');
+    $statement->execute([$rate['id'], $rate['commune'], $rate['amount'], $rate['active'] ? 1 : 0, now_iso()]);
+
+    return $rate;
+}
+
 function catalog_payload(PDO $pdo, bool $includeInactive = false): array
 {
     $categories = $pdo->query('SELECT id, label FROM categories ORDER BY label')->fetchAll();
@@ -425,6 +447,7 @@ function catalog_payload(PDO $pdo, bool $includeInactive = false): array
         'products' => catalog_products($pdo, $includeInactive),
         'discounts' => $discounts,
         'promotionCountries' => promotion_countries(),
+        'deliveryRates' => catalog_delivery_rates($pdo, $includeInactive),
         'serverTime' => gmdate('c'),
     ];
 }

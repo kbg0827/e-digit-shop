@@ -31,6 +31,7 @@ Route::get('/admin/maintenance', [AdminController::class, 'maintenance']);
 Route::put('/admin/maintenance', [AdminController::class, 'updateMaintenance']);
 Route::get('/admin/analytics', [AdminController::class, 'analytics']);
 Route::get('/admin/catalog', [AdminController::class, 'catalog']);
+Route::put('/admin/delivery-rates/{id}', [AdminController::class, 'saveDeliveryRate']);
 Route::get('/admin/orders', [AdminController::class, 'orders']);
 Route::put('/admin/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
 Route::get('/admin/testimonials', [AdminController::class, 'testimonials']);
