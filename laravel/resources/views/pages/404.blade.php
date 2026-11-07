@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <base href="<?= e(\App\Support\Seo::url('/')) ?>">
     <?php \App\Support\Seo::render(['title' => 'Page introuvable | E-Digit Shop', 'description' => 'Cette page ou ce produit n’est plus disponible. Retrouvez le catalogue E-Digit Shop.', 'robots' => 'noindex,follow'], true); ?>
-    <link rel="stylesheet" href="css/style.css?v=20261107-delivery1">
+    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2">
 </head>
 <body class="edigit-error-page">
     <main>

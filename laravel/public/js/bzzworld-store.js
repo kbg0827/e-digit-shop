@@ -222,6 +222,7 @@
         // Historical admin browser data must never override the public catalogue.
         removeLocalValue(adminProductsKey);
         removeLocalValue(discountsKey);
+        removeLocalValue(appliedDiscountKey);
         return (Array.isArray(baseProducts) ? baseProducts : []).map(normalizeProduct).filter(function (product) {
             return product.active !== false;
         });
@@ -338,12 +339,11 @@
     }
 
     function discountSummary(subtotal, selection, deliveryChoice) {
-        var requested = normalizeCode(readLocalValue(appliedDiscountKey));
         var context = Object.assign(promotionContext(), selection || {});
         var best = null, amount = 0, gifts = [];
         loadDiscounts().forEach(function (offer) {
             var rules = offer.rules || {};
-            if ((!rules.automatic && offer.code !== requested) || !promotionEligible(offer, context)) return;
+            if (!rules.automatic || !promotionEligible(offer, context)) return;
             if (offer.type === "gift") {
                 var quantity = Number(rules.minBv) > 0 ? Math.floor(context.bv / Number(rules.minBv)) : 1;
                 gifts.push({code: offer.code, label: promotionGiftLabel(rules.gift, quantity), quantity: quantity});
@@ -367,9 +367,9 @@
 
     function promotionSummaryMarkup(pricing) {
         var text = (pricing.gifts || []).map(function (gift) {
-            return '<p><strong>Cadeau offert : ' + escapeHtml(gift.label) + '</strong><br>Code automatique : ' + escapeHtml(gift.code) + '</p>';
+            return '<p><strong>Cadeau offert : ' + escapeHtml(gift.label) + '</strong></p>';
         }).join('');
-        if (pricing.discount) text += '<p>Code ' + escapeHtml(pricing.discount.code) + (pricing.discount.rules && pricing.discount.rules.automatic ? ' appliqué automatiquement' : '') + ' : −' + escapeHtml(formatPrice(pricing.amount)) + '</p>';
+        if (pricing.discount) text += '<p>Promotion appliquée automatiquement : −' + escapeHtml(formatPrice(pricing.amount)) + '</p>';
         if (!text) text = '<p>Aucune promotion éligible pour ce panier. Vérifiez le seuil BV, le pays et les dates.</p>';
         var deadlines = loadDiscounts().filter(function (offer) { return pricing.gifts.some(function (gift) { return gift.code === offer.code; }) || (pricing.discount && pricing.discount.code === offer.code); }).map(function (offer) { return offer.rules && offer.rules.endsOn; }).filter(Boolean);
         if (deadlines.length) text += '<p>Valable jusqu’au ' + escapeHtml(deadlines.sort()[0].split('-').reverse().join('/')) + ' inclus, heure du pays.</p>';
@@ -383,12 +383,6 @@
         var signature = JSON.stringify([activeMarketId, subtotal, pricing]);
         if (signature === lastPromotionSignature) return;
         lastPromotionSignature = signature;
-        var codeInput = document.getElementById("bzz-discount-code");
-        var automatic = pricing.discount && pricing.discount.rules && pricing.discount.rules.automatic;
-        if (codeInput && (automatic || codeInput.getAttribute("data-auto-discount") === "true")) {
-            codeInput.value = automatic ? pricing.discount.code : "";
-            codeInput.setAttribute("data-auto-discount", automatic ? "true" : "false");
-        }
         document.querySelectorAll('[data-promotion-summary]').forEach(function (node) { node.innerHTML = promotionSummaryMarkup(pricing); });
         document.querySelectorAll('[data-pricing-discount]').forEach(function (node) { node.textContent = pricing.discount ? '−' + formatPrice(pricing.amount) : formatPrice(0); });
         document.querySelectorAll('[data-pricing-total]').forEach(function (node) { node.textContent = hasQuoteItem(getCart()) || pricing.delivery.error ? 'À confirmer' : formatPrice(pricing.total); });
@@ -2220,7 +2214,7 @@
         }).join("") : '<tr><td colspan="5"><div class="bzz-empty">Ton panier est vide. Ajoute un produit depuis la boutique.</div></td></tr>';
 
         var couponBox = document.querySelector('.discount__content');
-        if (couponBox) couponBox.innerHTML = '<h6>Code complémentaire</h6><div class="bzz-discount-control"><input id="bzz-discount-code" type="text" placeholder="Code facultatif"><button type="button" data-apply-discount>Appliquer</button></div><p>Les promotions éligibles sont déjà appliquées automatiquement.</p>';
+        if (couponBox) couponBox.innerHTML = '<h6>Promotions automatiques</h6><p>Les offres sont appliquées sans code à saisir dès que le pays, les BV et les dates de validité correspondent.</p>';
         totalBox.innerHTML = '' +
             '<h6>Total panier</h6>' +
             deliveryFieldsMarkup() +
@@ -2314,14 +2308,6 @@
                         deliveryFieldsMarkup() +
             promotionFieldsMarkup() +
                         '<div data-promotion-summary aria-live="polite">' + promotionSummaryMarkup(pricing) + '</div>' +
-                        '<div class="bzz-discount-box">' +
-                            '<label for="bzz-discount-code">Code promo</label>' +
-                            '<div class="bzz-discount-control">' +
-                                '<input id="bzz-discount-code" data-auto-discount="' + !!(pricing.discount && pricing.discount.rules && pricing.discount.rules.automatic) + '" type="text" value="' + escapeHtml(pricing.discount ? pricing.discount.code : "") + '" placeholder="E-DIGIT10">' +
-                                '<button type="button" data-apply-discount>Appliquer</button>' +
-                            '</div>' +
-                            (pricing.discount ? '<button class="bzz-discount-remove" type="button" data-clear-discount>Retirer le code</button>' : '') +
-                        '</div>' +
                         '<div class="checkout__order__widget bzz-order-note">' +
                             '<p><strong>WhatsApp:</strong> ' + escapeHtml(phone) + '</p>' +
                             '<p><strong>Email:</strong> ' + escapeHtml(email) + '</p>' +
@@ -2336,7 +2322,7 @@
         var coupon = document.querySelector(".coupon__link");
         if (coupon) {
             coupon.classList.add("bzz-checkout-notice");
-            coupon.innerHTML = '<span class="icon_tag_alt"></span> Les promotions éligibles sont appliquées automatiquement. Un code complémentaire peut être saisi dans le résumé.';
+            coupon.innerHTML = '<span class="icon_tag_alt"></span> Les promotions éligibles sont appliquées automatiquement selon le pays, les BV et leur validité. Aucun code à saisir.';
         }
 
         restoreCheckoutValues(loadCheckoutDraft());
@@ -2442,39 +2428,6 @@
         showToast("Tarif " + activeMarket().label + " applique");
     }
 
-    function applyDiscountCode() {
-        var input = document.getElementById("bzz-discount-code");
-        var code = normalizeCode(input ? input.value : "");
-        var discount = loadDiscounts().find(function (item) {
-            return item.code === code;
-        });
-
-        if (!code) {
-            showToast("Entre un code promo");
-            return;
-        }
-
-        if (!discount || !promotionEligible(discount, promotionContext())) {
-            removeLocalValue(appliedDiscountKey);
-            renderCartPage();
-            renderCheckoutPage();
-            showToast("Code promo invalide ou inactif");
-            return;
-        }
-
-        writeLocalValue(appliedDiscountKey, discount.code);
-        renderCartPage();
-        renderCheckoutPage();
-        showToast("Code promo applique");
-    }
-
-    function clearDiscountCode() {
-        removeLocalValue(appliedDiscountKey);
-        renderCartPage();
-        renderCheckoutPage();
-        showToast("Code promo retire");
-    }
-
     function setCheckoutFieldNames(form) {
         var fields = ["firstName", "lastName", "country", "address1", "address2", "city", "state", "zip", "phone", "email", "password", "notes"];
         form.querySelectorAll(".checkout__form__input input, .checkout__form__input textarea").forEach(function (input, index) {
@@ -2552,9 +2505,9 @@
         lines.push("Sous-total chiffre: " + formatPrice(subtotal));
         if (pricing.delivery && pricing.delivery.included && !pricing.delivery.error) lines.push("Livraison à " + pricing.delivery.commune + " : " + formatPrice(pricing.delivery.fee));
         else lines.push("Livraison non incluse — à confirmer avant paiement.");
-        (pricing.gifts || []).forEach(function (gift) { lines.push("Cadeau offert : " + gift.label + " — " + gift.code); });
+        (pricing.gifts || []).forEach(function (gift) { lines.push("Cadeau offert : " + gift.label); });
         if (pricing.discount) {
-            lines.push("Code promo: " + pricing.discount.code + " (-" + formatPrice(pricing.amount) + ")");
+            lines.push("Promotion automatique : -" + formatPrice(pricing.amount));
         }
         lines.push("Total BV: " + formatBV(totalBV));
         lines.push("Total: " + (containsQuote ? "A confirmer" : formatPrice(pricing.total)));
@@ -2629,7 +2582,6 @@
 
             window.EDIGIT_API.createOrder({
                 market: activeMarketId,
-                discountCode: pricing.discount ? pricing.discount.code : "",
                 promotionCountry: formData.get("promotionCountry") || "",
                 includeDelivery: formData.get("includeDelivery") === "1",
                 deliveryRateId: formData.get("deliveryRateId") || "",
@@ -2788,8 +2740,6 @@
             var detailDec = event.target.closest("[data-detail-dec]");
             var heroDirection = event.target.closest("[data-hero-direction]");
             var heroIndexButton = event.target.closest("[data-hero-index]");
-            var applyDiscount = event.target.closest("[data-apply-discount]");
-            var clearDiscount = event.target.closest("[data-clear-discount]");
             
 
             if (heroDirection) {
@@ -2867,15 +2817,6 @@
                 }
             }
 
-            if (applyDiscount) {
-                event.preventDefault();
-                applyDiscountCode();
-            }
-
-            if (clearDiscount) {
-                event.preventDefault();
-                clearDiscountCode();
-            }
 
         });
 
@@ -2888,10 +2829,6 @@
                 return;
             }
 
-            if (event.key === "Enter" && event.target && event.target.id === "bzz-discount-code") {
-                event.preventDefault();
-                applyDiscountCode();
-            }
         });
 
         document.addEventListener("change", function (event) {

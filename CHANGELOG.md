@@ -4,6 +4,15 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.2.1 — 2026-11-07
+
+- Retrait de la saisie manuelle du code promo dans le panier et la commande.
+- Promotions éligibles appliquées automatiquement ; les anciennes sélections
+  manuelles du navigateur sont effacées, sans supprimer les campagnes ni leur historique.
+- Identifiants internes des offres masqués dans les résumés et messages clients.
+- Ajout, modification, désactivation et suppression des promotions conservés
+  dans l’administration et contrôlés par des tests d’interface.
+
 ## 1.2.0 — 2026-11-07
 
 - Choix de la commune de Kinshasa dans le panier et la commande, avec possibilité

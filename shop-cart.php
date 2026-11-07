@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-delivery1" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -166,11 +166,8 @@
             <div class="row">
                 <div class="col-lg-6">
                     <div class="discount__content">
-                        <h6>Code promo</h6>
-                        <form action="./contact.php">
-                            <input type="text" placeholder="Entrez votre code promo">
-                            <button type="submit" class="site-btn">Appliquer</button>
-                        </form>
+                        <h6>Promotions automatiques</h6>
+                        <p>Les offres éligibles sont appliquées automatiquement selon le pays, les BV et leur validité.</p>
                     </div>
                 </div>
                 <div class="col-lg-4 offset-lg-2">
@@ -330,9 +327,9 @@
     <script src="js/jquery.slicknav.js"></script>
     <script src="js/owl.carousel.min.js"></script>
     <script src="js/jquery.nicescroll.min.js"></script>
-    <script src="js/bzzworld-products.js?v=20261107-delivery1"></script>
+    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
     <script src="js/edigit-api.js?v=20260928-security1"></script>
-    <script src="js/bzzworld-store.js?v=20261107-delivery1"></script>
+    <script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

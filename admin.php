@@ -348,9 +348,9 @@
         </section>
     </main>
 
-    <script src="js/bzzworld-products.js?v=20261107-delivery1"></script>
+    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
     <script src="js/edigit-api.js?v=20260928-security1"></script>
-    <script src="js/edigit-admin.js?v=20261107-delivery1"></script>
+    <script src="js/edigit-admin.js?v=20261107-automatic2"></script>
 </body>
 
 </html>

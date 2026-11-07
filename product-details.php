@@ -232,7 +232,7 @@ $seoDescription = mb_strlen($short) <= 160
     <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/magnific-popup-1.2.0.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/owl.carousel.min.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/slicknav.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/style.css?v=20261107-delivery1')) ?>" type="text/css">
+    <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/style.css?v=20261107-automatic2')) ?>" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -380,9 +380,9 @@ $seoDescription = mb_strlen($short) <= 160
     <script src="<?= edigit_h(edigit_asset('js/jquery.slicknav.js')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/owl.carousel.min.js')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/jquery.nicescroll.min.js')) ?>"></script>
-    <script src="<?= edigit_h(edigit_asset('js/bzzworld-products.js?v=20261107-delivery1')) ?>"></script>
+    <script src="<?= edigit_h(edigit_asset('js/bzzworld-products.js?v=20261107-automatic2')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/edigit-api.js?v=20260928-security1')) ?>"></script>
-    <script src="<?= edigit_h(edigit_asset('js/bzzworld-store.js?v=20261107-delivery1')) ?>"></script>
+    <script src="<?= edigit_h(edigit_asset('js/bzzworld-store.js?v=20261107-automatic2')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/main.js?v=20260928-security1')) ?>"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

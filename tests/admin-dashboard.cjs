@@ -41,6 +41,7 @@ async function run() {
     ];
     const products = catalog.products.map((p,i)=>({...p,quantity:i === 0 ? 2 : 20, lowStockThreshold:5}));
     const deliveryRates = JSON.parse(fs.readFileSync(path.join(__dirname,'../php-api/delivery-zones.json'),'utf8')).rates;
+    const discounts=[{code:'TEST10',type:'percent',value:10,note:long,active:true}];
     const daily = Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,8,6+i)).toISOString().slice(0,10),views:[8,10,6,14,23,17,11,12,18,25][i%10]}));
     await page.route('**/api/admin/**', async route => {
         const request = route.request();
@@ -70,7 +71,16 @@ async function run() {
             const rate = deliveryRates.find(item=>url.endsWith('/'+item.id));
             Object.assign(rate,request.postDataJSON());data={deliveryRate:rate};
         }
-        else if (url.endsWith('/catalog')) data = {...catalog, products, deliveryRates, discounts:[{code:'TEST10',type:'percent',value:10,note:long,active:true}]};
+        else if (url.endsWith('/discounts') && request.method()==='POST') {
+            const discount=request.postDataJSON();discounts.push(discount);data={discount};
+        }
+        else if (url.includes('/discounts/') && request.method()==='PUT') {
+            const discount=discounts.find(item=>url.endsWith('/'+item.code));Object.assign(discount,request.postDataJSON());data={discount};
+        }
+        else if (url.includes('/discounts/') && request.method()==='DELETE') {
+            const index=discounts.findIndex(item=>url.endsWith('/'+item.code));discounts.splice(index,1);data={ok:true};
+        }
+        else if (url.endsWith('/catalog')) data = {...catalog, products, deliveryRates, discounts};
         else if (url.endsWith('/analytics')) {
             if (analyticsFailure) return route.fulfill({status:503,json:{message:'Statistiques momentanément indisponibles.'}});
             data = {total:daily.reduce((sum,d)=>sum+d.views,0),today:daily.at(-1).views,daily,pages:[{label:'Boutique',views:245},{label:'Accueil',views:187}]};
@@ -147,6 +157,26 @@ async function run() {
     check(writes.some(write=>write.url.endsWith('/delivery-rates/maluku')&&write.body.amount===5&&write.body.active===false),'Delivery edits preserve commune, tariff and availability');
     check(await page.locator('#delivery-rate-amount').inputValue()==='5','Saved delivery tariff is reloaded from catalog');
     check(await page.locator('#delivery-rate-active').isChecked()===false,'Saved delivery availability is reloaded from catalog');
+    await page.locator('#admin-navigation [data-admin-nav="discounts"]').click();
+    await page.locator('#discount-reset').click();
+    await page.locator('#discount-code').fill('FLASH100TEST');
+    await page.locator('#discount-type').selectOption('gift');
+    await page.locator('#discount-min-bv').fill('100');
+    await page.locator('#discount-countries').fill('CD');
+    await page.locator('#discount-start').fill('2026-11-01');await page.locator('#discount-end').fill('2026-11-10');
+    await page.locator('#discount-gift').fill('1 carton d’AlphaMeta');
+    await page.locator('#discount-form [type="submit"]').click();
+    await page.locator('[data-edit-code="FLASH100TEST"]').waitFor();
+    check(writes.some(write=>write.url.endsWith('/discounts')&&write.method==='POST'&&write.body.type==='gift'&&write.body.rules.automatic&&write.body.rules.minBv===100&&write.body.rules.countries[0]==='CD'),'Administration creates an automatic country/BV/date gift promotion');
+    await page.locator('[data-edit-code="FLASH100TEST"]').click();
+    check(await page.locator('#discount-end').inputValue()==='2026-11-10','Promotion validity is editable');
+    await page.locator('#discount-min-bv').fill('200');await page.locator('#discount-active').uncheck();
+    await page.locator('#discount-form [type="submit"]').click();
+    await page.waitForFunction(()=>document.querySelector('#discount-form-title').textContent==='Nouveau code');
+    check(writes.some(write=>write.url.endsWith('/discounts/FLASH100TEST')&&write.method==='PUT'&&write.body.active===false&&write.body.rules.minBv===200),'Administration edits and deactivates promotions');
+    page.once('dialog',dialog=>dialog.accept());await page.locator('[data-delete-code="FLASH100TEST"]').click();
+    await page.locator('[data-delete-code="FLASH100TEST"]').waitFor({state:'detached'});
+    check(writes.some(write=>write.url.endsWith('/discounts/FLASH100TEST')&&write.method==='DELETE'),'Administration deletes promotions');
     await page.locator('#admin-global-search').fill(products[0].name);
     await page.locator('#admin-global-search-form button').click();
     check(await page.locator('#admin-products article').count()>=1, 'Search returns actual catalog results');
