@@ -4,6 +4,13 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.3.0 — 2026-11-08
+
+- Ajout du pixel Meta 1519065654613674 avec événement PageView après accord du visiteur.
+- Choix publicitaire révisable, mémorisé 180 jours, respect de Do Not Track et Global Privacy Control.
+- Exclusion des comptes, formulaires privés et commandes ; aucune correspondance avancée de coordonnées.
+- Autorisation ciblée des domaines Meta dans la politique de sécurité et information sur les pages de confidentialité.
+
 ## 1.2.1 — 2026-11-07
 
 - Retrait de la saisie manuelle du code promo dans le panier et la commande.

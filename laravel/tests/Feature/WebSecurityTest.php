@@ -45,6 +45,20 @@ class WebSecurityTest extends TestCase
             ->assertStatus(413);
     }
 
+    public function test_public_pages_include_the_consent_loader_and_allow_only_expected_meta_origins(): void
+    {
+        $response = $this->get('/cookies')->assertOk();
+
+        $response->assertSee('js/meta-pixel.js?v=20261108-pixel1', false);
+        $response->assertSee('1519065654613674');
+        $response->assertDontSee('src="https://connect.facebook.net', false);
+        $response->assertDontSee('noscript=1', false);
+        $csp = $response->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("https://connect.facebook.net; script-src-attr 'none'", $csp);
+        $this->assertStringContainsString("connect-src 'self' https://www.facebook.com https://connect.facebook.net;", $csp);
+        $this->assertStringNotContainsString("script-src 'unsafe-inline'", $csp);
+    }
+
     public function test_api_requires_json_objects_for_order_submission(): void
     {
         $this->call('POST', '/api/orders', [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], '{broken')

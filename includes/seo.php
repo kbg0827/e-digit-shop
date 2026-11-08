@@ -206,6 +206,7 @@ function edigit_render_seo(array $seo): void
     <?php foreach ($structuredData as $data): ?>
     <script type="application/ld+json" nonce="<?= edigit_csp_nonce() ?>"><?= edigit_json_ld($data) ?></script>
     <?php endforeach; ?>
+    <script defer src="<?= htmlspecialchars(edigit_asset('js/meta-pixel.js?v=20261108-pixel1'), ENT_QUOTES, 'UTF-8') ?>"></script>
     <script defer src="<?= htmlspecialchars(edigit_asset('js/pwa.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
     <script defer src="<?= htmlspecialchars(edigit_asset('js/analytics.js?v=20260920'), ENT_QUOTES, 'UTF-8') ?>"></script>
     <?php
