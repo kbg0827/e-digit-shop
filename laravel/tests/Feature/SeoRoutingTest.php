@@ -38,13 +38,13 @@ class SeoRoutingTest extends TestCase
         $this->seed(CatalogSeeder::class);
         config()->set('seo.site_url', 'https://e-digitshop.com');
         $this->get('/produit/alpha-meta')->assertOk()
-            ->assertSee('Alpha Meta : prix à Kinshasa | E-Digit Shop')
+            ->assertSee('Alpha Meta : caractéristiques et prix | E-Digit Shop')
             ->assertSee('AlphaMeta')
-            ->assertSee('Prix de Alpha Meta à Kinshasa')
+            ->assertSee('Prix de référence de Alpha Meta')
             ->assertSee('<link rel="canonical" href="https://e-digitshop.com/produit/alpha-meta">', false);
         DB::table('product_prices')->where('product_id', 'alphameta')->where('market_id', 'rdc')->update(['amount' => 72]);
         $this->get('/produit/alpha-meta')->assertOk()->assertSee('72 USD')->assertSee('"price":"72"', false);
-        $this->get('/categorie/beauty')->assertOk()->assertSee('Beauté et hygiène BZZWORLD à Kinshasa');
+        $this->get('/categorie/beauty')->assertOk()->assertSee('Beauté et hygiène BZZWORLD');
     }
 
     public function test_training_and_guide_pages_publish_only_active_catalog_entries_in_html(): void

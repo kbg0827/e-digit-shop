@@ -11,7 +11,7 @@
     <link rel="canonical" href="./admin.php">
 
     
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    @include('partials.favicon')
 
 
     <title>Admin | E-Digit shop</title>
@@ -356,9 +356,9 @@
         </section>
     </main>
 
-    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/edigit-admin.js?v=20261107-automatic2"></script>
+    <script src="js/edigit-admin.js?v=20261108-world1"></script>
 </body>
 
 </html>

@@ -84,20 +84,20 @@ $homeHeroCategory = $homeHeroProduct === null
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php edigit_render_seo([
-        'title' => 'E-Digit Shop | Boutique en ligne, formations et produits bien-être en RDC',
-        'description' => 'Découvrez E-Digit Shop, votre boutique en ligne en RDC pour produits bien-être, formations digitales, eBooks, consultations et accompagnement business.',
-        'keywords' => 'E-Digit Shop, boutique en ligne RDC, produits bien-être RDC, formations digitales RDC, eBooks RDC, consultation Kinshasa, Bzzworld RDC, achat en ligne RDC',
+        'title' => 'E-Digit Shop | Boutique en ligne, formations et produits bien-être',
+        'description' => 'Découvrez E-Digit Shop, votre boutique en ligne pour produits bien-être, formations digitales, eBooks, consultations et accompagnement business.',
+        'keywords' => 'E-Digit Shop, boutique en ligne, produits bien-être, formations digitales, eBooks, consultation, Bzzworld, achat en ligne',
         'path' => '/',
-        'ogTitle' => 'E-Digit Shop | Boutique en ligne en RDC',
+        'ogTitle' => 'E-Digit Shop | Boutique en ligne et services',
         'ogDescription' => 'Produits bien-être, formations digitales, consultations, eBooks et solutions pour vendre en ligne.',
         'structuredData' => [[
             '@context' => 'https://schema.org',
-            '@type' => 'Store',
+            '@type' => 'OnlineStore',
             '@id' => edigit_url('/') . '#store',
             'name' => 'E-Digit shop',
             'url' => edigit_url('/'),
             'image' => edigit_url('img/brand/e-digit-brand-hero.png'),
-            'description' => 'Boutique E-Digit shop à Kinshasa pour produits Bzzworld, formations, ebooks et consultations.',
+            'description' => 'Boutique E-Digit Shop : produits BZZWORLD, formations digitales, ebooks et consultations, avec des tarifs selon le pays.',
             'telephone' => '+243849268413',
             'email' => 'centreeaide@gmail.com',
             'address' => [
@@ -105,7 +105,6 @@ $homeHeroCategory = $homeHeroProduct === null
                 'addressLocality' => 'Kinshasa',
                 'addressCountry' => 'CD',
             ],
-            'areaServed' => ['Kinshasa', 'République démocratique du Congo'],
         ]],
     ]); ?>
 
@@ -120,7 +119,7 @@ $homeHeroCategory = $homeHeroProduct === null
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -206,7 +205,7 @@ $homeHeroCategory = $homeHeroProduct === null
             <div class="row bzz-hero-grid">
                 <div class="col-lg-6">
                     <div class="bzz-hero-copy">
-                        <span class="bzz-kicker">Boutique en ligne · Kinshasa</span>
+                        <span class="bzz-kicker">Boutique en ligne · Tarifs selon le pays</span>
                         <h1>E-Digit Shop, des découvertes à portée de main.</h1>
                         <p>Parcourez les produits, formations et eBooks. Consultez les prix et les BV, puis confirmez votre commande avec un conseiller.</p>
                         <div class="bzz-hero-actions">
@@ -233,7 +232,7 @@ $homeHeroCategory = $homeHeroProduct === null
     <section class="home-assurance" aria-label="Commander avec E-Digit Shop">
         <div class="container">
             <ul class="home-assurance__list">
-                <li><span class="home-assurance__icon" aria-hidden="true"><i class="fa fa-map-marker"></i></span><span><strong>À Kinshasa</strong><small>Contact local en RDC</small></span></li>
+                <li><span class="home-assurance__icon" aria-hidden="true"><i class="fa fa-map-marker"></i></span><span><strong>Conseils clients</strong><small>Accompagnement avant commande</small></span></li>
                 <li><span class="home-assurance__icon" aria-hidden="true"><i class="fa fa-list-alt"></i></span><span><strong>Informations visibles</strong><small>Prix, BV et disponibilité</small></span></li>
                 <li><span class="home-assurance__icon" aria-hidden="true"><i class="fa fa-whatsapp"></i></span><span><strong>Commande accompagnée</strong><small>Échange avec un conseiller</small></span></li>
                 <li><span class="home-assurance__icon" aria-hidden="true"><i class="fa fa-check-circle-o"></i></span><span><strong>Avant paiement</strong><small>Livraison et stock à confirmer</small></span></li>
@@ -376,9 +375,9 @@ $homeHeroCategory = $homeHeroProduct === null
 <script src="js/jquery.slicknav.js"></script>
 <script src="js/owl.carousel.min.js"></script>
 <script src="js/jquery.nicescroll.min.js"></script>
-<script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+<script src="js/bzzworld-products.js?v=20261108-world1"></script>
 <script src="js/edigit-api.js?v=20260928-security1"></script>
-<script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
+<script src="js/bzzworld-store.js?v=20261108-world1"></script>
 <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

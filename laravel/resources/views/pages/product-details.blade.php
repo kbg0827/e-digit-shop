@@ -42,7 +42,7 @@ $related = array_slice(array_values(array_filter($products, static fn (array $it
 $searchNames = \App\Support\Seo::productSearchNames($product);
 $isDigitalGuide = \App\Support\Seo::isDigitalGuide($product);
 $isTraining = $categoryId === 'formations' && ! $isDigitalGuide;
-$seoDescription = \Illuminate\Support\Str::limit($productName.' à Kinshasa : '.$priceLabel.'. '.($short ?: $description).' Commande et conseils E-Digit Shop en RDC.', 165, '…');
+$seoDescription = \Illuminate\Support\Str::limit($productName.' : '.($short ?: $description).' Fiche, caractéristiques et tarifs selon le pays sur E-Digit Shop.', 165, '…');
 $whatsappAdviceMessage = implode("\n", [
     'Bonjour E-Digit Shop,',
     'J aimerais avoir un conseil avant de commander ce produit.',
@@ -79,6 +79,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
         '@type' => 'Offer',
         'url' => $productUrl,
         'priceCurrency' => $rdcCurrency,
+        'eligibleRegion' => 'CD',
         'price' => (string) (float) $rdcPrice,
         'seller' => ['@id' => \App\Support\Seo::url('/').'#organization'],
     ];
@@ -98,7 +99,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php \App\Support\Seo::render([
-        'title' => $productName.' : prix à Kinshasa | E-Digit Shop',
+        'title' => $productName.' : caractéristiques et prix | E-Digit Shop',
         'description' => $seoDescription,
         'canonical' => $productUrl,
         'type' => 'product',
@@ -117,7 +118,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/magnific-popup-1.2.0.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/owl.carousel.min.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/slicknav.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/style.css?v=20261107-automatic2')) ?>" type="text/css">
+    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/style.css?v=20261108-world1')) ?>" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -172,7 +173,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
                 <div class="col-lg-6">
                     <div class="product__details__text bzz-detail-text">
                         <?php if ($categoryId !== '') { ?><a class="bzz-detail-kicker" href="<?= e(\App\Support\Seo::url($categoryPath)) ?>"><?= e($category) ?></a><?php } ?>
-                        <h1><?= e($productName) ?> à Kinshasa</h1>
+                        <h1><?= e($productName) ?></h1>
                         <?php if ($short !== '') { ?><p><?= e($short) ?></p><?php } ?>
                         <div class="product__details__price"><?= e($priceLabel) ?><?php if (! empty($product['bv'])) { ?><span class="bzz-bv"><?= e((string) $product['bv']) ?> BV</span><?php } ?></div>
                         <div class="product__details__button">
@@ -193,13 +194,13 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
                 <div class="col-lg-12">
                     <div class="product__details__tab bzz-detail-tabs">
                         <section>
-                            <h2>Prix de <?= e($productName) ?> à Kinshasa</h2>
-                            <p><?= e($hasNumericPrice ? 'Le prix catalogue pour la RDC est de '.$priceLabel.'.' : 'Le tarif est à confirmer auprès de notre équipe : '.$priceLabel.'.') ?> Les éventuels frais de livraison et la disponibilité sont confirmés avant paiement.</p>
+                            <h2>Prix de référence de <?= e($productName) ?></h2>
+                            <p><?= e($hasNumericPrice ? 'Le prix catalogue pour la RDC est de '.$priceLabel.'.' : 'Le tarif est à confirmer auprès de notre équipe : '.$priceLabel.'.') ?> Choisissez votre pays ou tarif pour consulter le montant correspondant. La disponibilité et les frais de livraison sont confirmés avant paiement.</p>
                             <?php if ($searchNames) { ?><p>Vous recherchez <?= e(implode(' ou ', $searchNames)) ?> ? Retrouvez sur cette fiche la référence <?= e($productName) ?> de notre catalogue.</p><?php } ?>
                         </section>
                         <section>
-                            <h2><?= e($isTraining ? 'Inscription à Kinshasa et modalités' : ($isDigitalGuide ? 'Commander ce guide numérique en RDC' : 'Commander '.$productName.' à Kinshasa')) ?></h2>
-                            <p><?= e($isTraining ? 'Demandez le programme détaillé, les dates, le format et le tarif total avant votre inscription. Les modalités de participation sont confirmées avec E-Digit Shop.' : ($isDigitalGuide ? 'Consultez la description du guide, ajoutez-le au panier puis confirmez votre commande. Le mode de remise du fichier est précisé après validation du paiement.' : 'Consultez la description et les précautions, puis ajoutez le produit au panier. Notre équipe confirme le stock, le prix total et les modalités de livraison à Kinshasa ou vers votre destination en RDC.')) ?></p>
+                            <h2><?= e($isTraining ? 'Inscription et modalités' : ($isDigitalGuide ? 'Commander ce guide numérique' : 'Commander '.$productName)) ?></h2>
+                            <p><?= e($isTraining ? 'Demandez le programme détaillé, les dates, le format et le tarif total avant votre inscription. Les modalités de participation sont confirmées avec E-Digit Shop.' : ($isDigitalGuide ? 'Consultez la description du guide, ajoutez-le au panier puis confirmez votre commande. Le mode de remise du fichier est précisé après validation du paiement.' : 'Consultez la description et les précautions, puis ajoutez le produit au panier. Notre équipe confirme le stock, le prix total et les modalités de livraison selon votre pays de destination.')) ?></p>
                             <p><a href="<?= e(\App\Support\Seo::url('contact')) ?>">Contacter E-Digit Shop</a> · <a href="<?= e(\App\Support\Seo::url($isTraining ? 'formations' : ($isDigitalGuide ? 'livres-ebooks' : 'boutique'))) ?>">Voir les autres offres</a></p>
                         </section>
                     </div>
@@ -254,9 +255,9 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <script src="<?= e(\App\Support\Seo::asset('js/jquery.slicknav.js')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/owl.carousel.min.js')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/jquery.nicescroll.min.js')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-products.js?v=20261107-automatic2')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-products.js?v=20261108-world1')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/edigit-api.js?v=20260929-laravel1')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261107-automatic2')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261108-world1')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/main.js?v=20260928-security1')) ?>"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

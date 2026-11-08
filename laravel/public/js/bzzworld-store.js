@@ -664,7 +664,7 @@
 
         document.title = title || storeTitle;
         if (meta) {
-            meta.setAttribute("content", description || "E-Digit shop à Kinshasa : produits Bzzworld, formations, ebooks, consultations et commande accompagnée.");
+            meta.setAttribute("content", description || "E-Digit Shop : produits BZZWORLD, formations, ebooks, consultations et tarifs selon le pays.");
         }
         if (canonical) {
             canonical.setAttribute("href", url);
@@ -674,12 +674,12 @@
     function pageMeta(page) {
         var meta = {
             "index.php": {
-                title: "E-Digit Shop | Boutique en ligne, formations et produits bien-être en RDC",
-                description: "Découvrez E-Digit Shop, votre boutique en ligne en RDC pour produits bien-être, formations digitales, eBooks, consultations et accompagnement business."
+                title: "E-Digit Shop | Boutique en ligne, formations et produits bien-être",
+                description: "Découvrez E-Digit Shop, votre boutique en ligne pour produits bien-être, formations digitales, eBooks, consultations et accompagnement business."
             },
             "shop.php": {
-                title: "Boutique en ligne RDC | Produits bien-être E-Digit Shop",
-                description: "Achetez en ligne en RDC des produits bien-être, packs, formations et eBooks avec E-Digit Shop : prix, BV, stock et commande WhatsApp."
+                title: "Boutique en ligne | Produits bien-être E-Digit Shop",
+                description: "Découvrez les produits bien-être, packs, formations et eBooks avec E-Digit Shop : prix, BV, stock et commande WhatsApp."
             },
             "shop-cart.php": {
                 title: "Panier | E-Digit shop",
@@ -691,26 +691,26 @@
             },
             "contact.php": {
                 title: "Contact E-Digit Shop | Commandes, formations et consultations",
-                description: "Contactez E-Digit Shop pour vos commandes, formations digitales, consultations, livres, eBooks et accompagnement business en RDC."
+                description: "Contactez E-Digit Shop pour vos commandes, formations digitales, consultations, livres, eBooks et accompagnement business."
             },
             "consultation.php": {
                 title: "Consultation & Formation | E-Digit shop",
                 description: "Formations, livres, ebooks et consultations E-Digit : catalogue de formation, vente de supports numériques, orientation bien-être, produits Bzzworld et Cabinet Conseil E-Aide."
             },
             "a-propos.php": {
-                title: "À propos de E-Digit Shop | Boutique en ligne et formations en RDC",
-                description: "Découvrez E-Digit Shop, plateforme en ligne basée en RDC pour produits bien-être, formations digitales, livres, eBooks et consultations."
+                title: "À propos de E-Digit Shop | Boutique en ligne et formations",
+                description: "Découvrez E-Digit Shop : produits bien-être, formations digitales, livres, ebooks et consultations."
             },
             "formations.php": {
-                title: "Formations digitales RDC | E-Digit Shop",
-                description: "Formations E-Digit Shop en RDC : produits Bzzworld, vente en ligne, business réseau et communication digitale."
+                title: "Formations digitales | E-Digit Shop",
+                description: "Formations E-Digit Shop : produits Bzzworld, vente en ligne, business réseau et communication digitale."
             },
             "consultations.php": {
-                title: "Consultations et accompagnement | E-Digit Shop Kinshasa",
+                title: "Consultations et accompagnement | E-Digit Shop",
                 description: "Prenez rendez-vous pour une orientation bien-être, produits Bzzworld, vie familiale ou conseil business avec E-Digit Shop."
             },
             "livres-ebooks.php": {
-                title: "Livres et eBooks RDC | E-Digit Shop",
+                title: "Livres et eBooks | E-Digit Shop",
                 description: "Découvrez les livres et eBooks E-Digit Shop pour vente en ligne, accompagnement Bzzworld et suivi business."
             },
             "annonces.php": {
@@ -873,7 +873,7 @@
             source = prefix + "-640.webp";
             responsive = ' srcset="' + prefix + '-320.webp 320w, ' + prefix + '-640.webp 640w, ' + prefix + '-960.webp 960w" sizes="(max-width: 575px) 90vw, (max-width: 991px) 45vw, 30vw"';
         }
-        return '<img src="' + escapeHtml(source) + '"' + responsive + ' alt="' + escapeHtml(product.name) + ' disponible chez E-Digit Shop RDC" loading="' + (priority ? 'eager' : 'lazy') + '"' + (priority ? ' fetchpriority="high"' : '') + ' decoding="async" data-image-fallback><span class="bzz-product-placeholder bzz-image-fallback">' + escapeHtml(product.name) + '</span>';
+        return '<img src="' + escapeHtml(source) + '"' + responsive + ' alt="' + escapeHtml(product.name) + ' disponible chez E-Digit Shop" loading="' + (priority ? 'eager' : 'lazy') + '"' + (priority ? ' fetchpriority="high"' : '') + ' decoding="async" data-image-fallback><span class="bzz-product-placeholder bzz-image-fallback">' + escapeHtml(product.name) + '</span>';
     }
 
     function homeHeroImage(product, priority) {
@@ -889,7 +889,7 @@
         var responsive = priority
             ? ' srcset="' + prefix + '-480.webp 480w, ' + prefix + '-800.webp 800w" sizes="(max-width: 767px) 78vw, (max-width: 991px) 55vw, 480px"'
             : '';
-        return '<img src="' + prefix + (priority ? '-480.webp' : '-160.webp') + '"' + responsive + ' width="' + cutout.width + '" height="' + cutout.height + '" alt="' + escapeHtml(product.name) + ' disponible chez E-Digit Shop RDC" loading="' + (priority ? 'eager' : 'lazy') + '"' + (priority ? ' fetchpriority="high"' : '') + ' decoding="async" data-image-fallback><span class="bzz-product-placeholder bzz-image-fallback">' + escapeHtml(product.name) + '</span>';
+        return '<img src="' + prefix + (priority ? '-480.webp' : '-160.webp') + '"' + responsive + ' width="' + cutout.width + '" height="' + cutout.height + '" alt="' + escapeHtml(product.name) + ' disponible chez E-Digit Shop" loading="' + (priority ? 'eager' : 'lazy') + '"' + (priority ? ' fetchpriority="high"' : '') + ' decoding="async" data-image-fallback><span class="bzz-product-placeholder bzz-image-fallback">' + escapeHtml(product.name) + '</span>';
     }
 
     function productSourceUrl(product) {
@@ -1169,7 +1169,7 @@
                         '<div class="col-lg-4 col-md-6">' +
                             '<div class="bzz-footer-brand">' +
                                 brandLogoMarkup("bzz-footer-logo") +
-                                '<p>E-Digit Shop accompagne vos achats en ligne en RDC : produits bien-être, formations, eBooks, consultations, livraison et suivi WhatsApp avant, pendant et après la commande.</p>' +
+                                '<p>E-Digit Shop accompagne vos achats en ligne : produits bien-être, formations, eBooks, consultations, livraison et suivi WhatsApp avant, pendant et après la commande.</p>' +
                                 '<ul class="bzz-footer-contact">' +
                                     '<li><i class="fa fa-map-marker"></i><span>Avenue de la Gombe N°03 bis, Commune de la Gombe, en face du Lycée français, Kinshasa, RDC</span></li>' +
                                     '<li><i class="fa fa-whatsapp"></i><a href="' + escapeHtml(whatsappHref) + '" target="_blank" rel="noopener">' + escapeHtml(orderContact.label || orderContact.phone) + '</a></li>' +
@@ -1587,7 +1587,7 @@
             '<article class="bzz-testimonial-card" data-testimonial-slide="' + index + '">' +
                 '<div class="bzz-testimonial-top">' +
                     '<span class="bzz-testimonial-avatar">' + escapeHtml(testimonialAvatar(item)) + '</span>' +
-                    '<div><h3>' + escapeHtml(item.name || "Client E-Digit") + '</h3><p>' + escapeHtml(item.city || "RDC") + '</p></div>' +
+                    '<div><h3>' + escapeHtml(item.name || "Client E-Digit") + '</h3><p>' + escapeHtml(item.city || "Client E-Digit Shop") + '</p></div>' +
                 '</div>' +
                 '<div class="bzz-testimonial-stars" aria-label="Note ' + escapeHtml(item.rating || 5) + ' sur 5">' + testimonialStars(item.rating) + '</div>' +
                 '<p class="bzz-testimonial-message">"' + escapeHtml(item.message || "") + '"</p>' +
@@ -1678,7 +1678,7 @@
                         '<label for="testimonial-name">Nom ou pseudonyme</label>' +
                         '<input id="testimonial-name" name="name" type="text" maxlength="120" placeholder="Nom ou pseudonyme à afficher" required>' +
                         '<label for="testimonial-city">Ville</label>' +
-                        '<input id="testimonial-city" name="city" type="text" maxlength="120" placeholder="Kinshasa, Goma, Lubumbashi...">' +
+                        '<input id="testimonial-city" name="city" type="text" maxlength="120" placeholder="Votre ville et votre pays">' +
                         '<label for="testimonial-rating">Note</label>' +
                         '<select id="testimonial-rating" name="rating">' +
                             '<option value="5">5 etoiles</option>' +
@@ -1901,7 +1901,7 @@
             '<div class="col-lg-6 p-0">' +
                 '<div class="discount__text">' +
                     '<div class="discount__text__title"><span>Expérience boutique</span><h2>Conseil direct</h2><h5><span>WhatsApp</span> ' + escapeHtml(orderContact.label || orderContact.phone) + '</h5></div>' +
-                    '<p>Sélectionne tes produits, valide ton panier, puis confirme les détails avec E-Digit Shop à Kinshasa.</p>' +
+                    '<p>Sélectionne tes produits, choisis ton tarif, puis confirme les détails avec E-Digit Shop.</p>' +
                     '<a href="./checkout.php">Finaliser une commande</a>' +
                 '</div>' +
             '</div>';
@@ -1919,7 +1919,7 @@
         });
 
         row.innerHTML = '' +
-            '<div class="col-lg-3 col-md-4 col-sm-6"><div class="services__item"><i class="fa fa-map-marker"></i><h6>Kinshasa RDC</h6><p>Contact local et confirmation rapide</p></div></div>' +
+            '<div class="col-lg-3 col-md-4 col-sm-6"><div class="services__item"><i class="fa fa-map-marker"></i><h6>Accompagnement client</h6><p>Conseils et confirmation avant votre commande</p></div></div>' +
             '<div class="col-lg-3 col-md-4 col-sm-6"><div class="services__item"><i class="fa fa-whatsapp"></i><h6>WhatsApp</h6><p>Commande envoyee directement</p></div></div>' +
             '<div class="col-lg-3 col-md-4 col-sm-6"><div class="services__item"><i class="fa fa-shopping-bag"></i><h6>Catalogue clair</h6><p>Prix, BV et categories visibles</p></div></div>' +
             '<div class="col-lg-3 col-md-4 col-sm-6"><div class="services__item"><i class="fa fa-check-circle"></i><h6>Avant paiement</h6><p>Stock et disponibilité confirmés</p></div></div>';
@@ -2008,7 +2008,7 @@
                 '<div class="bzz-shop-head">' +
                     '<div>' +
                         '<span class="bzz-kicker">Catalogue E-Digit Shop</span>' +
-                        '<h1>Boutique en ligne E-Digit Shop en RDC</h1>' +
+                        '<h1>Boutique en ligne E-Digit Shop</h1>' +
                     '</div>' +
                     '<a href="./checkout.php">Voir mon panier</a>' +
                 '</div>' +
@@ -2114,8 +2114,8 @@
         var adviceUrl = productWhatsappUrl(product, "J'aimerais avoir un conseil avant de commander ce produit.", "Conseillère");
 
         setPageMeta(
-            product.name + " | Produit bien-être RDC | E-Digit Shop",
-            (product.name + " est disponible chez E-Digit Shop en RDC. Consultez le prix, les informations, la disponibilité et commandez en ligne ou via WhatsApp.").slice(0, 160)
+            product.name + " | Caractéristiques et prix | E-Digit Shop",
+            (product.name + " est présenté chez E-Digit Shop. Consultez le prix, les informations, la disponibilité et commandez en ligne ou via WhatsApp.").slice(0, 160)
         );
 
         container.innerHTML = '' +

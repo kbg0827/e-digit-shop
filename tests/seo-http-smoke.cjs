@@ -32,7 +32,7 @@ function robots(html) {
     const category = await request('/categorie/nutrition');
     assert.equal(category.status, 200);
     assert.equal(canonical(category.body), `${base}/categorie/nutrition`);
-    assert.match(category.body, /<h1>Nutrition à Kinshasa<\/h1>/);
+    assert.match(category.body, /<h1>Nutrition BZZWORLD : fiches et prix<\/h1>/);
 
     const product = await request('/produit/alpha-meta');
     assert.equal(product.status, 200);

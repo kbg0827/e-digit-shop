@@ -185,6 +185,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
         '@type' => 'Offer',
         'url' => $productUrl,
         'priceCurrency' => $rdcCurrency,
+        'eligibleRegion' => 'CD',
         'price' => (string) (float) $rdcPrice,
         'seller' => [
             '@id' => edigit_url('/') . '#organization',
@@ -212,9 +213,9 @@ $seoDescription = mb_strlen($short) <= 160
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php edigit_render_seo([
-        'title' => $productName . ' à Kinshasa | E-Digit Shop',
+        'title' => $productName . ' : caractéristiques et prix | E-Digit Shop',
         'description' => $seoDescription,
-        'keywords' => implode(', ', array_filter([$productName, $categoryLabel, 'E-Digit Shop', 'boutique en ligne Kinshasa', 'achat en ligne RDC'])),
+        'keywords' => implode(', ', array_filter([$productName, $categoryLabel, 'E-Digit Shop', 'boutique en ligne', 'achat en ligne'])),
         'canonical' => $productUrl,
         'type' => 'product',
         'image' => $productImageUrl,
@@ -232,7 +233,7 @@ $seoDescription = mb_strlen($short) <= 160
     <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/magnific-popup-1.2.0.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/owl.carousel.min.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/slicknav.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/style.css?v=20261107-automatic2')) ?>" type="text/css">
+    <link rel="stylesheet" href="<?= edigit_h(edigit_asset('css/style.css?v=20261108-world1')) ?>" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -285,7 +286,7 @@ $seoDescription = mb_strlen($short) <= 160
                 <div class="col-lg-6">
                     <div class="product__details__text bzz-detail-text">
                         <span class="bzz-detail-kicker"><?= edigit_h($category) ?></span>
-                        <h1><?= edigit_h($productName) ?><span>E-Digit Shop - boutique en ligne Kinshasa</span></h1>
+                        <h1><?= edigit_h($productName) ?><span>E-Digit Shop - fiche produit</span></h1>
                         <p><?= edigit_h($short) ?></p>
                         <div class="product__details__price"><?= edigit_h($priceLabel) ?><?php if (!empty($product['bv'])): ?><span class="bzz-bv"><?= edigit_h((string) $product['bv']) ?> BV</span><?php endif; ?></div>
                         <div class="product__details__button">
@@ -380,9 +381,9 @@ $seoDescription = mb_strlen($short) <= 160
     <script src="<?= edigit_h(edigit_asset('js/jquery.slicknav.js')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/owl.carousel.min.js')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/jquery.nicescroll.min.js')) ?>"></script>
-    <script src="<?= edigit_h(edigit_asset('js/bzzworld-products.js?v=20261107-automatic2')) ?>"></script>
+    <script src="<?= edigit_h(edigit_asset('js/bzzworld-products.js?v=20261108-world1')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/edigit-api.js?v=20260928-security1')) ?>"></script>
-    <script src="<?= edigit_h(edigit_asset('js/bzzworld-store.js?v=20261107-automatic2')) ?>"></script>
+    <script src="<?= edigit_h(edigit_asset('js/bzzworld-store.js?v=20261108-world1')) ?>"></script>
     <script src="<?= edigit_h(edigit_asset('js/main.js?v=20260928-security1')) ?>"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

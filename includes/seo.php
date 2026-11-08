@@ -91,27 +91,6 @@ function edigit_base_structured_data(): array
         ],
         [
             '@context' => 'https://schema.org',
-            '@type' => 'LocalBusiness',
-            '@id' => $url . '#localbusiness',
-            'name' => 'E-Digit Shop',
-            'legalName' => 'E-digit Distributions Inc.',
-            'url' => $url,
-            'image' => $logo,
-            'logo' => $logo,
-            'telephone' => '+243849268413',
-            'email' => 'centreeaide@gmail.com',
-            'priceRange' => '$$',
-            'address' => $address,
-            'areaServed' => [
-                '@type' => 'Country',
-                'name' => 'République démocratique du Congo',
-            ],
-            'sameAs' => [
-                'https://wa.me/243849268413',
-            ],
-        ],
-        [
-            '@context' => 'https://schema.org',
             '@type' => 'WebSite',
             '@id' => $url . '#website',
             'name' => 'E-Digit Shop',
@@ -153,7 +132,7 @@ function edigit_render_seo(array $seo): void
 {
     $title = (string) ($seo['title'] ?? 'E-Digit shop');
     $description = (string) ($seo['description'] ?? app_config()['seo_default_description']);
-    $keywords = (string) ($seo['keywords'] ?? 'E-Digit Shop, boutique en ligne RDC, produits bien-être RDC, Bzzworld Kinshasa, formations digitales RDC, ebooks, consultations, accompagnement business');
+    $keywords = (string) ($seo['keywords'] ?? 'E-Digit Shop, boutique en ligne, produits bien-être, Bzzworld, formations digitales, ebooks, consultations, accompagnement business');
     $path = (string) ($seo['path'] ?? edigit_current_path());
     $canonical = (string) ($seo['canonical'] ?? edigit_url($path));
     $robots = (string) ($seo['robots'] ?? 'index,follow');

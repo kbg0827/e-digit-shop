@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php edigit_render_seo([
-        'title' => 'Consultations et accompagnement | E-Digit Shop Kinshasa',
-        'description' => 'Prenez rendez-vous pour une orientation bien-être, produits Bzzworld, vie familiale ou conseil business avec E-Digit Shop à Kinshasa.',
-        'keywords' => 'consultation Kinshasa, orientation produits Bzzworld, conseils bien-être RDC, conseils business Kinshasa, Cabinet Conseil E-Aide',
+        'title' => 'Consultations et accompagnement | E-Digit Shop',
+        'description' => 'Prenez rendez-vous pour une orientation bien-être, produits Bzzworld, vie familiale ou conseil business avec E-Digit Shop.',
+        'keywords' => 'consultation, orientation produits Bzzworld, conseils bien-être, conseils business, Cabinet Conseil E-Aide',
         'path' => 'consultations',
         'structuredData' => [
             edigit_breadcrumb_schema(['Accueil' => '/', 'Consultations' => 'consultations']),
-            ['@context' => 'https://schema.org', '@type' => 'Service', 'name' => 'Consultations E-Digit Shop', 'provider' => ['@id' => edigit_url('/') . '#organization'], 'areaServed' => 'Kinshasa', 'url' => edigit_url('consultations')],
+            ['@context' => 'https://schema.org', '@type' => 'Service', 'name' => 'Consultations E-Digit Shop', 'provider' => ['@id' => edigit_url('/') . '#organization'], 'url' => edigit_url('consultations')],
         ],
     ]); ?>
     <link rel="stylesheet" href="css/fonts-local.css?v=20260928-security1">
-    <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css"><link rel="stylesheet" href="css/font-awesome.min.css" type="text/css"><link rel="stylesheet" href="css/elegant-icons.css" type="text/css"><link rel="stylesheet" href="css/slicknav.min.css" type="text/css"><link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css"><link rel="stylesheet" href="css/font-awesome.min.css" type="text/css"><link rel="stylesheet" href="css/elegant-icons.css" type="text/css"><link rel="stylesheet" href="css/slicknav.min.css" type="text/css"><link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 <body class="legal-page">
@@ -29,7 +29,7 @@
         <div class="col-md-6"><article class="legal-card"><h2>Vie familiale et conjugale</h2><p>Écoute, orientation et conseils pratiques dans un cadre respectueux et confidentiel.</p></article></div>
         <div class="col-lg-12 text-center"><a class="site-btn" href="./consultation.php#prendre-rendez-vous">Prendre rendez-vous</a></div>
     </div></div></section></main>
-    <footer class="footer"></footer><script src="js/jquery-3.7.1.min.js"></script><script src="js/bootstrap-4.6.2.bundle.min.js"></script><script src="js/jquery.slicknav.js"></script><script src="js/bzzworld-products.js?v=20261107-automatic2"></script><script src="js/edigit-api.js?v=20260928-security1"></script><script src="js/bzzworld-store.js?v=20261107-automatic2"></script><script src="js/main.js?v=20260928-security1"></script>
+    <footer class="footer"></footer><script src="js/jquery-3.7.1.min.js"></script><script src="js/bootstrap-4.6.2.bundle.min.js"></script><script src="js/jquery.slicknav.js"></script><script src="js/bzzworld-products.js?v=20261108-world1"></script><script src="js/edigit-api.js?v=20260928-security1"></script><script src="js/bzzworld-store.js?v=20261108-world1"></script><script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>
 </html>

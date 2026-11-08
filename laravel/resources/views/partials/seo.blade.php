@@ -1,7 +1,7 @@
 @php
     $title = (string) ($seo['title'] ?? 'E-Digit Shop');
     $description = (string) ($seo['description'] ?? config('seo.default_description'));
-    $keywords = (string) ($seo['keywords'] ?? 'E-Digit Shop, boutique en ligne RDC, produits bien-être RDC, Bzzworld Kinshasa, formations digitales RDC, ebooks, consultations');
+    $keywords = (string) ($seo['keywords'] ?? 'E-Digit Shop, boutique en ligne, produits bien-être, Bzzworld, formations digitales, ebooks, consultations');
     $canonical = (string) ($seo['canonical'] ?? \App\Support\Seo::url((string) ($seo['path'] ?? request()->path())));
     $robots = (string) ($seo['robots'] ?? 'index,follow');
     if (! app()->environment('production') || (request()->is('boutique', 'categorie/*') && request()->query())) {

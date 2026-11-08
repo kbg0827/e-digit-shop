@@ -33,7 +33,7 @@ $legalPath = preg_replace('/\.php$/', '', basename($_SERVER['SCRIPT_NAME'] ?? 'm
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
     <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 <body class="legal-page">
@@ -91,9 +91,9 @@ $legalPath = preg_replace('/\.php$/', '', basename($_SERVER['SCRIPT_NAME'] ?? 'm
     <script src="js/jquery-3.7.1.min.js"></script>
     <script src="js/bootstrap-4.6.2.bundle.min.js"></script>
     <script src="js/jquery.slicknav.js"></script>
-    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260928-security1"></script>
-    <script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

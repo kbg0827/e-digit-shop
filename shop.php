@@ -56,11 +56,11 @@ $isCategoryPage = $selectedCategory !== null;
 $categoryLabel = $isCategoryPage ? trim((string) $selectedCategory['label']) : '';
 $catalogPath = $isCategoryPage ? 'categorie/' . rawurlencode($requestedCategorySlug) : 'boutique';
 $catalogTitle = $isCategoryPage
-    ? $categoryLabel . ' à Kinshasa | E-Digit Shop'
-    : 'Boutique en ligne RDC | Produits bien-être E-Digit Shop';
+    ? $categoryLabel . ' : catalogue et prix | E-Digit Shop'
+    : 'Boutique en ligne | Produits bien-être E-Digit Shop';
 $catalogDescription = $isCategoryPage
-    ? 'Découvrez les produits de la catégorie ' . $categoryLabel . ' chez E-Digit Shop à Kinshasa. Consultez les prix et les fiches avant de commander en RDC.'
-    : 'Achetez en ligne en RDC des produits bien-être, packs, formations et eBooks avec E-Digit Shop : prix, BV, stock et commande WhatsApp.';
+    ? 'Découvrez les produits de la catégorie ' . $categoryLabel . ' chez E-Digit Shop. Consultez les fiches et les tarifs selon votre pays avant de commander.'
+    : 'Découvrez les produits bien-être, packs, formations et eBooks avec E-Digit Shop : prix, BV, stock et commande WhatsApp.';
 $displayProducts = $isCategoryPage
     ? array_values(array_filter($catalogProducts, static fn(array $product): bool => (string) ($product['category'] ?? '') === $requestedCategorySlug))
     : $catalogProducts;
@@ -78,7 +78,7 @@ $catalogBreadcrumb = $isCategoryPage
     <?php edigit_render_seo([
         'title' => $catalogTitle,
         'description' => $catalogDescription,
-        'keywords' => $isCategoryPage ? $categoryLabel . ', boutique en ligne RDC, E-Digit Shop, Kinshasa' : 'boutique en ligne RDC, produits bien-être RDC, achat en ligne RDC, livraison Kinshasa, Bzzworld Kinshasa, E-Digit Shop',
+        'keywords' => $isCategoryPage ? $categoryLabel . ', boutique en ligne, E-Digit Shop' : 'boutique en ligne, produits bien-être, achat en ligne, livraison, Bzzworld, E-Digit Shop',
         'path' => $catalogPath,
         'robots' => $_GET === [] || ($isCategoryPage && count($_GET) === 1 && isset($_GET['slug'])) ? 'index,follow' : 'noindex,follow',
         'structuredData' => [
@@ -104,7 +104,7 @@ $catalogBreadcrumb = $isCategoryPage
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -157,7 +157,7 @@ $catalogBreadcrumb = $isCategoryPage
                         <div class="col-lg-12">
                             <div class="bzz-shop-head">
                                 <span class="bzz-kicker"><?= $isCategoryPage ? 'Catégorie E-Digit Shop' : 'Catalogue E-Digit Shop' ?></span>
-                                <h1><?= edigit_shop_h($isCategoryPage ? $categoryLabel . ' à Kinshasa' : 'Boutique en ligne E-Digit Shop en RDC') ?></h1>
+                                <h1><?= edigit_shop_h($isCategoryPage ? $categoryLabel . ' : catalogue et prix' : 'Boutique en ligne E-Digit Shop') ?></h1>
                                 <p><?= edigit_shop_h($catalogDescription) ?></p>
                             </div>
                         </div>
@@ -210,9 +210,9 @@ $catalogBreadcrumb = $isCategoryPage
     <script src="js/jquery.slicknav.js"></script>
     <script src="js/owl.carousel.min.js"></script>
     <script src="js/jquery.nicescroll.min.js"></script>
-    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260928-security1"></script>
-    <script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

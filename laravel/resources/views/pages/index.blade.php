@@ -23,11 +23,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php \App\Support\Seo::render([
-        'title' => 'E-Digit Shop | Produits BZZWORLD et formations à Kinshasa',
-        'description' => 'Produits BZZWORLD à Kinshasa : prix, conseils et commande en RDC. Découvrez nos formations digitales, ebooks et consultations beauté et bien-être.',
-        'keywords' => 'E-Digit Shop, boutique en ligne RDC, produits bien-être RDC, formations digitales RDC, eBooks RDC, consultation Kinshasa, Bzzworld RDC, achat en ligne RDC',
+        'title' => 'E-Digit Shop | Produits BZZWORLD, formations et ebooks',
+        'description' => 'Découvrez les produits BZZWORLD, nos formations digitales, ebooks et consultations. Consultez les fiches et choisissez les tarifs correspondant à votre pays.',
+        'keywords' => 'E-Digit Shop, boutique en ligne, produits bien-être, formations digitales, eBooks, consultation, Bzzworld, achat en ligne',
         'path' => '/',
-        'ogTitle' => 'E-Digit Shop | Boutique en ligne en RDC',
+        'ogTitle' => 'E-Digit Shop | Boutique en ligne et services',
         'ogDescription' => 'Produits bien-être, formations digitales, consultations, eBooks et solutions pour vendre en ligne.',
         'structuredData' => [[
             '@context' => 'https://schema.org',
@@ -36,7 +36,7 @@
             'name' => 'E-Digit shop',
             'url' => \App\Support\Seo::url('/'),
             'image' => \App\Support\Seo::url('img/brand/e-digit-brand-hero.png'),
-            'description' => 'Boutique E-Digit shop à Kinshasa pour produits Bzzworld, formations, ebooks et consultations.',
+            'description' => 'Boutique E-Digit Shop : produits BZZWORLD, formations digitales, ebooks et consultations, avec des tarifs selon le pays.',
             'telephone' => '+243849268413',
             'email' => 'centreeaide@gmail.com',
             'address' => [
@@ -44,7 +44,6 @@
                 'addressLocality' => 'Kinshasa',
                 'addressCountry' => 'CD',
             ],
-            'areaServed' => ['Kinshasa', 'République démocratique du Congo'],
         ]],
     ]); ?>
 
@@ -59,7 +58,7 @@
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260929-video2" type="text/css">
 </head>
 
@@ -140,15 +139,15 @@
 
     <!-- Homepage composition -->
 <main id="main-content">
-    <div class="home-intro"><h1>Produits BZZWORLD et formations à Kinshasa</h1></div>
+    <div class="home-intro"><h1>Produits BZZWORLD, formations et ebooks</h1></div>
     <section class="categories home-hero" aria-label="Découvrir E-Digit Shop">
         <div class="container-fluid">
             <div class="row bzz-hero-grid">
                 <div class="col-lg-5">
                     <div class="bzz-hero-copy">
-                        <span class="ed-hero-eyebrow">Boutique en ligne · Kinshasa</span>
+                        <span class="ed-hero-eyebrow">Boutique en ligne · Tarifs selon le pays</span>
                         <h2>{{ $heroProduct['name'] ?? 'E-Digit Shop' }}</h2>
-                        <p class="ed-hero-description">Produits BZZWORLD, beauté et bien-être à Kinshasa : consultez les prix et choisissez avec les conseils de notre équipe.</p>
+                        <p class="ed-hero-description">Produits BZZWORLD, beauté et bien-être : consultez les fiches, choisissez votre tarif et échangez avec notre équipe.</p>
                         <a class="ed-hero-details" href="./boutique">Explorer la boutique <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
@@ -175,7 +174,7 @@
                 <div class="home-editorial__copy">
                     <span class="home-section-head__eyebrow">Un choix simple et éclairé</span>
                     <h2 id="home-editorial-title">Trouvez ce qui vous fait <em>avancer.</em></h2>
-                    <p>Retrouvez nos produits BZZWORLD, nos formations digitales et nos ebooks de création de contenu. Consultez les prix en RDC et confirmez votre commande avec notre équipe à Kinshasa.</p>
+                    <p>Retrouvez nos produits BZZWORLD, nos formations digitales et nos ebooks de création de contenu. Consultez les tarifs selon votre pays et confirmez votre commande avec notre équipe.</p>
                     <a href="./boutique">Découvrir la boutique <span aria-hidden="true">↗</span></a><p><a href="./formations">Formations digitales</a> · <a href="./livres-ebooks">Ebooks création de contenu</a> · <a href="./consultations">Conseils beauté et bien-être</a></p>
                 </div>
                 <div class="home-editorial__visual"><img src="img/brand/e-digit-brand-hero.png" width="800" height="800" alt="E-Digit Shop" loading="lazy"></div>
@@ -250,9 +249,9 @@
 <script src="js/jquery.slicknav.js"></script>
 <script src="js/owl.carousel.min.js"></script>
 <script src="js/jquery.nicescroll.min.js"></script>
-<script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+<script src="js/bzzworld-products.js?v=20261108-world1"></script>
 <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-<script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
+<script src="js/bzzworld-store.js?v=20261108-world1"></script>
 <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260929-video2" defer></script>
 </body>

@@ -4,6 +4,14 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.4.0 — 2026-11-08
+
+- Positionnement international en français des titres, descriptions, H1, catégories et fiches commerciales.
+- Présentation des tarifs par pays et maintien de l’adresse réelle et des conditions de livraison locales.
+- Données structurées communes Organization et WebSite ; suppression du ciblage local systématique du commerce.
+- Région CD explicitée pour les offres de référence RDC, sans présenter leur prix comme un tarif universel.
+- Audit des 55 URL publiques et comparaison des pages d’accueil anglaise et française d’Alibaba.
+
 ## 1.3.0 — 2026-11-08
 
 - Ajout du pixel Meta 1519065654613674 avec événement PageView après accord du visiteur.

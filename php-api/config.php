@@ -66,7 +66,7 @@ function app_config(): array
         'is_prod' => $isProd,
         'url' => env_value('APP_URL', 'http://localhost/ashion-master'),
         'seo_url' => env_value('SITE_URL', env_value('APP_URL', 'http://localhost/ashion-master')),
-        'seo_default_description' => env_value('SEO_DEFAULT_DESCRIPTION', 'E-Digit Shop : boutique, formations, ebooks et consultations à Kinshasa, en République démocratique du Congo.'),
+        'seo_default_description' => env_value('SEO_DEFAULT_DESCRIPTION', 'Produits BZZWORLD, formations digitales, ebooks et consultations : découvrez les offres E-Digit Shop et les tarifs selon votre pays.'),
         'trust_proxy' => env_value('TRUST_PROXY', '0') === '1',
         'auto_migrate' => env_value('AUTO_MIGRATE', $isProd ? '0' : '1') === '1',
         'session_days' => (int) env_value('SESSION_DAYS', '30'),

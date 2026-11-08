@@ -17,7 +17,6 @@
             'provider' => [
                 '@id' => \App\Support\Seo::url('/') . '#organization',
             ],
-            'areaServed' => 'Kinshasa',
             'serviceType' => [
                 'Formation produits Bzzworld',
                 'Formation vente en ligne',
@@ -39,7 +38,7 @@
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -132,7 +131,7 @@
         </div>
     </div>
     <!-- Breadcrumb End -->
-    <div class="container consultation-page-heading"><h1>Formations et consultations à Kinshasa</h1></div>
+    <div class="container consultation-page-heading"><h1>Formations et consultations E-Digit Shop</h1></div>
     <!-- Formation Section Begin -->
     <section id="formation" class="consultation-training spad">
         <div class="container">
@@ -533,9 +532,9 @@
     <script src="js/jquery.slicknav.js"></script>
     <script src="js/owl.carousel.min.js"></script>
     <script src="js/jquery.nicescroll.min.js"></script>
-    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
     <script src="js/consultation.js?v=20260928-security1"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>

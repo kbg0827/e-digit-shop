@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
 
     <style>
         .account-wrap { padding: 60px 0; }
@@ -278,7 +278,7 @@
                         <div class="footer__logo">
                             <a href="./"><img src="img/logo.png" alt=""></a>
                         </div>
-                        <p>E-Digit Shop accompagne vos commandes, formations, livres, eBooks et consultations en RDC.</p>
+                        <p>E-Digit Shop accompagne vos commandes, formations, livres, ebooks et consultations.</p>
                     </div>
                 </div>
                 <div class="col-lg-2 col-md-3 col-sm-5">
@@ -352,10 +352,10 @@
     <script src="js/jquery.slicknav.js"></script>
     <script src="js/owl.carousel.min.js"></script>
     <script src="js/jquery.nicescroll.min.js"></script>
-    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
-    <script src="js/edigit-account.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
+    <script src="js/edigit-account.js?v=20261108-world1"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

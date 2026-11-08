@@ -15,7 +15,7 @@ class SeoAuditCorrectionsTest extends TestCase
     {
         $this->seed(CatalogSeeder::class);
         $home = $this->get('/')->assertOk();
-        $home->assertSee('<h1>Produits BZZWORLD et formations à Kinshasa</h1>', false)
+        $home->assertSee('<h1>Produits BZZWORLD, formations et ebooks</h1>', false)
             ->assertSee('angel-moon-480.webp', false)
             ->assertSee('fetchpriority="high"', false);
         $this->assertSame(1, preg_match_all('/<h1[ >]/', $home->getContent()));
@@ -23,7 +23,7 @@ class SeoAuditCorrectionsTest extends TestCase
             $home->assertSee('href="./'.$path.'"', false);
         }
         $consultation = $this->get('/consultation')->assertOk();
-        $consultation->assertSee('<h1>Formations et consultations à Kinshasa</h1>', false);
+        $consultation->assertSee('<h1>Formations et consultations E-Digit Shop</h1>', false);
         $this->assertSame(1, preg_match_all('/<h1[ >]/', $consultation->getContent()));
     }
 
@@ -45,9 +45,9 @@ class SeoAuditCorrectionsTest extends TestCase
         $this->seed(CatalogSeeder::class);
         DB::table('products')->where('id', 'evador')->update(['short' => 'Parfum Evador de la gamme Bzzworld.']);
         $this->get('/produit/evador')->assertOk()
-            ->assertSee('Evador : prix à Kinshasa | E-Digit Shop')
+            ->assertSee('Evador : caractéristiques et prix | E-Digit Shop')
             ->assertSee('Parfum Evador de la gamme Bzzworld.')
-            ->assertSee('Commande et conseils E-Digit Shop en RDC.');
+            ->assertSee('Fiche, caractéristiques et tarifs selon le pays sur E-Digit Shop.');
 
     }
 }

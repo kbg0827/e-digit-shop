@@ -29,13 +29,13 @@ final class Seo
     public static function categoryCopy(string $id, string $label): array
     {
         return match ($id) {
-            'beauty' => ['title' => 'Beauté et hygiène BZZWORLD à Kinshasa', 'description' => 'Protections intimes Angel Moon, savon Minoseed, dentifrice Ezeno et parfum Evador : consultez les prix et les fiches du catalogue E-Digit Shop.'],
-            'nutrition' => ['title' => 'Nutrition BZZWORLD : prix à Kinshasa', 'description' => 'Découvrez Alpha Meta, Alpha VMax et le café ZenBru. Composition, prix en RDC et précautions figurent dans les fiches disponibles chez E-Digit Shop.'],
-            'living' => ['title' => 'Confort du sommeil et accessoires BZZWORLD à Kinshasa', 'description' => 'Comparez les fiches iSMART S3, oreiller iSMART S3 Pillow et accessoires AlphaSpin. Prix et disponibilité à confirmer avant votre commande.'],
-            'packs' => ['title' => 'Packs BZZWORLD : prix et devis à Kinshasa', 'description' => 'Consultez les packs Silver, Platinum, Diamond et Diamond Force du catalogue. Demandez la composition et le devis avant de commander.'],
-            'formations' => ['title' => 'Formations digitales et supports à Kinshasa', 'description' => 'Vente en ligne, communication digitale, produits BZZWORLD et supports pratiques : consultez les fiches, les tarifs et les modalités avec E-Digit Shop.'],
-            'ebooks' => ['title' => 'Ebooks création de contenu et e-commerce en RDC', 'description' => 'Photo, vidéo, montage, community management et vente en ligne : retrouvez les guides E-Digit Shop, leurs descriptions et leurs prix.'],
-            default => ['title' => $label.' à Kinshasa', 'description' => 'Consultez les prix et les fiches '.$label.' chez E-Digit Shop à Kinshasa avant de commander en RDC.'],
+            'beauty' => ['title' => 'Beauté et hygiène BZZWORLD', 'description' => 'Protections intimes Angel Moon, savon Minoseed, dentifrice Ezeno et parfum Evador : consultez les prix et les fiches du catalogue E-Digit Shop.'],
+            'nutrition' => ['title' => 'Nutrition BZZWORLD : fiches et prix', 'description' => 'Découvrez Alpha Meta, Alpha VMax et le café ZenBru. Composition, tarifs selon le pays et précautions figurent dans les fiches disponibles chez E-Digit Shop.'],
+            'living' => ['title' => 'Confort du sommeil et accessoires BZZWORLD', 'description' => 'Comparez les fiches iSMART S3, oreiller iSMART S3 Pillow et accessoires AlphaSpin. Prix et disponibilité à confirmer avant votre commande.'],
+            'packs' => ['title' => 'Packs BZZWORLD : composition et devis', 'description' => 'Consultez les packs Silver, Platinum, Diamond et Diamond Force du catalogue. Demandez la composition et le devis avant de commander.'],
+            'formations' => ['title' => 'Formations digitales et supports', 'description' => 'Vente en ligne, communication digitale, produits BZZWORLD et supports pratiques : consultez les fiches, les tarifs et les modalités avec E-Digit Shop.'],
+            'ebooks' => ['title' => 'Ebooks création de contenu et e-commerce', 'description' => 'Photo, vidéo, montage, community management et vente en ligne : retrouvez les guides E-Digit Shop, leurs descriptions et leurs prix.'],
+            default => ['title' => $label.' : catalogue et prix', 'description' => 'Consultez les prix et les fiches '.$label.' chez E-Digit Shop avant de commander.'],
         };
     }
 
@@ -161,19 +161,6 @@ final class Seo
                 'email' => 'centreeaide@gmail.com',
                 'telephone' => '+243849268413',
                 'address' => $address,
-            ],
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'LocalBusiness',
-                '@id' => $root.'#localbusiness',
-                'name' => 'E-Digit Shop',
-                'url' => $root,
-                'image' => $logo,
-                'logo' => $logo,
-                'telephone' => '+243849268413',
-                'email' => 'centreeaide@gmail.com',
-                'address' => $address,
-                'areaServed' => ['@type' => 'Country', 'name' => 'République démocratique du Congo'],
             ],
             [
                 '@context' => 'https://schema.org',

@@ -6,9 +6,9 @@
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php \App\Support\Seo::render([
-        'title' => 'Ebooks création de contenu et vente en ligne | E-Digit Shop RDC',
-        'description' => 'Ebooks et guides pratiques en RDC : création de contenu, photo, montage vidéo, community management et e-commerce. Consultez chaque description et son prix.',
-        'keywords' => 'ebooks créateur de contenu RDC, formation réseaux sociaux, community management, guide e-commerce, E-Digit Shop',
+        'title' => 'Ebooks création de contenu et vente en ligne | E-Digit Shop',
+        'description' => 'Ebooks et guides pratiques : création de contenu, photo, montage vidéo, community management et e-commerce. Consultez chaque description et son prix.',
+        'keywords' => 'ebooks créateur de contenu, formation réseaux sociaux, community management, guide e-commerce, E-Digit Shop',
         'path' => 'livres-ebooks',
         'structuredData' => [
             \App\Support\Seo::breadcrumb(['Accueil' => '/', 'Livres et eBooks' => 'livres-ebooks']),
@@ -16,7 +16,7 @@
         ],
     ]); ?>
     <link rel="stylesheet" href="css/fonts-local.css?v=20260928-security1">
-    <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css"><link rel="stylesheet" href="css/font-awesome.min.css" type="text/css"><link rel="stylesheet" href="css/elegant-icons.css" type="text/css"><link rel="stylesheet" href="css/slicknav.min.css" type="text/css"><link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css"><link rel="stylesheet" href="css/font-awesome.min.css" type="text/css"><link rel="stylesheet" href="css/elegant-icons.css" type="text/css"><link rel="stylesheet" href="css/slicknav.min.css" type="text/css"><link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 <body class="legal-page ebook-page">
@@ -27,8 +27,8 @@
         <section class="legal-hero ebook-hero">
             <div class="container">
                 <span class="consultation-kicker">Collection numérique E-Digit</span>
-                <h1>Ebooks pour créer du contenu et vendre en ligne en RDC</h1>
-                <p>Des guides pratiques pour les créateurs de contenu, community managers et entrepreneurs à Kinshasa et en RDC. Consultez le résumé, la description complète et le prix de chaque ebook.</p>
+                <h1>Ebooks pour créer du contenu et vendre en ligne</h1>
+                <p>Des guides pratiques pour les créateurs de contenu, community managers et entrepreneurs. Consultez le résumé, la description complète et le prix de chaque ebook.</p>
                 <div class="ebook-hero-meta" aria-label="Informations sur la collection">
                     <span><i class="fa fa-book"></i> {{ count($ebookProducts) }} guides au catalogue</span>
                     <span><i class="fa fa-file-pdf-o"></i> Format numérique</span>
@@ -57,7 +57,7 @@
             </div>
         </section>
     </main>
-    <footer class="footer"></footer><script src="js/jquery-3.7.1.min.js"></script><script src="js/bootstrap-4.6.2.bundle.min.js"></script><script src="js/jquery.slicknav.js"></script><script src="js/bzzworld-products.js?v=20261107-automatic2"></script><script src="js/edigit-api.js?v=20260929-laravel1"></script><script src="js/bzzworld-store.js?v=20261107-automatic2"></script><script src="js/main.js?v=20260928-security1"></script>
+    <footer class="footer"></footer><script src="js/jquery-3.7.1.min.js"></script><script src="js/bootstrap-4.6.2.bundle.min.js"></script><script src="js/jquery.slicknav.js"></script><script src="js/bzzworld-products.js?v=20261108-world1"></script><script src="js/edigit-api.js?v=20260929-laravel1"></script><script src="js/bzzworld-store.js?v=20261108-world1"></script><script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>
 </html>

@@ -8,10 +8,10 @@ $catalogPath = $isCategoryPage ? 'categorie/'.rawurlencode($categoryId) : 'bouti
 $categoryCopy = \App\Support\Seo::categoryCopy($categoryId, $categoryLabel);
 $catalogTitle = $isCategoryPage
     ? $categoryCopy['title'].' | E-Digit Shop'
-    : 'Produits BZZWORLD : prix à Kinshasa | E-Digit Shop';
+    : 'Produits BZZWORLD : catalogue et prix | E-Digit Shop';
 $catalogDescription = $isCategoryPage
     ? $categoryCopy['description']
-    : 'Acheter des produits BZZWORLD à Kinshasa : prix, fiches et disponibilité. Découvrez aussi nos formations, ebooks et conseils beauté en RDC.';
+    : 'Comparez les produits BZZWORLD, leurs caractéristiques, leurs prix et leur disponibilité selon le pays. Découvrez aussi nos formations et ebooks.';
 $catalogBreadcrumb = $isCategoryPage
     ? ['Accueil' => '/', 'Boutique' => 'boutique', $categoryLabel => $catalogPath]
     : ['Accueil' => '/', 'Boutique' => 'boutique'];
@@ -51,7 +51,7 @@ $catalogBreadcrumb = $isCategoryPage
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261107-automatic2" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
@@ -103,7 +103,7 @@ $catalogBreadcrumb = $isCategoryPage
                         <div class="col-lg-12">
                             <div class="bzz-shop-head">
                                 <span class="bzz-kicker">{{ $isCategoryPage ? 'Catégorie E-Digit Shop' : 'Catalogue E-Digit Shop' }}</span>
-                                <h1>{{ $isCategoryPage ? $categoryCopy['title'] : 'Produits BZZWORLD et boutique en ligne à Kinshasa' }}</h1>
+                                <h1>{{ $isCategoryPage ? $categoryCopy['title'] : 'Produits BZZWORLD : catalogue et tarifs selon le pays' }}</h1>
                                 <p>{{ $catalogDescription }}</p>
                             </div>
                         </div>
@@ -133,9 +133,9 @@ $catalogBreadcrumb = $isCategoryPage
     <script src="js/jquery.slicknav.js"></script>
     <script src="js/owl.carousel.min.js"></script>
     <script src="js/jquery.nicescroll.min.js"></script>
-    <script src="js/bzzworld-products.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/bzzworld-store.js?v=20261107-automatic2"></script>
+    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>
