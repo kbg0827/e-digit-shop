@@ -173,7 +173,7 @@ final class CatalogService
         }
         $timestamp = ApiSupport::isoNow();
 
-        DB::table('categories')->updateOrInsert(['id' => $category], ['label' => ucfirst($category)]);
+        DB::table('categories')->insertOrIgnore(['id' => $category, 'label' => ucfirst($category)]);
         $existing = DB::table('products')->where('id', $id)->lockForUpdate()->first();
         $slugBase = substr(Str::slug($name), 0, 150) ?: substr($id, 0, 150);
         $slug = trim((string) ($existing?->slug ?? ''));

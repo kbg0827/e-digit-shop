@@ -815,11 +815,22 @@
             return label || "Sur devis";
         }
 
-        return new Intl.NumberFormat("fr-FR", {
+        var formatted = new Intl.NumberFormat("fr-FR", {
             style: "currency",
             currency: marketById(marketId || activeMarketId).currency || activeCurrency(),
             maximumFractionDigits: amount % 1 === 0 ? 0 : 2
         }).format(amount);
+
+        if (typeof productOrAmount !== "number") {
+            if (productOrAmount.category === "ventes-details") {
+                return formatted + " au détail";
+            }
+            if (["beauty", "nutrition", "living", "packs"].indexOf(productOrAmount.category) !== -1) {
+                return formatted + " par set";
+            }
+        }
+
+        return formatted;
     }
 
     function formatBV(productOrAmount) {
@@ -2200,11 +2211,13 @@
                 return "";
             }
 
+            var bv = formatBV(product);
+
             return '' +
                 '<tr>' +
                     '<td class="cart__product__item">' +
                         '<div class="bzz-cart-media">' + productImage(product) + '</div>' +
-                        '<div class="cart__product__item__title"><h6>' + escapeHtml(product.name) + '</h6><p>' + escapeHtml(categoryLabel(product.category)) + ' | ' + escapeHtml(formatBV(product)) + '</p></div>' +
+                        '<div class="cart__product__item__title"><h6>' + escapeHtml(product.name) + '</h6><p>' + escapeHtml(categoryLabel(product.category)) + (bv ? ' | ' + escapeHtml(bv) : '') + '</p></div>' +
                     '</td>' +
                     '<td class="cart__price">' + escapeHtml(formatPrice(product)) + '</td>' +
                     '<td class="cart__quantity"><div class="bzz-qty"><button type="button" data-cart-dec="' + escapeHtml(item.id) + '">-</button><input type="text" value="' + item.quantity + '" data-cart-input="' + escapeHtml(item.id) + '"><button type="button" data-cart-inc="' + escapeHtml(item.id) + '">+</button></div></td>' +

@@ -400,7 +400,7 @@
         <script src="js/jquery.nicescroll.min.js"></script>
         <script src="js/bzzworld-products.js?v=20261108-world1"></script>
         <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-        <script src="js/bzzworld-store.js?v=20261108-world1"></script>
+        <script src="js/bzzworld-store.js?v=20261201-retail1"></script>
         <script src="js/main.js?v=20260928-security1"></script>
         <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

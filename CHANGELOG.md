@@ -4,6 +4,13 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.6.0 - 2026-12-01
+
+- Affichage du format de vente des produits BZZWORLD à côté du prix.
+- Café ZenBru à 65 USD par set pour la RDC.
+- Rubrique Ventes détails avec six références distinctes du catalogue de sets.
+- Mise à jour ciblée du catalogue existant et prise en charge des ventes au détail dans le panier et les commandes.
+
 ## 1.4.0 — 2026-11-08
 
 - Positionnement international en français des titres, descriptions, H1, catégories et fiches commerciales.
