@@ -1529,6 +1529,23 @@
             otherProducts = products.slice(0, 6);
         }
 
+        var cards = otherProducts.map(function (product) {
+            return productCard(product, "col-lg-4 col-md-6 col-sm-12");
+        }).join("");
+        var projectGrid = section.querySelector("[data-edigit-other-projects]");
+
+        if (projectGrid) {
+            Array.from(projectGrid.children).forEach(function (entry) {
+                if (!entry.hasAttribute("data-edigit-project")) {
+                    entry.remove();
+                }
+            });
+            if (cards) {
+                projectGrid.insertAdjacentHTML("beforeend", cards);
+            }
+            return;
+        }
+
         section.innerHTML = '' +
             '<div class="container">' +
                 '<div class="bzz-section-heading bzz-section-heading--center">' +
@@ -1537,9 +1554,7 @@
                     '<p>Découvrez aussi nos autres produits, services, formations et solutions digitales disponibles chez E-Digit Shop.</p>' +
                 '</div>' +
                 '<div class="row bzz-other-products-grid">' +
-                    otherProducts.map(function (product) {
-                        return productCard(product, "col-lg-4 col-md-6 col-sm-12");
-                    }).join("") +
+                    cards +
                 '</div>' +
             '</div>';
     }

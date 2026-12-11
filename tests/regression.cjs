@@ -20,6 +20,42 @@ async function run() {
     await context.window.EDIGIT_API.catalog(); check(requested, expected);
   }
   const store = read('js/bzzworld-store.js');
+  // The server-rendered E-House card must survive every catalog/pricing refresh.
+  for (const [script,partial] of [
+    ['js/bzzworld-store.js','includes/ehouse-project.php'],
+    ['laravel/public/js/bzzworld-store.js','laravel/resources/views/partials/ehouse-project.blade.php']
+  ]) {
+    const markup = read(partial);
+    check((markup.match(/data-edigit-project="e-house"/g) || []).length,1);
+    check(markup.includes('href="https://e-house.e-digitshop.com/boutique"'),true);
+    check(markup.includes('data-add-to-cart'),false);
+    const source = read(script);
+    const renderer = source.slice(source.indexOf('    function renderOtherProductsSection('),source.indexOf('    function renderQuickWhatsappSection('));
+    const project = {hasAttribute: key => key === 'data-edigit-project'};
+    const grid = {children:[project],insertAdjacentHTML(position,html) {
+      check(position,'beforeend');
+      for (const product of html.matchAll(/<article>(\d+)<\/article>/g)) {
+        const child = {hasAttribute:()=>false,remove:()=>grid.children.splice(grid.children.indexOf(child),1)};
+        grid.children.push(child);
+      }
+    }};
+    const section = {querySelector: () => grid, set innerHTML(value) {throw Error('E-House must not be overwritten');}};
+    const context = {products:Array.from({length:14},(_,i)=>i),currentPage:()=> 'index.php',insertSectionAfter:()=>section,productCard:i=>'<article>'+i+'</article>'};
+    vm.runInNewContext(renderer,context);
+    context.renderOtherProductsSection();
+    check(grid.children.length,7);
+    context.renderOtherProductsSection();
+    check(grid.children.length,7);
+    check(grid.children[0] === project,true);
+    context.products=[];
+    context.renderOtherProductsSection();
+    check(grid.children.length,1);
+    check(grid.children[0] === project,true);
+  }
+  for (const asset of ['logo-principal.png','hero-concept.webp']) {
+    check(fs.readFileSync(path.join(root,'img/brand/e-house',asset)).equals(fs.readFileSync(path.join(root,'laravel/public/img/brand/e-house',asset))),true);
+  }
+
   const fn = (name,next) => store.slice(store.indexOf('    function '+name+'('),store.indexOf('    function '+next+'('));
   const urls = {document:{baseURI:'https://example.test/shop/'},URL,productUrl:()=> './produit/angel-moon'};
   vm.runInNewContext(fn('productAbsoluteUrl','productWhatsappMessage'), urls);

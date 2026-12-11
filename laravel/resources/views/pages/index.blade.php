@@ -60,6 +60,7 @@
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
     <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260929-video2" type="text/css">
+    <link rel="stylesheet" href="css/ehouse-project.css?v=20261208-ehouse1" type="text/css">
 </head>
 
 <body class="home-page">
@@ -215,6 +216,8 @@
             <div class="home-products-more"><a href="./boutique">Explorer tous les produits <span aria-hidden="true">↗</span></a></div>
         </div>
     </section>
+
+    @include('partials.ehouse-project')
 
 </main>
 
