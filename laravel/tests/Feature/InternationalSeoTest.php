@@ -54,7 +54,7 @@ class InternationalSeoTest extends TestCase
         $this->get('/produit/angel-moon?market=usa')->assertOk()
             ->assertSee('"eligibleRegion":"CD"', false)
             ->assertSee('"price":"65"', false)
-            ->assertSee('Le prix catalogue pour la RDC est de 65 USD.')
+            ->assertSee('Le prix catalogue pour la RDC est de 65 USD par set.')
             ->assertSee('Choisissez votre pays ou tarif');
         $this->get('/contact')->assertOk()->assertSee('Avenue de la Gombe');
         $this->get('/livraison-retours')->assertOk()->assertSee('Kinshasa');

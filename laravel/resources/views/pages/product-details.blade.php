@@ -27,10 +27,7 @@ $rdcPrice = $product['prices']['rdc'] ?? $product['price'] ?? null;
 $hasNumericPrice = is_numeric($rdcPrice);
 $rdcMarket = collect(is_array($markets ?? null) ? $markets : [])->firstWhere('id', 'rdc');
 $rdcCurrency = strtoupper(trim((string) ($rdcMarket['currency'] ?? '')));
-$rdcCurrencyLabel = trim((string) ($rdcMarket['currencyLabel'] ?? $rdcCurrency));
-$priceLabel = $hasNumericPrice && $rdcCurrencyLabel !== ''
-    ? number_format((float) $rdcPrice, fmod((float) $rdcPrice, 1) === 0.0 ? 0 : 2, ',', ' ').' '.$rdcCurrencyLabel
-    : \App\Support\Seo::productPriceLabel($product);
+$priceLabel = \App\Support\Seo::productPriceLabel($product);
 $productPath = ltrim((string) parse_url($productUrl, PHP_URL_PATH), '/');
 $breadcrumb = ['Accueil' => '/', 'Boutique' => 'boutique'];
 if ($categoryId !== '') {
@@ -257,7 +254,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <script src="<?= e(\App\Support\Seo::asset('js/jquery.nicescroll.min.js')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-products.js?v=20261108-world1')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/edigit-api.js?v=20260929-laravel1')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261108-world1')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261201-retail1')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/main.js?v=20260928-security1')) ?>"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

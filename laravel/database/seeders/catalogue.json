@@ -68,6 +68,10 @@
     {
       "id": "ebooks",
       "label": "Ebooks"
+    },
+    {
+      "id": "ventes-details",
+      "label": "Ventes détails"
     }
   ],
   "products": [
@@ -175,9 +179,9 @@
       "category": "nutrition",
       "badge": "Nutrition",
       "bv": 25,
-      "price": 45,
+      "price": 65,
       "prices": {
-        "rdc": 45
+        "rdc": 65
       },
       "image": "img/products/cafe-zenbru.jpg",
       "sourceUrl": "https://www.youtube.com/watch?v=qjLNhhUnRHI",
@@ -185,7 +189,6 @@
       "description": "ZenBru est le café au ginseng présenté par BZZWORLD Global dans une vidéo en français. Il complète les références Nutrition de la marque avec une boisson associant café et ginseng. Avant de choisir votre boîte, consultez l’étiquette pour connaître la composition complète, la présence éventuelle d’allergènes, la teneur en caféine et les conseils de préparation. Le format et les informations de consommation doivent correspondre au produit réellement proposé à la vente dans votre pays.",
       "highlights": [
         "25 BV",
-        "Prix RDC: 45 USD",
         "Cafe instantane Bzzworld"
       ],
       "stock": "A confirmer"
@@ -865,6 +868,84 @@
         "Commande via panier E-Digit"
       ],
       "stock": "Disponible"
+    },
+    {
+      "id": "angel-moon-jour",
+      "name": "Angel Moon Jour",
+      "category": "ventes-details",
+      "price": 10,
+      "prices": {
+        "rdc": 10
+      },
+      "image": "img/products/angel-moon.jpg",
+      "short": "Protection intime Angel Moon, format Jour.",
+      "stock": "À confirmer",
+      "sortOrder": 400
+    },
+    {
+      "id": "angel-moon-nuit",
+      "name": "Angel Moon Nuit",
+      "category": "ventes-details",
+      "price": 10,
+      "prices": {
+        "rdc": 10
+      },
+      "image": "img/products/angel-moon.jpg",
+      "short": "Protection intime Angel Moon, format Nuit.",
+      "stock": "À confirmer",
+      "sortOrder": 410
+    },
+    {
+      "id": "angel-moon-protege-sexe",
+      "name": "Angel Moon Protège-sexe",
+      "category": "ventes-details",
+      "price": 10,
+      "prices": {
+        "rdc": 10
+      },
+      "image": "img/products/angel-moon.jpg",
+      "short": "Protège-sexe Angel Moon vendu au détail.",
+      "stock": "À confirmer",
+      "sortOrder": 420
+    },
+    {
+      "id": "ezeno-au-detail",
+      "name": "Ezeno au détail",
+      "category": "ventes-details",
+      "price": 10,
+      "prices": {
+        "rdc": 10
+      },
+      "image": "img/products/dentifrice-ezeno.jpg",
+      "short": "Dentifrice Ezeno Herbal Essence vendu au détail.",
+      "stock": "À confirmer",
+      "sortOrder": 430
+    },
+    {
+      "id": "cafe-zenbru-au-detail",
+      "name": "Café ZenBru au détail",
+      "category": "ventes-details",
+      "price": 45,
+      "prices": {
+        "rdc": 45
+      },
+      "image": "img/products/cafe-zenbru.jpg",
+      "short": "Café au ginseng ZenBru vendu au détail.",
+      "stock": "À confirmer",
+      "sortOrder": 440
+    },
+    {
+      "id": "savon-minoseed-au-detail",
+      "name": "Savon Minoseed au détail",
+      "category": "ventes-details",
+      "price": 15,
+      "prices": {
+        "rdc": 15
+      },
+      "image": "img/products/savon-minoseed.jpg",
+      "short": "Savon Minoseed vendu au détail.",
+      "stock": "À confirmer",
+      "sortOrder": 450
     }
   ]
 }

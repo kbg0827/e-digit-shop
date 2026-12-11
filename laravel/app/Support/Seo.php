@@ -33,6 +33,7 @@ final class Seo
             'nutrition' => ['title' => 'Nutrition BZZWORLD : fiches et prix', 'description' => 'Découvrez Alpha Meta, Alpha VMax et le café ZenBru. Composition, tarifs selon le pays et précautions figurent dans les fiches disponibles chez E-Digit Shop.'],
             'living' => ['title' => 'Confort du sommeil et accessoires BZZWORLD', 'description' => 'Comparez les fiches iSMART S3, oreiller iSMART S3 Pillow et accessoires AlphaSpin. Prix et disponibilité à confirmer avant votre commande.'],
             'packs' => ['title' => 'Packs BZZWORLD : composition et devis', 'description' => 'Consultez les packs Silver, Platinum, Diamond et Diamond Force du catalogue. Demandez la composition et le devis avant de commander.'],
+            'ventes-details' => ['title' => 'Ventes détails BZZWORLD', 'description' => 'Commandez vos consommables BZZWORLD au détail. Retrouvez Angel Moon, Ezeno, Café ZenBru et Savon Minoseed aux tarifs affichés pour la RDC.'],
             'formations' => ['title' => 'Formations digitales et supports', 'description' => 'Vente en ligne, communication digitale, produits BZZWORLD et supports pratiques : consultez les fiches, les tarifs et les modalités avec E-Digit Shop.'],
             'ebooks' => ['title' => 'Ebooks création de contenu et e-commerce', 'description' => 'Photo, vidéo, montage, community management et vente en ligne : retrouvez les guides E-Digit Shop, leurs descriptions et leurs prix.'],
             default => ['title' => $label.' : catalogue et prix', 'description' => 'Consultez les prix et les fiches '.$label.' chez E-Digit Shop avant de commander.'],
@@ -87,7 +88,13 @@ final class Seo
         $price = $product['prices']['rdc'] ?? $product['price'] ?? null;
         $currency = trim((string) ($product['priceCurrencyLabel'] ?? $product['priceCurrency'] ?? ''));
         if (is_numeric($price) && $currency !== '') {
-            return number_format((float) $price, fmod((float) $price, 1) === 0.0 ? 0 : 2, ',', ' ').' '.$currency;
+            $format = match ($product['category'] ?? '') {
+                'beauty', 'nutrition', 'living', 'packs' => ' par set',
+                'ventes-details' => ' au détail',
+                default => '',
+            };
+
+            return number_format((float) $price, fmod((float) $price, 1) === 0.0 ? 0 : 2, ',', ' ').' '.$currency.$format;
         }
 
         return trim((string) ($product['priceLabel'] ?? 'Prix sur demande')) ?: 'Prix sur demande';
