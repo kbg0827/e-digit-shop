@@ -1,6 +1,10 @@
 <?php
 
+use App\Support\AgentReadiness;
+use App\Support\Seo;
 use App\Support\SeoPages;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SeoPages::class, 'home'])->name('home');
@@ -50,6 +54,26 @@ foreach ($legalPages as $path => $legalPage) {
     Route::view('/'.$path, 'pages.legal', ['legalPage' => $legalPage, 'legalPath' => $path])->name('legal.'.$path);
     Route::redirect('/'.$path.'.php', '/'.$path, 301);
 }
+
+Route::get('/llms.txt', fn () => response(AgentReadiness::markdown(Seo::url('/')), 200, ['Content-Type' => 'text/plain; charset=utf-8']));
+Route::get('/agent-home', fn () => response(AgentReadiness::markdown(Seo::url('/')), 200, ['Content-Type' => 'text/markdown; charset=utf-8']));
+foreach (['/mcp/server-card', '/.well-known/mcp/server-card.json'] as $cardPath) {
+    Route::get($cardPath, fn () => response()->json(AgentReadiness::card(Seo::url('/'))));
+}
+Route::match(['GET', 'HEAD', 'DELETE'], '/mcp', fn () => response('', 405, ['Allow' => 'POST', 'Cache-Control' => 'no-store']));
+Route::post('/mcp', function (Request $request) {
+    $stream = $request->getContent(true);
+    [$status, $body] = AgentReadiness::rpc(
+        Seo::url('/'),
+        $request->header('Origin'),
+        $request->header('MCP-Protocol-Version'),
+        (string) $request->header('Content-Type'),
+        (string) stream_get_contents($stream, AgentReadiness::LIMIT + 1),
+    );
+    $headers = ['Cache-Control' => 'no-store'];
+
+    return $body === null ? response('', $status, $headers) : response()->json($body, $status, $headers);
+})->withoutMiddleware(PreventRequestForgery::class);
 
 Route::get('/robots.txt', [SeoPages::class, 'robots'])->name('robots');
 Route::redirect('/robots.php', '/robots.txt', 301);

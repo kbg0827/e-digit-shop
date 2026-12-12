@@ -103,6 +103,7 @@ RewriteRule ^(?:var|releases)(?:/|$) - [F,L,NC]
 RewriteRule ^(?:AUDIT_|CORRECTIONS_).*\.md$ - [F,L,NC]
 
 # Local and production clean URLs.
+RewriteRule ^(?:llms\.txt|agent-home|mcp(?:/server-card)?|\.well-known/mcp/server-card\.json)$ agent-public.php [L]
 RewriteRule ^api(?:/(.*))?$ php-api/index.php [L,QSA,NC]
 RewriteRule ^produit/([a-z0-9-]+)/?$ product-details.php?product=$1 [L,QSA,NC]
 RewriteRule ^categorie/([a-z0-9-]+)/?$ categorie.php [L,QSA,NC]

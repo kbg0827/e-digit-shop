@@ -15,12 +15,25 @@ final class SeoPages
 
     public function home(CatalogService $catalog): Response
     {
+        if (AgentReadiness::wantsMarkdown(request()->header('Accept'))) {
+            return response(AgentReadiness::markdown(Seo::url('/')), 200, [
+                'Content-Type' => 'text/markdown; charset=utf-8',
+                'Cache-Control' => 'no-store',
+                'Link' => AgentReadiness::LINK,
+                'Vary' => 'Accept',
+            ]);
+        }
+
         $payload = $catalog->payload();
 
-        return Seo::page('pages.index', [
+        $response = Seo::page('pages.index', [
             'products' => $payload['products'],
             'categories' => $this->activeCategories($payload),
         ]);
+        $response->headers->set('Link', AgentReadiness::LINK, false);
+        $response->setVary('Accept', false);
+
+        return $response;
     }
 
     public function shop(CatalogService $catalog): Response
@@ -119,7 +132,8 @@ final class SeoPages
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
         foreach ($paths as $entry) {
             $url = htmlspecialchars(rtrim(Seo::url('/'), '/').$entry['path'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
-            $xml .= "  <url><loc>{$url}</loc><changefreq>{$entry['changefreq']}</changefreq><priority>{$entry['priority']}</priority></url>\n";
+            $lastmod = AgentReadiness::lastmod($entry['path'], (string) config('seo.agent_lastmod'));
+            $xml .= "  <url><loc>{$url}</loc>{$lastmod}<changefreq>{$entry['changefreq']}</changefreq><priority>{$entry['priority']}</priority></url>\n";
         }
         $xml .= "</urlset>\n";
 
@@ -132,7 +146,7 @@ final class SeoPages
             return response("User-agent: *\nDisallow: /\n", 200)->header('Content-Type', 'text/plain; charset=utf-8');
         }
 
-        $lines = ['User-agent: *', 'Allow: /'];
+        $lines = ['User-agent: *', AgentReadiness::SIGNAL, 'Allow: /'];
         foreach (['/api/', '/admin/', '/admin.php', '/account.php', '/login.php', '/register.php', '/shop-cart.php', '/checkout.php', '/php-api/'] as $path) {
             $lines[] = 'Disallow: '.$path;
         }

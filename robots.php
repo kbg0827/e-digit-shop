@@ -10,7 +10,7 @@ if (!app_config()['is_prod']) {
     exit;
 }
 
-echo "User-agent: *\n";
+echo "User-agent: *\nContent-Signal: search=yes, ai-train=no\n";
 echo "Allow: /\n";
 foreach (['/api/', '/admin/', '/admin.php', '/cart/', '/checkout/', '/account/', '/login/', '/account.php', '/login.php', '/register.php', '/shop-cart.php', '/checkout.php', '/php-api/'] as $path) {
     echo "Disallow: {$path}\n";

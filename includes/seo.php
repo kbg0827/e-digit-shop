@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/../php-api/config.php';
 require_once __DIR__ . '/product-slug.php';
+require_once __DIR__ . '/agent-readiness.php';
 
 function edigit_site_url(): string
 {
@@ -86,6 +87,7 @@ function edigit_base_structured_data(): array
             'telephone' => '+243849268413',
             'address' => $address,
             'sameAs' => [
+                ...\App\Support\AgentReadiness::profiles((string) getenv('EDIGIT_AGENT_PROFILES_JSON')),
                 'https://wa.me/243849268413',
             ],
         ],

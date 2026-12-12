@@ -65,7 +65,7 @@ foreach ($paths as $entry) {
     $url = htmlspecialchars(edigit_url($entry['path']), ENT_XML1 | ENT_QUOTES, 'UTF-8');
     $changefreq = htmlspecialchars($entry['changefreq'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
     $priority = htmlspecialchars($entry['priority'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
-    // Omit lastmod until a reliable content modification timestamp is available.
-    echo "  <url><loc>{$url}</loc><changefreq>{$changefreq}</changefreq><priority>{$priority}</priority></url>\n";
+    $lastmod = \App\Support\AgentReadiness::lastmod($entry['path'], (string) getenv('EDIGIT_AGENT_LASTMOD_JSON'));
+    echo "  <url><loc>{$url}</loc>{$lastmod}<changefreq>{$changefreq}</changefreq><priority>{$priority}</priority></url>\n";
 }
 echo "</urlset>\n";

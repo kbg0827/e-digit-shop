@@ -168,6 +168,7 @@ final class Seo
                 'email' => 'centreeaide@gmail.com',
                 'telephone' => '+243849268413',
                 'address' => $address,
+                ...(($profiles = AgentReadiness::profiles((string) config('seo.agent_profiles'))) ? ['sameAs' => $profiles] : []),
             ],
             [
                 '@context' => 'https://schema.org',

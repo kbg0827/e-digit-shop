@@ -1,5 +1,17 @@
 <?php
 require_once __DIR__ . '/includes/seo.php';
+require_once __DIR__ . '/includes/agent-readiness.php';
+
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    header('Link: ' . \App\Support\AgentReadiness::LINK, false);
+    header('Vary: Accept', false);
+    if (\App\Support\AgentReadiness::wantsMarkdown($_SERVER['HTTP_ACCEPT'] ?? null)) {
+        header('Content-Type: text/markdown; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo \App\Support\AgentReadiness::markdown(edigit_url('/'));
+        exit;
+    }
+}
 require_once __DIR__ . '/php-api/catalog.php';
 
 function edigit_home_h(string $value): string
@@ -352,7 +364,7 @@ $homeHeroCategory = $homeHeroProduct === null
 <footer class="footer">
     <div class="container home-footer-fallback">
         <p>E-Digit Shop · Kinshasa, RDC</p>
-        <p><a href="./shop.php">Boutique</a> · <a href="./contact.php">Contact</a> · <a href="./confidentialite.php">Confidentialité</a></p>
+        <p><a href="./shop.php">Boutique</a> · <a href="./contact.php">Contact</a> · <a href="./a-propos">À propos</a> · <a href="./conditions-utilisation">Conditions d’utilisation</a> · <a href="./confidentialite.php">Confidentialité</a></p>
     </div>
 </footer>
 <!-- Footer Section End -->
@@ -383,6 +395,7 @@ $homeHeroCategory = $homeHeroProduct === null
 <script src="js/bzzworld-store.js?v=20261108-world1"></script>
 <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
+<script src="/js/webmcp-public.js" defer></script>
 </body>
 
 </html>

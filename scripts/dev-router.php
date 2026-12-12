@@ -7,6 +7,11 @@ if (!getenv('EDIGIT_ENV_FILE')) {
     putenv('EDIGIT_ENV_FILE=' . $root . '/tests/env.testing');
 }
 $path = rawurldecode((string) (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/'));
+if (in_array($path, ['/llms.txt', '/agent-home', '/mcp', '/mcp/server-card', '/.well-known/mcp/server-card.json'], true)) {
+    $_SERVER['SCRIPT_NAME'] = '/agent-public.php';
+    require $root . '/agent-public.php';
+    return true;
+}
 if (preg_match('#(?:^|/)(?:\.|php-api|includes|scripts|tests|var|releases)(?:/|$)|\.env|\.(?:sql|md|log|zip|bak|ini|patch)$|/edigit-diagnostic\.php$#i', $path) || str_contains($path, '..')) {
     http_response_code(403); exit('Accès refusé.');
 }
