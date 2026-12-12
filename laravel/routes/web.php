@@ -30,6 +30,13 @@ Route::view('/consultation', 'pages.consultation')->name('consultation');
 Route::redirect('/consultation.php', '/consultation', 301);
 Route::view('/livres-ebooks', 'pages.livres-ebooks')->name('ebooks');
 Route::redirect('/livres-ebooks.php', '/livres-ebooks', 301);
+Route::view('/bien-etre', 'pages.bien-etre')->name('wellness');
+Route::get('/bien-etre/{programme}', function (string $programme) {
+    $programmes = config('bien-etre');
+    abort_unless(isset($programmes[$programme]), 404);
+
+    return view('pages.bien-etre', ['slug' => $programme, 'fiche' => $programmes[$programme]]);
+})->name('wellness.show');
 Route::view('/annonces', 'pages.annonces')->name('announcements');
 Route::redirect('/annonces.php', '/annonces', 301);
 

@@ -1067,7 +1067,7 @@
         var isHome = page === "index.php" || page === "main.php";
         var isShop = ["shop.php", "product-details.php", "shop-cart.php", "checkout.php"].indexOf(page) !== -1;
         var isConsultation = ["consultation.php", "formations.php", "consultations.php", "livres-ebooks.php"].indexOf(page) !== -1;
-        var isAnnouncement = page === "annonces.php";
+        var isWellness = window.location.pathname.split("/")[1] === "bien-etre";
         var isAbout = page === "a-propos.php";
         var menu = '' +
             '<li class="' + (isHome ? "active" : "") + '"><a href="./">Accueil</a></li>' +
@@ -1082,7 +1082,7 @@
                 '</ul>' +
             '</li>' +
             '<li class="' + (isConsultation ? "active" : "") + '"><a href="./consultation">Formation &amp; Consultation</a></li>' +
-            '<li class="bzz-menu-announcement ' + (isAnnouncement ? "active" : "") + '"><a href="./annonces">Annonces</a></li>' +
+            '<li class="bzz-menu-announcement ' + (isWellness ? "active" : "") + '"><a href="/bien-etre">Bien-être</a></li>' +
             '<li class="' + (isAbout ? "active" : "") + '"><a href="./a-propos">À propos</a></li>' +
             '<li class="' + (page === "contact.php" ? "active" : "") + '"><a href="./contact">Contact</a></li>';
 
@@ -1207,7 +1207,7 @@
                                     '<li><a href="./shop-cart.php">Panier</a></li>' +
                                     '<li><a href="./checkout.php">Commande</a></li>' +
                                     '<li><a href="./account.php">Espace client</a></li>' +
-                                    '<li><a href="./annonces">Annonces & recrutements</a></li>' +
+                                    '<li><a href="/bien-etre">Bien-être</a></li>' +
                                     '<li><a href="./formations">Formations</a></li>' +
                                     '<li><a href="./consultations">Consultations</a></li>' +
                                     '<li><a href="./contact">Contact</a></li>' +

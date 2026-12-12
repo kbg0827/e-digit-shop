@@ -102,6 +102,10 @@ final class SeoPages
             ['path' => '/contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['path' => '/livraison-retours', 'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
+        $paths[] = ['path' => '/bien-etre', 'priority' => '0.8', 'changefreq' => 'monthly'];
+        foreach (array_keys(config('bien-etre')) as $slug) {
+            $paths[] = ['path' => '/bien-etre/'.$slug, 'priority' => '0.7', 'changefreq' => 'monthly'];
+        }
         foreach (['mentions-legales', 'confidentialite', 'conditions-vente', 'conditions-utilisation', 'cookies'] as $legalPath) {
             $paths[] = ['path' => '/'.$legalPath, 'priority' => '0.4', 'changefreq' => 'yearly'];
         }

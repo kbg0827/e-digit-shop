@@ -19,7 +19,7 @@ class SeoAuditCorrectionsTest extends TestCase
             ->assertSee('angel-moon-480.webp', false)
             ->assertSee('fetchpriority="high"', false);
         $this->assertSame(1, preg_match_all('/<h1[ >]/', $home->getContent()));
-        foreach (['formations', 'consultations', 'livres-ebooks', 'annonces', 'conditions-utilisation'] as $path) {
+        foreach (['formations', 'consultations', 'livres-ebooks', 'bien-etre', 'conditions-utilisation'] as $path) {
             $home->assertSee('href="./'.$path.'"', false);
         }
         $consultation = $this->get('/consultation')->assertOk();
