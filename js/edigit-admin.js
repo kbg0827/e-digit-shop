@@ -291,6 +291,19 @@
         return category ? category.label : id;
     }
 
+    function normalizeComposition(composition) {
+        var value = composition && typeof composition === "object" && !Array.isArray(composition) ? composition : {};
+        return {
+            officialIngredients: String(value.officialIngredients || ""),
+            activeIngredients: String(value.activeIngredients || ""),
+            servingInfo: String(value.servingInfo || ""),
+            allergens: String(value.allergens || ""),
+            precautions: String(value.precautions || ""),
+            sourceUrl: safeLinkUrl(value.sourceUrl),
+            verifiedAt: /^\d{4}-\d{2}-\d{2}$/.test(String(value.verifiedAt || "")) ? String(value.verifiedAt) : ""
+        };
+    }
+
     function normalizeProduct(product, index) {
         var normalized = Object.assign({}, product || {});
         normalized.id = normalized.id || slugify(normalized.name || ("produit-" + index));
@@ -309,6 +322,7 @@
         normalized.short = normalized.short || "";
         normalized.description = normalized.description || normalized.short || "";
         normalized.highlights = Array.isArray(normalized.highlights) ? normalized.highlights : [];
+        normalized.composition = normalizeComposition(normalized.composition);
         normalized.image = safeImageUrl(normalized.image);
         normalized.sourceUrl = safeLinkUrl(normalized.sourceUrl);
         normalized.active = normalized.active !== false;
@@ -726,6 +740,13 @@
         qs("#product-short").value = product.short || "";
         qs("#product-description").value = product.description || "";
         qs("#product-highlights").value = (product.highlights || []).join("\n");
+        qs("#product-official-ingredients").value = product.composition.officialIngredients || "";
+        qs("#product-active-ingredients").value = product.composition.activeIngredients || "";
+        qs("#product-serving-info").value = product.composition.servingInfo || "";
+        qs("#product-allergens").value = product.composition.allergens || "";
+        qs("#product-precautions").value = product.composition.precautions || "";
+        qs("#product-composition-source").value = product.composition.sourceUrl || "";
+        qs("#product-composition-verified-at").value = product.composition.verifiedAt || "";
         qs("#product-active").checked = product.active !== false;
         qs("#product-form-title").textContent = "Modifier " + product.name;
         openProductEditor();
@@ -786,6 +807,15 @@
             highlights: qs("#product-highlights").value.split(/\r?\n/).map(function (item) {
                 return item.trim();
             }).filter(Boolean),
+            composition: {
+                officialIngredients: qs("#product-official-ingredients").value.trim(),
+                activeIngredients: qs("#product-active-ingredients").value.trim(),
+                servingInfo: qs("#product-serving-info").value.trim(),
+                allergens: qs("#product-allergens").value.trim(),
+                precautions: qs("#product-precautions").value.trim(),
+                sourceUrl: qs("#product-composition-source").value.trim(),
+                verifiedAt: qs("#product-composition-verified-at").value
+            },
             active: qs("#product-active").checked
         });
     }

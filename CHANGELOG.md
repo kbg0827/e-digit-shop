@@ -4,6 +4,20 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.6.0 - 2026-12-08
+
+- Intégration de la boutique E-House dans « Autres produits disponibles » sur l’accueil PHP et Laravel, avec son logo, sa bannière et un lien direct vers sa boutique.
+- Les quatre univers E-House restent accessibles indépendamment du catalogue et du panier E-Digit Shop. La carte persiste lors des actualisations du catalogue et des prix.
+
+## 1.5.0 - 2026-12-08
+
+- Accueil et boutique allégés et visibles dès la réponse HTML. Le navigateur réutilise le catalogue public déjà chargé par PHP.
+- Images WebP adaptées à la largeur de l’écran dès le rendu PHP, avec conservation des images personnalisées.
+- Recherche temporisée et affichage par pages de 12 produits dans la boutique interactive.
+- Comparatif des quatre formations par objectif et format avec sommaire et données structurées.
+- Composition officielle des produits et assistant de questions, désactivé par défaut. Migration SQL et paramètres serveur fournis pour une activation contrôlée.
+- Boutique pilote Dr Berthe à Lubumbashi avec catalogue partagé, panier séparé et commande via WhatsApp.
+
 ## 1.4.0 — 2026-11-08
 
 - Positionnement international en français des titres, descriptions, H1, catégories et fiches commerciales.

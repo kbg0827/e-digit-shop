@@ -214,6 +214,44 @@
                             <textarea id="product-highlights" name="highlights" rows="3" placeholder="Un point par ligne"></textarea>
                         </div>
 
+                        <section class="admin-composition-panel" aria-labelledby="product-composition-title">
+                            <div>
+                                <span class="admin-eyebrow">ASSISTANT PRODUIT</span>
+                                <h3 id="product-composition-title">Composition officielle à valider</h3>
+                                <p>L’assistant ne répondra que si la composition, la source fabricant et la date de vérification sont renseignées.</p>
+                            </div>
+                            <div class="bzz-admin-field">
+                                <label for="product-official-ingredients">Composition officielle</label>
+                                <textarea id="product-official-ingredients" name="officialIngredients" rows="4" placeholder="Copier exactement depuis l’étiquette ou la fiche fabricant"></textarea>
+                            </div>
+                            <div class="bzz-admin-field">
+                                <label for="product-active-ingredients">Principes actifs déclarés</label>
+                                <textarea id="product-active-ingredients" name="activeIngredients" rows="3" placeholder="Ex. ingrédient, forme et quantité déclarée"></textarea>
+                            </div>
+                            <div class="bzz-admin-two">
+                                <div class="bzz-admin-field">
+                                    <label for="product-serving-info">Portion ou dosage indiqué</label>
+                                    <input id="product-serving-info" name="servingInfo" type="text" placeholder="Selon l’étiquette officielle">
+                                </div>
+                                <div class="bzz-admin-field">
+                                    <label for="product-composition-verified-at">Date de vérification</label>
+                                    <input id="product-composition-verified-at" name="verifiedAt" type="date">
+                                </div>
+                            </div>
+                            <div class="bzz-admin-field">
+                                <label for="product-allergens">Allergènes ou mentions associées</label>
+                                <textarea id="product-allergens" name="allergens" rows="2" placeholder="Copier les mentions de l’étiquette, ou indiquer « non précisé »"></textarea>
+                            </div>
+                            <div class="bzz-admin-field">
+                                <label for="product-precautions">Précautions officielles</label>
+                                <textarea id="product-precautions" name="precautions" rows="3" placeholder="Copier les précautions officielles, sans les compléter par une interprétation"></textarea>
+                            </div>
+                            <div class="bzz-admin-field">
+                                <label for="product-composition-source">Lien vers la source fabricant</label>
+                                <input id="product-composition-source" name="compositionSourceUrl" type="url" placeholder="https://...">
+                            </div>
+                        </section>
+
                         <label class="bzz-admin-check">
                             <input id="product-active" name="active" type="checkbox" checked>
                             <span>Produit visible dans la boutique</span>

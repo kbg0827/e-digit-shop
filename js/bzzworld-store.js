@@ -46,7 +46,10 @@
     var checkoutReceipt = null;
     var accountCustomerCache = null;
     var accountCustomerPromise = null;
+    var shopPageSize = 12;
+    var shopSearchTimer;
     var shopState = {
+        page: 1,
         category: getQueryParam("category") || "all",
         search: getQueryParam("search") || "",
         sort: "featured"
@@ -192,6 +195,19 @@
         return output;
     }
 
+    function normalizeProductComposition(composition) {
+        var value = composition && typeof composition === "object" && !Array.isArray(composition) ? composition : {};
+        return {
+            officialIngredients: String(value.officialIngredients || ""),
+            activeIngredients: String(value.activeIngredients || ""),
+            servingInfo: String(value.servingInfo || ""),
+            allergens: String(value.allergens || ""),
+            precautions: String(value.precautions || ""),
+            sourceUrl: safeLinkUrl(value.sourceUrl),
+            verifiedAt: /^\d{4}-\d{2}-\d{2}$/.test(String(value.verifiedAt || "")) ? String(value.verifiedAt) : ""
+        };
+    }
+
     function normalizeDiscount(discount) {
         var normalized = Object.assign({}, discount || {});
         normalized.code = normalizeCode(normalized.code);
@@ -219,6 +235,7 @@
         normalized.short = normalized.short || "";
         normalized.description = normalized.description || normalized.short || "";
         normalized.highlights = Array.isArray(normalized.highlights) ? normalized.highlights : [];
+        normalized.composition = normalizeProductComposition(normalized.composition);
         normalized.image = safeImageUrl(normalized.image);
         normalized.sourceUrl = safeLinkUrl(normalized.sourceUrl);
         normalized.priceLabel = normalized.price === null ? (normalized.priceLabel || "Sur devis") : "";
@@ -897,6 +914,116 @@
         return "https://www.google.com/search?q=" + encodeURIComponent("Bzzworld " + (product.name || product.id || "produit"));
     }
 
+    function hasVerifiedProductComposition(product) {
+        var composition = product && product.composition;
+        return !!(composition && composition.officialIngredients && composition.sourceUrl && composition.verifiedAt);
+    }
+
+    function productAssistantMarkup(product) {
+        var composition = product.composition || {};
+        if (!hasVerifiedProductComposition(product)) {
+            return '' +
+                '<section class="bzz-product-assistant bzz-product-assistant--pending" aria-label="Assistant produit">' +
+                    '<div class="bzz-product-assistant__heading">' +
+                        '<span class="bzz-detail-kicker">Assistant produit</span>' +
+                        '<h2>Composition en cours de validation</h2>' +
+                    '</div>' +
+                    '<p>L’assistant répond uniquement à partir d’une composition officielle, d’une source fabricant et d’une date de vérification. Ces informations ne sont pas encore validées pour ce produit.</p>' +
+                '</section>';
+        }
+
+        var sourceUrl = safeLinkUrl(composition.sourceUrl);
+        return '' +
+            '<section class="bzz-product-assistant" aria-labelledby="product-assistant-title">' +
+                '<div class="bzz-product-assistant__heading">' +
+                    '<span class="bzz-detail-kicker">Assistant produit</span>' +
+                    '<h2 id="product-assistant-title">Posez une question sur la composition</h2>' +
+                    '<p>Réponses basées seulement sur la fiche officielle vérifiée le ' + escapeHtml(composition.verifiedAt) + '. L’assistant ne remplace pas un professionnel de santé.</p>' +
+                '</div>' +
+                '<details class="bzz-product-composition">' +
+                    '<summary>Voir la composition officielle</summary>' +
+                    '<dl>' +
+                        '<div><dt>Composition</dt><dd>' + escapeHtml(composition.officialIngredients) + '</dd></div>' +
+                        (composition.activeIngredients ? '<div><dt>Principes actifs déclarés</dt><dd>' + escapeHtml(composition.activeIngredients) + '</dd></div>' : '') +
+                        (composition.servingInfo ? '<div><dt>Portion / dosage indiqué</dt><dd>' + escapeHtml(composition.servingInfo) + '</dd></div>' : '') +
+                        (composition.allergens ? '<div><dt>Allergènes</dt><dd>' + escapeHtml(composition.allergens) + '</dd></div>' : '') +
+                        (composition.precautions ? '<div><dt>Précautions</dt><dd>' + escapeHtml(composition.precautions) + '</dd></div>' : '') +
+                    '</dl>' +
+                    '<a href="' + escapeHtml(sourceUrl) + '" target="_blank" rel="noopener">Consulter la source fabricant</a>' +
+                '</details>' +
+                '<form class="bzz-product-assistant__form" data-product-assistant-form data-product-id="' + escapeHtml(product.id) + '">' +
+                    '<label for="product-assistant-question">Votre question</label>' +
+                    '<textarea id="product-assistant-question" name="question" rows="3" maxlength="1000" required placeholder="Ex. Quels principes actifs sont déclarés pour ce produit ?"></textarea>' +
+                    '<button class="site-btn" type="submit">Demander à l’assistant</button>' +
+                    '<p class="bzz-product-assistant__status" data-product-assistant-status aria-live="polite"></p>' +
+                '</form>' +
+                '<div class="bzz-product-assistant__answer" data-product-assistant-answer hidden aria-live="polite">' +
+                    '<strong>Réponse de l’assistant</strong>' +
+                    '<p data-product-assistant-answer-text></p>' +
+                    '<p data-product-assistant-answer-source></p>' +
+                '</div>' +
+            '</section>';
+    }
+
+    function submitProductAssistantForm(form) {
+        var productId = String(form.getAttribute("data-product-id") || "");
+        var question = String((form.querySelector("[name='question']") || {}).value || "").trim();
+        var status = form.querySelector("[data-product-assistant-status]");
+        var answerBox = form.parentElement ? form.parentElement.querySelector("[data-product-assistant-answer]") : null;
+        var answerText = answerBox ? answerBox.querySelector("[data-product-assistant-answer-text]") : null;
+        var answerSource = answerBox ? answerBox.querySelector("[data-product-assistant-answer-source]") : null;
+        var submitButton = form.querySelector("button[type='submit']");
+
+        if (!question) {
+            if (status) status.textContent = "Écrivez votre question.";
+            return;
+        }
+        if (!window.EDIGIT_API || !window.EDIGIT_API.assistant || !window.EDIGIT_API.assistant.askProductQuestion) {
+            if (status) status.textContent = "L’assistant est temporairement indisponible.";
+            return;
+        }
+
+        if (status) status.textContent = "L’assistant prépare sa réponse…";
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Réponse en cours…";
+        }
+
+        window.EDIGIT_API.assistant.askProductQuestion(productId, question).then(function (response) {
+            if (!response || typeof response.answer !== "string" || !response.answer.trim()) {
+                throw new Error("Réponse indisponible.");
+            }
+            if (answerText) answerText.textContent = response.answer.trim();
+            if (answerSource) {
+                answerSource.textContent = "";
+                var sourceUrl = safeLinkUrl(response.sourceUrl);
+                if (sourceUrl) {
+                    var sourceLink = document.createElement("a");
+                    sourceLink.href = sourceUrl;
+                    sourceLink.target = "_blank";
+                    sourceLink.rel = "noopener";
+                    sourceLink.textContent = "Voir la source officielle";
+                    answerSource.appendChild(sourceLink);
+                }
+                if (response.verifiedAt) {
+                    var verified = document.createElement("span");
+                    verified.textContent = (sourceUrl ? " · " : "") + "Vérifiée le " + response.verifiedAt;
+                    answerSource.appendChild(verified);
+                }
+            }
+            if (answerBox) answerBox.hidden = false;
+            if (status) status.textContent = "";
+        }).catch(function (error) {
+            if (answerBox) answerBox.hidden = true;
+            if (status) status.textContent = (error && error.message) || "L’assistant est temporairement indisponible.";
+        }).finally(function () {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Demander à l’assistant";
+            }
+        });
+    }
+
     function getCart() {
         try {
             var stored = JSON.parse(readLocalValue(cartKey) || "[]");
@@ -1354,7 +1481,7 @@
                 '<div class="bzz-hero-copy">' +
                     '<div class="bzz-hero-brand"><img src="' + escapeHtml(brandLogo) + '" alt="E-Digit"></div>' +
                     '<span class="bzz-kicker">Boutique en ligne et tarifs par pays</span>' +
-                    '<h1>E-Digit Shop, votre boutique en ligne</h1>' +
+                    '<h1>Produits bien-être Bzzworld, formations et eBooks</h1>' +
                     '<p>Découvrez des produits bien-être, formations digitales, livres, eBooks, consultations et solutions d’accompagnement business avec confirmation par conseiller.</p>' +
                     '<div class="bzz-hero-actions">' +
                         '<a class="bzz-primary-link" href="/boutique">Explorer la boutique</a>' +
@@ -1474,6 +1601,23 @@
             otherProducts = products.slice(0, 6);
         }
 
+        var cards = otherProducts.map(function (product) {
+            return productCard(product, "col-lg-4 col-md-6 col-sm-12");
+        }).join("");
+        var projectGrid = section.querySelector("[data-edigit-other-projects]");
+
+        if (projectGrid) {
+            Array.from(projectGrid.children).forEach(function (entry) {
+                if (!entry.hasAttribute("data-edigit-project")) {
+                    entry.remove();
+                }
+            });
+            if (cards) {
+                projectGrid.insertAdjacentHTML("beforeend", cards);
+            }
+            return;
+        }
+
         section.innerHTML = '' +
             '<div class="container">' +
                 '<div class="bzz-section-heading bzz-section-heading--center">' +
@@ -1482,9 +1626,7 @@
                     '<p>Découvrez aussi nos autres produits, services, formations et solutions digitales disponibles chez E-Digit Shop.</p>' +
                 '</div>' +
                 '<div class="row bzz-other-products-grid">' +
-                    otherProducts.map(function (product) {
-                        return productCard(product, "col-lg-4 col-md-6 col-sm-12");
-                    }).join("") +
+                    cards +
                 '</div>' +
             '</div>';
     }
@@ -1940,7 +2082,7 @@
             '</div>' +
             '<div class="col-lg-12">' +
                 '<div class="bzz-store-toolbar">' +
-                    '<input id="bzz-shop-search" type="search" placeholder="Rechercher un produit Bzzworld" value="' + escapeHtml(shopState.search) + '">' +
+                    '<input id="bzz-shop-search" type="search" aria-label="Rechercher un produit" placeholder="Rechercher un produit Bzzworld" value="' + escapeHtml(shopState.search) + '">' +
                     marketSelectMarkup("bzz-market-control--toolbar", "Pays / tarif") +
                     '<select id="bzz-shop-sort" aria-label="Trier les produits">' +
                         '<option value="featured">Mise en avant</option>' +
@@ -1950,15 +2092,28 @@
                     '</select>' +
                 '</div>' +
             '</div>' +
-            '<div class="col-lg-12"><div id="bzz-shop-summary" class="bzz-shop-summary"></div></div>' +
-            '<div id="bzz-shop-products" class="bzz-shop-grid row"></div>';
+            '<div class="col-lg-12"><div id="bzz-shop-summary" class="bzz-shop-summary" role="status" tabindex="-1"></div></div>' +
+            '<div id="bzz-shop-products" class="bzz-shop-grid row"></div>' +
+            '<nav id="bzz-shop-pages" class="col-12" aria-label="Pages du catalogue" hidden>' +
+                '<button type="button" data-page-step="-1">Précédente</button> ' +
+                '<button type="button" data-page-step="1">Suivante</button>' +
+            '</nav>';
 
         var searchInput = document.getElementById("bzz-shop-search");
         var sortSelect = document.getElementById("bzz-shop-sort");
 
+        document.getElementById("bzz-shop-pages").addEventListener("click", function (event) {
+            var button = event.target.closest("button[data-page-step]");
+            if (!button || button.disabled) return;
+            shopState.page += Number(button.dataset.pageStep);
+            renderShopProducts();
+            document.getElementById("bzz-shop-summary").focus();
+        });
+
         if (sortSelect) {
             sortSelect.value = shopState.sort;
             sortSelect.addEventListener("change", function () {
+                shopState.page = 1;
                 shopState.sort = this.value;
                 renderShopProducts();
             });
@@ -1967,7 +2122,9 @@
         if (searchInput) {
             searchInput.addEventListener("input", function () {
                 shopState.search = this.value;
-                renderShopProducts();
+                shopState.page = 1;
+                window.clearTimeout(shopSearchTimer);
+                shopSearchTimer = window.setTimeout(renderShopProducts, 180);
             });
         }
 
@@ -1977,16 +2134,15 @@
     function renderShopProducts() {
         var grid = document.getElementById("bzz-shop-products");
         var summary = document.getElementById("bzz-shop-summary");
+        if (!grid) return;
+        window.clearTimeout(shopSearchTimer);
+        var search = shopState.search.trim().toLowerCase();
         var filtered = products.filter(function (product) {
             var matchCategory = shopState.category === "all" || product.category === shopState.category;
             var text = (product.name + " " + product.short + " " + product.description).toLowerCase();
-            var matchSearch = !shopState.search || text.indexOf(shopState.search.toLowerCase()) !== -1;
+            var matchSearch = !search || text.indexOf(search) !== -1;
             return matchCategory && matchSearch;
         });
-
-        if (!grid) {
-            return;
-        }
 
         filtered.sort(function (a, b) {
             var aPrice = priceForMarket(a);
@@ -2007,11 +2163,20 @@
             link.classList.toggle("active", link.getAttribute("data-shop-category") === shopState.category);
         });
 
+        var pages = Math.max(1, Math.ceil(filtered.length / shopPageSize));
+        shopState.page = Math.min(pages, Math.max(1, shopState.page));
+        var start = (shopState.page - 1) * shopPageSize;
+        var navigation = document.getElementById("bzz-shop-pages");
+        navigation.hidden = pages <= 1;
+        navigation.querySelector('[data-page-step="-1"]').disabled = shopState.page === 1;
+        navigation.querySelector('[data-page-step="1"]').disabled = shopState.page === pages;
         if (summary) {
-            summary.textContent = filtered.length + " produit(s) trouve(s) | Tarif " + activeMarket().label + " en " + (activeMarket().currencyLabel || activeMarket().currency);
+            summary.textContent = filtered.length + (filtered.length === 1 ? " produit" : " produits") +
+                (pages > 1 ? ", page " + shopState.page + " sur " + pages : "") +
+                " | Tarif " + activeMarket().label + " en " + (activeMarket().currencyLabel || activeMarket().currency);
         }
 
-        grid.innerHTML = filtered.length ? filtered.map(function (product) {
+        grid.innerHTML = filtered.length ? filtered.slice(start, start + shopPageSize).map(function (product) {
             return productCard(product, "col-lg-4 col-md-6");
         }).join("") : '<div class="col-lg-12"><div class="bzz-empty">Aucun produit ne correspond a ta recherche.</div></div>';
 
@@ -2020,8 +2185,10 @@
 
     function renderProductDetails() {
         var container = document.querySelector(".product-details .container");
+        if (!container) return;
         var id = currentProductId() || "alphameta";
         var product = byId(id) || products[0];
+        if (!product) return;
         var related = products.filter(function (item) {
             return item.id !== product.id && item.category === product.category;
         }).slice(0, 4);
@@ -2029,10 +2196,6 @@
         var orderContact = contactByRole("Commandes");
         var orderUrl = "./checkout.php";
         var adviceUrl = productWhatsappUrl(product, "J'aimerais avoir un conseil avant de commander ce produit.", "Conseillère");
-
-        if (!container || !product) {
-            return;
-        }
 
         setPageMeta(
             product.name + " | Caractéristiques et prix | E-Digit Shop",
@@ -2086,6 +2249,7 @@
                         '</div>' +
                     '</div>' +
                 '</div>' +
+                '<div class="col-lg-12">' + productAssistantMarkup(product) + '</div>' +
             '</div>' +
             '<div class="row bzz-related-row">' +
                 '<div class="col-lg-12 text-center"><div class="related__title"><h5>PRODUITS ASSOCIES</h5></div></div>' +
@@ -2677,6 +2841,7 @@
 
             if (categoryButton) {
                 event.preventDefault();
+                shopState.page = 1;
                 shopState.category = categoryButton.getAttribute("data-shop-category");
                 renderShopProducts();
             }
@@ -2777,6 +2942,13 @@
         document.addEventListener("submit", function (event) {
             var testimonialForm = event.target.closest("#bzz-testimonial-form");
             var checkoutForm = event.target.closest("#bzz-checkout-form, .checkout__form");
+            var assistantForm = event.target.closest("[data-product-assistant-form]");
+
+            if (assistantForm) {
+                event.preventDefault();
+                submitProductAssistantForm(assistantForm);
+                return;
+            }
 
             if (testimonialForm) {
                 event.preventDefault();
@@ -2801,6 +2973,20 @@
     }
 
     function init() {
+        var initialCatalog = document.getElementById("edigit-public-catalog");
+        var hasServerCatalog = false;
+        if (initialCatalog) {
+            try {
+                var payload = JSON.parse(initialCatalog.textContent);
+                if (payload && Array.isArray(payload.products)) {
+                    applyBackendCatalog(payload);
+                    hasServerCatalog = true;
+                }
+            } catch (error) {
+                // An incomplete document can still recover through the catalog API.
+            }
+            initialCatalog.remove();
+        }
         loadCheckoutDraft();
         try {
             var storedReceipt = JSON.parse(sessionStorage.getItem(checkoutReceiptKey) || "null");
@@ -2836,7 +3022,7 @@
         applyBackgrounds(document);
         syncMarketControls();
         window.setTimeout(releasePreloader, 600);
-        loadBackendCatalog();
+        if (!hasServerCatalog) loadBackendCatalog();
     }
 
     init();

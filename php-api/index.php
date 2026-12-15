@@ -66,6 +66,11 @@ try {
         api_response(200, catalog_payload($pdo));
     }
 
+    if ($method === 'POST' && $path === '/api/assistant/product-question') {
+        enforce_rate_limit('product-assistant', max(1, min(60, (int) app_config()['rate_limit_ai_max'])));
+        api_response(200, ask_product_assistant($pdo, json_input(false, 2048)));
+    }
+
     if ($method === 'GET' && $path === '/api/testimonials') {
         api_response(200, ['testimonials' => public_testimonials($pdo)]);
     }

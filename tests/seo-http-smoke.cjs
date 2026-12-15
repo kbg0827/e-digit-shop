@@ -22,6 +22,12 @@ function robots(html) {
     assert.equal(robots(home.body), 'noindex,follow');
     assert.match(home.body, /href="[^"]*\/categorie\/nutrition"/);
     assert.match(home.body, /href="[^"]*\/produit\/angel-moon"/);
+    assert.match(home.body, /id="bzz-other-products"/);
+    assert.equal((home.body.match(/data-edigit-project="e-house"/g) || []).length, 1);
+    assert.match(home.body, /href="https:\/\/e-house\.e-digitshop\.com\/boutique"/);
+    assert.match(home.body, /src="img\/brand\/e-house\/logo-principal\.png"/);
+    assert.equal((await request('/img/brand/e-house/logo-principal.png')).status, 200);
+    assert.equal((await request('/img/brand/e-house/hero-concept.webp')).status, 200);
 
     const shop = await request('/boutique');
     assert.equal(shop.status, 200);
@@ -32,7 +38,7 @@ function robots(html) {
     const category = await request('/categorie/nutrition');
     assert.equal(category.status, 200);
     assert.equal(canonical(category.body), `${base}/categorie/nutrition`);
-    assert.match(category.body, /<h1>Nutrition BZZWORLD : fiches et prix<\/h1>/);
+    assert.match(category.body, /<h1>Nutrition : catalogue et prix<\/h1>/);
 
     const product = await request('/produit/alpha-meta');
     assert.equal(product.status, 200);
@@ -72,6 +78,19 @@ function robots(html) {
     const consultation = await request('/consultation');
     assert.equal(consultation.status, 200);
     assert.equal(canonical(consultation.body), `${base}/consultation`);
+    const formations = await request('/formations');
+    assert.equal(formations.status, 200);
+    assert.equal(canonical(formations.body), `${base}/formations`);
+    const collection = [...formations.body.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+        .map(match => JSON.parse(match[1])).find(item => item['@type'] === 'CollectionPage');
+    assert.equal(collection.mainEntity.itemListElement.length, 4);
+    for (const {item} of collection.mainEntity.itemListElement) {
+        const url = new URL(item.url);
+        assert.equal(item['@type'], 'Course');
+        assert.equal(url.origin + url.pathname, canonical(formations.body));
+        assert.ok(url.hash.length > 1 && formations.body.includes(`id="${url.hash.slice(1)}"`));
+        assert.ok(formations.body.includes(`href="${item.url}"`));
+    }
     console.log(`SEO HTTP OK: accueil, boutique, catégorie, produit, redirections, noindex local, robots et ${urls.length} URL du sitemap.`);
 })().catch((error) => {
     console.error(error);

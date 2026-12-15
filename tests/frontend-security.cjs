@@ -115,6 +115,11 @@ async function run() {
     categoryLabel: value => value, stockLabel: () => 'En stock', formatBV: () => '25 BV', formatPrice: () => '65 USD',
     productSourceUrl: () => 'https://example.test/source', config: {orderEmail: 'support@example.test'},
     productHighlights: () => [], productCard: () => '', applyBackgrounds: () => {}};
+  if (store.includes('    function productAssistantMarkup(')) {
+    for (const name of ['hasVerifiedProductComposition', 'productAssistantMarkup']) {
+      vm.runInNewContext(extract(store, name), detailContext);
+    }
+  }
   for (const name of ['escapeHtml', 'renderProductDetails']) vm.runInNewContext(extract(store, name), detailContext);
   for (const category of ['beauty', 'nutrition', 'living']) {
     product.category = category;

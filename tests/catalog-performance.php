@@ -33,6 +33,11 @@ $pdo->exec('CREATE TABLE products (
 )');
 $pdo->exec('CREATE TABLE product_prices (product_id TEXT, market_id TEXT, amount REAL)');
 $pdo->exec('CREATE TABLE product_highlights (product_id TEXT, position INTEGER, text TEXT)');
+$pdo->exec('CREATE TABLE product_compositions (
+    product_id TEXT PRIMARY KEY, official_ingredients TEXT, active_ingredients TEXT, serving_info TEXT,
+    allergens TEXT, precautions TEXT, source_url TEXT, verified_at TEXT
+)');
+$pdo->exec("INSERT INTO product_compositions (product_id, official_ingredients) VALUES ('one', 'Composition de test')");
 
 $pdo->exec("INSERT INTO products (id, name, category, price, active, sort_order)
     VALUES ('one', 'First', 'care', 10.5, 1, 0),
@@ -45,8 +50,15 @@ $pdo->exec("INSERT INTO product_highlights (product_id, position, text)
     VALUES ('one', 2, 'Second benefit'), ('one', 1, 'First benefit'),
            ('hidden', 1, 'Private benefit')");
 
+$legacy = normalize_product(['id' => 'legacy', 'name' => 'Produit existant']);
+check_catalog($legacy['id'] === 'legacy', 'Existing products without composition must remain readable.');
 $public = catalog_products($pdo);
-check_catalog($pdo->queries === 3, 'Public catalog must use three SELECTs regardless of product count.');
+$expectedQueries = function_exists('product_composition_payload') ? 4 : 3;
+check_catalog($pdo->queries === $expectedQueries, 'Public catalog must use one SELECT per dataset.');
+if ($expectedQueries === 4) {
+    check_catalog($public[0]['composition']['officialIngredients'] === 'Composition de test', 'Composition must belong to the correct product.');
+    check_catalog($public[1]['composition']['officialIngredients'] === '', 'Missing composition must stay empty.');
+}
 check_catalog(array_column($public, 'id') === ['one', 'two'], 'Public catalog must exclude inactive products.');
 check_catalog($public[0]['prices'] === ['rdc' => 10.5, 'other' => 12.0], 'Prices must retain their market mapping.');
 check_catalog($public[0]['highlights'] === ['First benefit', 'Second benefit'], 'Highlights must retain position order.');
@@ -54,7 +66,7 @@ check_catalog($public[1]['highlights'] === [], 'Products without highlights must
 
 $pdo->queries = 0;
 $all = catalog_products($pdo, true);
-check_catalog($pdo->queries === 3, 'Admin catalog must use three SELECTs.');
+check_catalog($pdo->queries === $expectedQueries, 'Admin catalog must use the same query budget.');
 check_catalog(array_column($all, 'id') === ['one', 'two', 'hidden'], 'Admin catalog must include inactive products.');
 check_catalog($all[2]['prices'] === ['rdc' => 30.0], 'Admin catalog must include inactive prices.');
 
@@ -63,7 +75,7 @@ for ($index = 0; $index < 40; $index++) {
     $insert->execute(['extra-' . $index, 'Extra ' . $index, 'care', $index + 3]);
 }
 $pdo->queries = 0;
-check_catalog(count(catalog_products($pdo)) === 42 && $pdo->queries === 3, 'Query count must stay fixed as products grow.');
+check_catalog(count(catalog_products($pdo)) === 42 && $pdo->queries === $expectedQueries, 'Query count must stay fixed as products grow.');
 
 $pdo->exec('DELETE FROM product_highlights');
 $pdo->exec('DELETE FROM product_prices');

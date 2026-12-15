@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/promotions.php';
 require_once __DIR__ . '/delivery.php';
+require_once __DIR__ . '/assistant.php';
 
 function read_js_assignment(string $source, string $name): array
 {
@@ -186,6 +187,7 @@ function normalize_product(array $payload, int $sortOrder = 0): array
             static fn($item): string => trim((string) $item),
             $highlights
         ))),
+        'composition' => normalize_product_composition($payload['composition'] ?? []),
         'sortOrder' => (int) ($payload['sortOrder'] ?? $payload['sort_order'] ?? $sortOrder),
     ];
 }
@@ -249,6 +251,29 @@ function upsert_product(PDO $pdo, array $payload, int $sortOrder = 0): array
         $highlightStatement->execute([$product['id'], $position, $text]);
     }
 
+    $composition = $product['composition'];
+    if (array_filter($composition, static fn(string $value): bool => $value !== '') !== []) {
+        $compositionStatement = $pdo->prepare(
+            'INSERT INTO product_compositions (
+                product_id, official_ingredients, active_ingredients, serving_info,
+                allergens, precautions, source_url, verified_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                official_ingredients = VALUES(official_ingredients),
+                active_ingredients = VALUES(active_ingredients), serving_info = VALUES(serving_info),
+                allergens = VALUES(allergens), precautions = VALUES(precautions),
+                source_url = VALUES(source_url), verified_at = VALUES(verified_at),
+                updated_at = VALUES(updated_at)'
+        );
+        $compositionStatement->execute([
+            $product['id'], $composition['officialIngredients'], $composition['activeIngredients'],
+            $composition['servingInfo'], $composition['allergens'], $composition['precautions'],
+            $composition['sourceUrl'], $composition['verifiedAt'], $timestamp,
+        ]);
+    } else {
+        $pdo->prepare('DELETE FROM product_compositions WHERE product_id = ?')->execute([$product['id']]);
+    }
+
     return $product;
 }
 
@@ -298,6 +323,7 @@ function seed_database(PDO $pdo, bool $clearProducts = false): void
 {
     $seed = load_seed_catalog();
     if ($clearProducts) {
+        $pdo->exec('DELETE FROM product_compositions');
         $pdo->exec('DELETE FROM product_highlights');
         $pdo->exec('DELETE FROM product_prices');
         $pdo->exec('DELETE FROM products');
@@ -369,6 +395,22 @@ function catalog_products(PDO $pdo, bool $includeInactive = false): array
         $highlightsByProduct[$highlight['product_id']][] = $highlight['text'];
     }
 
+    $compositionsByProduct = [];
+    try {
+        $compositionRows = $pdo->query(
+            'SELECT pc.product_id, pc.official_ingredients, pc.active_ingredients, pc.serving_info,
+                    pc.allergens, pc.precautions, pc.source_url, pc.verified_at
+             FROM product_compositions AS pc
+             INNER JOIN products AS p ON p.id = pc.product_id' . $activeFilter
+        )->fetchAll();
+        foreach ($compositionRows as $composition) {
+            $compositionsByProduct[$composition['product_id']] = product_composition_payload($composition);
+        }
+    } catch (PDOException $exception) {
+        // Keep the public catalogue available until the composition migration is applied.
+        error_log('[catalog] Product compositions are unavailable.');
+    }
+
     $products = [];
     foreach ($rows as $row) {
         $products[] = [
@@ -389,6 +431,7 @@ function catalog_products(PDO $pdo, bool $includeInactive = false): array
             'sortOrder' => (int) $row['sort_order'],
             'prices' => $pricesByProduct[$row['id']] ?? [],
             'highlights' => $highlightsByProduct[$row['id']] ?? [],
+            'composition' => $compositionsByProduct[$row['id']] ?? empty_product_composition(),
         ];
     }
     return $products;

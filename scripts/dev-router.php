@@ -11,6 +11,13 @@ if (preg_match('#(?:^|/)(?:\.|php-api|includes|scripts|tests|var|releases)(?:/|$
     http_response_code(403); exit('Accès refusé.');
 }
 $cleanPages = ['contact', 'a-propos', 'formations', 'consultations', 'consultation', 'livres-ebooks', 'annonces', 'livraison-retours', 'mentions-legales', 'confidentialite', 'conditions-vente', 'conditions-utilisation', 'cookies'];
+if (strtolower($_SERVER['HTTP_HOST'] ?? '') === 'drberthe.e-digitshop.com') {
+    if (preg_match('#^/(css|fonts|img)/[a-z0-9_./-]+\.(css|woff2?|ttf|eot|svg|png|jpe?g|webp|gif|ico)$#iD', $path) && is_file($root . $path)) {
+        return false;
+    }
+    require $root . '/distributeur.php';
+    return true;
+}
 $redirect = null;
 if ($path === '/index.php') $redirect = '/';
 if ($path === '/shop.php') $redirect = '/boutique';

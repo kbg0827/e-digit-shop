@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/seo.php';
-require_once __DIR__ . '/php-api/catalog.php';
+require_once __DIR__ . '/includes/catalog-image.php';
 
 function edigit_home_h(string $value): string
 {
@@ -10,16 +9,6 @@ function edigit_home_h(string $value): string
 function edigit_home_product_url(array $product): string
 {
     return edigit_url('produit/' . rawurlencode(edigit_product_slug($product)));
-}
-
-function edigit_home_image_url(array $product): string
-{
-    $image = catalog_public_url((string) ($product['image'] ?? ''), true);
-    if ($image === '') {
-        return edigit_url('img/logo.png');
-    }
-
-    return str_starts_with($image, 'https://') ? $image : edigit_url($image);
 }
 
 function edigit_home_price(array $product): string
@@ -34,7 +23,9 @@ function edigit_home_price(array $product): string
 
 try {
     $homeCatalog = catalog_payload(db());
+    $initialCatalog = $homeCatalog;
 } catch (Throwable $exception) {
+    $initialCatalog = null;
     error_log('[home-page] ' . $exception->getMessage());
     $homeCatalog = load_seed_catalog();
 }
@@ -67,10 +58,6 @@ foreach ($homeProducts as $homeProduct) {
 $homeHeroProduct ??= $homeProducts[0] ?? null;
 $homeHeroName = $homeHeroProduct === null ? 'E-Digit Shop' : (string) $homeHeroProduct['name'];
 $homeHeroUrl = $homeHeroProduct === null ? edigit_url('boutique') : edigit_home_product_url($homeHeroProduct);
-$homeHeroImage = $homeHeroProduct === null ? edigit_url('img/logo.png') : edigit_home_image_url($homeHeroProduct);
-if ($homeHeroProduct !== null && ($homeHeroProduct['image'] ?? '') === 'img/products/angel-moon.jpg') {
-    $homeHeroImage = edigit_url('img/products/optimized/angel-moon-640.webp');
-}
 $homeHeroCategory = $homeHeroProduct === null
     ? 'Boutique'
     : ($homeCategoryLabels[(string) ($homeHeroProduct['category'] ?? '')] ?? 'Produit');
@@ -115,19 +102,13 @@ $homeHeroCategory = $homeHeroProduct === null
     <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css">
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
     <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
-    <link rel="stylesheet" href="css/jquery-ui-1.14.2.min.css" type="text/css">
-    <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
-    <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
     <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
+    <link rel="stylesheet" href="css/ehouse-project.css?v=20261208-ehouse1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
 <body class="home-page">
-    <!-- Page Preloder -->
-    <div id="preloder">
-        <div class="loader"></div>
-    </div>
 
     <!-- Offcanvas Menu Begin -->
     <div class="offcanvas-menu-overlay"></div>
@@ -143,7 +124,7 @@ $homeHeroCategory = $homeHeroProduct === null
             </a></li>
         </ul>
         <div class="offcanvas__logo">
-            <a href="./index.php"><img src="img/logo.png" alt=""></a>
+            <a href="./index.php"><img src="img/logo.png" alt="Accueil E-Digit Shop"></a>
         </div>
         <div id="mobile-menu-wrap"></div>
         <div class="offcanvas__auth">
@@ -159,7 +140,7 @@ $homeHeroCategory = $homeHeroProduct === null
             <div class="row">
                 <div class="col-xl-3 col-lg-2">
                     <div class="header__logo">
-                        <a href="./index.php"><img src="img/logo.png" alt=""></a>
+                        <a href="./index.php"><img src="img/logo.png" alt="Accueil E-Digit Shop"></a>
                     </div>
                 </div>
                 <div class="col-xl-6 col-lg-7">
@@ -206,7 +187,7 @@ $homeHeroCategory = $homeHeroProduct === null
                 <div class="col-lg-6">
                     <div class="bzz-hero-copy">
                         <span class="bzz-kicker">Boutique en ligne · Tarifs selon le pays</span>
-                        <h1>E-Digit Shop, des découvertes à portée de main.</h1>
+                        <h1>Produits bien-être Bzzworld, formations et eBooks</h1>
                         <p>Parcourez les produits, formations et eBooks. Consultez les prix et les BV, puis confirmez votre commande avec un conseiller.</p>
                         <div class="bzz-hero-actions">
                             <a class="bzz-primary-link" href="./shop.php">Explorer la boutique <span aria-hidden="true">↗</span></a>
@@ -218,7 +199,7 @@ $homeHeroCategory = $homeHeroProduct === null
                     <div class="bzz-hero-stage">
                         <a class="bzz-hero-feature bzz-hero-feature--product" href="<?= edigit_home_h($homeHeroUrl) ?>">
                             <div class="bzz-hero-product-card">
-                                <img src="<?= edigit_home_h($homeHeroImage) ?>" width="640" height="640" alt="<?= edigit_home_h($homeHeroName) ?> présenté par E-Digit Shop" fetchpriority="high">
+                                <img <?= edigit_catalog_image_attributes($homeHeroProduct ?? [], '(max-width: 991px) 90vw, 45vw') ?> loading="eager" width="640" height="640" alt="<?= edigit_home_h($homeHeroName) ?> présenté par E-Digit Shop" fetchpriority="high">
                                 <strong><?= edigit_home_h($homeHeroName) ?></strong>
                                 <small><?= edigit_home_h($homeHeroCategory) ?> · <?= $homeHeroProduct === null ? 'Explorer la boutique' : 'Voir la fiche produit' ?></small>
                             </div>
@@ -243,12 +224,12 @@ $homeHeroCategory = $homeHeroProduct === null
     <section class="home-universes" aria-labelledby="home-universes-title">
         <div class="container">
             <div class="home-section-head">
-                <div><span class="home-section-head__eyebrow">Parcourez la boutique</span><h2 id="home-universes-title">Chaque envie a son univers.</h2></div>
+                <div><span class="home-section-head__eyebrow">Parcourez la boutique</span><h2 id="home-universes-title">Les catégories de la boutique</h2></div>
                 <a href="./shop.php">Voir tout le catalogue <span aria-hidden="true">↗</span></a>
             </div>
             <div class="home-universes__grid">
                 <a class="home-universe-card" href="<?= edigit_home_h(edigit_url(isset($homeCategoryLabels['nutrition']) ? 'categorie/nutrition' : 'boutique')) ?>">
-                    <span class="home-universe-card__image"><img src="img/products/optimized/alphavmax-640.webp" width="640" height="640" alt="Produit Alpha VMax, univers Nutrition" loading="lazy"></span>
+                    <span class="home-universe-card__image"><img src="img/products/optimized/alphavmax-640.webp" width="640" height="640" alt="ALPHA VMAX, gamme nutrition Bzzworld" loading="lazy"></span>
                     <span class="home-universe-card__label">Nutrition <span aria-hidden="true">↗</span></span>
                 </a>
                 <a class="home-universe-card" href="<?= edigit_home_h(edigit_url(isset($homeCategoryLabels['beauty']) ? 'categorie/beauty' : 'boutique')) ?>">
@@ -310,7 +291,7 @@ $homeHeroCategory = $homeHeroProduct === null
                 <div class="col-lg-3 col-md-4 col-sm-6">
                     <article class="product__item bzz-product-card">
                         <a class="product__item__pic bzz-product-media" href="<?= edigit_home_h($homeFeaturedUrl) ?>" aria-label="Voir <?= edigit_home_h($homeFeaturedName) ?>">
-                            <span class="bzz-card-placeholder"><img src="<?= edigit_home_h(edigit_home_image_url($homeFeatured)) ?>" alt="<?= edigit_home_h($homeFeaturedName) ?>" loading="lazy" decoding="async"></span>
+                            <span class="bzz-card-placeholder"><img <?= edigit_catalog_image_attributes($homeFeatured, '(max-width: 575px) 90vw, (max-width: 991px) 45vw, 30vw') ?> alt="<?= edigit_home_h($homeFeaturedName) ?>" loading="lazy" decoding="async"></span>
                             <span class="bzz-product-quick">Voir le détail</span>
                         </a>
                         <div class="product__item__text">
@@ -325,10 +306,12 @@ $homeHeroCategory = $homeHeroProduct === null
                 <?php endforeach; ?>
                 <?php if ($homeProducts === []): ?><div class="col-12"><p>Découvrez les produits dans <a href="<?= edigit_home_h(edigit_url('boutique')) ?>">la boutique</a>.</p></div><?php endif; ?>
             </div>
-            <p class="home-bv-note">BV signifie « Business Volume » : c’est une unité commerciale du réseau, pas une devise ni une garantie de revenu. <a href="./conditions-vente.php">En savoir plus</a>.</p>
+            <p class="home-bv-note">BV signifie « Business Volume » : c’est une unité commerciale du réseau, pas une devise ni une garantie de revenu. <a href="./conditions-vente">Consulter les conditions de vente</a>.</p>
             <div class="home-products-more"><a href="./shop.php">Explorer tous les produits <span aria-hidden="true">↗</span></a></div>
         </div>
     </section>
+
+    <?php require __DIR__ . '/includes/ehouse-project.php'; ?>
 
     <section class="home-editorial" aria-labelledby="home-editorial-title">
         <div class="container">
@@ -365,19 +348,14 @@ $homeHeroCategory = $homeHeroProduct === null
 </div>
 <!-- Search End -->
 
-<!-- Js Plugins -->
 <script src="js/jquery-3.7.1.min.js"></script>
-<script src="js/bootstrap-4.6.2.bundle.min.js"></script>
-<script src="js/jquery.magnific-popup-1.2.0.min.js"></script>
-<script src="js/jquery-ui-1.14.2.min.js"></script>
-<script src="js/mixitup.min.js"></script>
-<script src="js/jquery.countdown.min.js"></script>
 <script src="js/jquery.slicknav.js"></script>
-<script src="js/owl.carousel.min.js"></script>
-<script src="js/jquery.nicescroll.min.js"></script>
-<script src="js/bzzworld-products.js?v=20261108-world1"></script>
+<?php if ($initialCatalog !== null): ?>
+    <script type="application/json" id="edigit-public-catalog" nonce="<?= edigit_csp_nonce() ?>"><?= edigit_json_ld($initialCatalog) ?></script>
+    <?php endif; ?>
+    <script src="js/bzzworld-products.js?v=20261108-world1"></script>
 <script src="js/edigit-api.js?v=20260928-security1"></script>
-<script src="js/bzzworld-store.js?v=20261108-world1"></script>
+<script src="js/bzzworld-store.js?v=20261208-ehouse1"></script>
 <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

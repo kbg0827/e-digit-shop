@@ -5,6 +5,16 @@ RewriteEngine On
 # Git history must never be served when this working copy is a web root.
 RewriteRule (^|/)\.git(?:/|$) - [F,L,NC]
 
+# The distributor shares the catalogue, but has its own storefront and cart.
+RewriteCond %{HTTP_HOST} ^drberthe\.e-digitshop\.com(?::(?:80|443))?$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://drberthe.e-digitshop.com%{REQUEST_URI} [R=308,END,NE]
+RewriteCond %{HTTP_HOST} ^drberthe\.e-digitshop\.com(?::443)?$ [NC]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(?:css|fonts|img)/[a-zA-Z0-9_./-]+\.(?:css|woff2?|ttf|eot|svg|png|jpe?g|webp|gif|ico)$ - [END,NC]
+RewriteCond %{HTTP_HOST} ^drberthe\.e-digitshop\.com(?::443)?$ [NC]
+RewriteRule ^ distributeur.php [END]
+
 # Canonical public host only: local HTTP previews remain available.
 RewriteCond %{HTTP_HOST} ^(?:www\.)?e-digitshop\.onlinewebshop\.net(?::80)?$ [NC]
 RewriteCond %{HTTPS} !=on

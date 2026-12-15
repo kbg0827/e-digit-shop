@@ -116,6 +116,17 @@
                 body: payload
             });
         },
+        assistant: {
+            askProductQuestion: function (productId, question) {
+                return request("/api/assistant/product-question", {
+                    method: "POST",
+                    body: {
+                        productId: productId,
+                        question: question
+                    }
+                });
+            }
+        },
         account: {
             me: function () {
                 return request("/api/account");

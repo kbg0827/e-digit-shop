@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/seo.php';
-require_once __DIR__ . '/php-api/catalog.php';
+require_once __DIR__ . '/includes/catalog-image.php';
 
 function edigit_shop_h(string $value): string
 {
@@ -19,7 +18,9 @@ function edigit_shop_price(array $product): string
 
 try {
     $catalog = catalog_payload(db());
+    $initialCatalog = $catalog;
 } catch (Throwable $exception) {
+    $initialCatalog = null;
     error_log('[shop-page] ' . $exception->getMessage());
     $catalog = load_seed_catalog();
     $catalog['products'] = array_map(
@@ -100,16 +101,12 @@ $catalogBreadcrumb = $isCategoryPage
     <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css">
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
     <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
-    <link rel="stylesheet" href="css/jquery-ui-1.14.2.min.css" type="text/css">
-    <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
-    <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
     <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 
 <body>
-    <div id="preloder"><div class="loader"></div></div>
 
     <div class="offcanvas-menu-overlay"></div>
     <div class="offcanvas-menu-wrapper">
@@ -167,14 +164,12 @@ $catalogBreadcrumb = $isCategoryPage
                                 $productName = (string) ($catalogProduct['name'] ?? 'Produit');
                                 $productSlug = edigit_product_slug($catalogProduct);
                                 $productUrl = edigit_url('produit/' . rawurlencode($productSlug));
-                                $image = catalog_public_url((string) ($catalogProduct['image'] ?? ''), true);
-                                $imageUrl = $image === '' ? edigit_url('img/logo.png') : (str_starts_with($image, 'https://') ? $image : edigit_url($image));
                                 $short = trim((string) ($catalogProduct['short'] ?? ''));
                             ?>
                             <div class="col-lg-4 col-md-6">
                                 <article class="product__item bzz-product-card">
                                     <a class="product__item__pic bzz-product-media" href="<?= edigit_shop_h($productUrl) ?>" aria-label="Voir <?= edigit_shop_h($productName) ?>">
-                                        <span class="bzz-card-placeholder"><img src="<?= edigit_shop_h($imageUrl) ?>" alt="<?= edigit_shop_h($productName) ?>" loading="lazy" decoding="async"></span>
+                                        <span class="bzz-card-placeholder"><img <?= edigit_catalog_image_attributes($catalogProduct, '(max-width: 575px) 90vw, (max-width: 991px) 45vw, 30vw') ?> alt="<?= edigit_shop_h($productName) ?>" loading="lazy" decoding="async"></span>
                                         <span class="bzz-product-quick">Voir le détail</span>
                                     </a>
                                     <div class="product__item__text">
@@ -202,17 +197,13 @@ $catalogBreadcrumb = $isCategoryPage
     <div class="search-model"><div class="h-100 d-flex align-items-center justify-content-center"><div class="search-close-switch">+</div><form class="search-model-form"><input type="text" id="search-input" placeholder="Rechercher un produit..."></form></div></div>
 
     <script src="js/jquery-3.7.1.min.js"></script>
-    <script src="js/bootstrap-4.6.2.bundle.min.js"></script>
-    <script src="js/jquery.magnific-popup-1.2.0.min.js"></script>
-    <script src="js/jquery-ui-1.14.2.min.js"></script>
-    <script src="js/mixitup.min.js"></script>
-    <script src="js/jquery.countdown.min.js"></script>
     <script src="js/jquery.slicknav.js"></script>
-    <script src="js/owl.carousel.min.js"></script>
-    <script src="js/jquery.nicescroll.min.js"></script>
+    <?php if ($initialCatalog !== null): ?>
+    <script type="application/json" id="edigit-public-catalog" nonce="<?= edigit_csp_nonce() ?>"><?= edigit_json_ld($initialCatalog) ?></script>
+    <?php endif; ?>
     <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260928-security1"></script>
-    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
+    <script src="js/bzzworld-store.js?v=20261121-catalogue"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

@@ -1,0 +1,75 @@
+/* E-House, boutique partenaire du réseau E-Digit. */
+.bzz-product-card.ehouse-project-card .ehouse-project-visual {
+    display: flex;
+    flex-direction: column;
+    height: 300px;
+    overflow: hidden;
+    background: #fffcfa;
+}
+
+.ehouse-project-visual .ehouse-project-banner {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+    object-position: right center;
+}
+
+.ehouse-project-brand {
+    display: flex;
+    flex: 0 0 76px;
+    align-items: center;
+    justify-content: center;
+    background: #fffcfa;
+    padding: 12px 20px;
+}
+
+.ehouse-project-brand img {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.ehouse-project-card .bzz-product-meta {
+    color: #6e3e46;
+}
+
+.ehouse-project-card h3 {
+    color: #302527;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 0;
+}
+
+.ehouse-project-card h3 a {
+    color: inherit;
+}
+
+.ehouse-project-card .ehouse-project-cta {
+    background: #6e3e46;
+    border-color: #6e3e46;
+    color: #fff;
+    min-height: 44px;
+    margin-top: auto;
+}
+
+.ehouse-project-card .ehouse-project-cta:hover {
+    background: #512c34;
+    border-color: #512c34;
+    color: #fff;
+}
+
+.ehouse-project-card a:focus-visible {
+    outline: 3px solid #6e3e46;
+    outline-offset: 3px;
+}
+
+@media (max-width: 575px) {
+    .bzz-product-card.ehouse-project-card .ehouse-project-visual {
+        height: 270px;
+    }
+}

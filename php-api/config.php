@@ -75,6 +75,7 @@ function app_config(): array
         'rate_limit_auth_max' => (int) env_value('RATE_LIMIT_AUTH_MAX', '20'),
         'rate_limit_admin_max' => (int) env_value('RATE_LIMIT_ADMIN_MAX', '30'),
         'rate_limit_order_max' => (int) env_value('RATE_LIMIT_ORDER_MAX', '15'),
+        'rate_limit_ai_max' => (int) env_value('RATE_LIMIT_AI_MAX', '10'),
         'customer_cookie' => 'edigit_customer_session',
         'admin_cookie' => 'edigit_admin_session',
         'db' => [
@@ -93,6 +94,11 @@ function app_config(): array
         'mail_to' => env_value('MAIL_TO', 'centreeaide@gmail.com'),
         'whatsapp_admin_number' => env_value('WHATSAPP_ADMIN_NUMBER', ''),
         'callmebot_api_key' => env_value('CALLMEBOT_API_KEY', ''),
+        'ai' => [
+            'enabled' => env_value('AI_ASSISTANT_ENABLED', '0') === '1',
+            'api_key' => env_value('OPENAI_API_KEY', ''),
+            'model' => trim((string) env_value('OPENAI_MODEL', '')),
+        ],
         'smtp' => [
             'host' => env_value('SMTP_HOST', 'smtp.gmail.com'),
             'port' => (int) env_value('SMTP_PORT', '587'),

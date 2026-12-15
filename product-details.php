@@ -136,6 +136,11 @@ $highlights = array_values(array_filter(array_map(
     static fn($highlight): string => trim((string) $highlight),
     is_array($product['highlights'] ?? null) ? $product['highlights'] : []
 )));
+$composition = is_array($product['composition'] ?? null) ? $product['composition'] : empty_product_composition();
+$compositionSourceUrl = catalog_public_url((string) ($composition['sourceUrl'] ?? ''));
+$compositionVerifiedAt = trim((string) ($composition['verifiedAt'] ?? ''));
+$hasVerifiedComposition = trim((string) ($composition['officialIngredients'] ?? '')) !== ''
+    && $compositionSourceUrl !== '' && $compositionVerifiedAt !== '';
 $relatedProducts = array_slice(array_values(array_filter(
     $products,
     static fn(array $item): bool => (string) ($item['id'] ?? '') !== (string) $product['id']
@@ -339,6 +344,42 @@ $seoDescription = mb_strlen($short) <= 160
                             <?php endif; ?>
                         </div>
                     </div>
+                </div>
+                <div class="col-lg-12">
+                    <?php if ($hasVerifiedComposition): ?>
+                    <section class="bzz-product-assistant" aria-labelledby="product-assistant-title">
+                        <div class="bzz-product-assistant__heading">
+                            <span class="bzz-detail-kicker">Assistant produit</span>
+                            <h2 id="product-assistant-title">Posez une question sur la composition</h2>
+                            <p>Réponses basées seulement sur la fiche officielle vérifiée le <?= edigit_h($compositionVerifiedAt) ?>. L’assistant ne remplace pas un professionnel de santé.</p>
+                        </div>
+                        <details class="bzz-product-composition">
+                            <summary>Voir la composition officielle</summary>
+                            <dl>
+                                <div><dt>Composition</dt><dd><?= edigit_h((string) $composition['officialIngredients']) ?></dd></div>
+                                <?php if (trim((string) ($composition['activeIngredients'] ?? '')) !== ''): ?><div><dt>Principes actifs déclarés</dt><dd><?= edigit_h((string) $composition['activeIngredients']) ?></dd></div><?php endif; ?>
+                                <?php if (trim((string) ($composition['servingInfo'] ?? '')) !== ''): ?><div><dt>Portion / dosage indiqué</dt><dd><?= edigit_h((string) $composition['servingInfo']) ?></dd></div><?php endif; ?>
+                                <?php if (trim((string) ($composition['allergens'] ?? '')) !== ''): ?><div><dt>Allergènes</dt><dd><?= edigit_h((string) $composition['allergens']) ?></dd></div><?php endif; ?>
+                                <?php if (trim((string) ($composition['precautions'] ?? '')) !== ''): ?><div><dt>Précautions</dt><dd><?= edigit_h((string) $composition['precautions']) ?></dd></div><?php endif; ?>
+                            </dl>
+                            <a href="<?= edigit_h($compositionSourceUrl) ?>" target="_blank" rel="noopener">Consulter la source fabricant</a>
+                        </details>
+                        <form class="bzz-product-assistant__form" data-product-assistant-form data-product-id="<?= edigit_h((string) $product['id']) ?>">
+                            <label for="product-assistant-question">Votre question</label>
+                            <textarea id="product-assistant-question" name="question" rows="3" maxlength="1000" required placeholder="Ex. Quels principes actifs sont déclarés pour ce produit ?"></textarea>
+                            <button class="site-btn" type="submit">Demander à l’assistant</button>
+                            <p class="bzz-product-assistant__status" data-product-assistant-status aria-live="polite"></p>
+                        </form>
+                        <div class="bzz-product-assistant__answer" data-product-assistant-answer hidden aria-live="polite">
+                            <strong>Réponse de l’assistant</strong><p data-product-assistant-answer-text></p><p data-product-assistant-answer-source></p>
+                        </div>
+                    </section>
+                    <?php else: ?>
+                    <section class="bzz-product-assistant bzz-product-assistant--pending" aria-label="Assistant produit">
+                        <div class="bzz-product-assistant__heading"><span class="bzz-detail-kicker">Assistant produit</span><h2>Composition en cours de validation</h2></div>
+                        <p>L’assistant répond uniquement à partir d’une composition officielle, d’une source fabricant et d’une date de vérification. Ces informations ne sont pas encore validées pour ce produit.</p>
+                    </section>
+                    <?php endif; ?>
                 </div>
             </div>
             <?php if ($relatedProducts !== []): ?>

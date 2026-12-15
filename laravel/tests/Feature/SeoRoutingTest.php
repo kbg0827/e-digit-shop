@@ -65,7 +65,11 @@ class SeoRoutingTest extends TestCase
     {
         $this->seed(CatalogSeeder::class);
 
-        $this->get('/')->assertOk()->assertSee('/produit/angel-moon', false)->assertSee('/categorie/nutrition', false);
+        $this->get('/')->assertOk()->assertSee('/produit/angel-moon', false)->assertSee('/categorie/nutrition', false)
+            ->assertSee('id="bzz-other-products"', false)
+            ->assertSee('data-edigit-project="e-house"', false)
+            ->assertSee('href="https://e-house.e-digitshop.com/boutique"', false)
+            ->assertSee('src="img/brand/e-house/logo-principal.png"', false);
         $this->get('/boutique')->assertOk()->assertSee('/produit/angel-moon', false)->assertSee('/categorie/nutrition', false);
         $this->get('/categorie/nutrition')->assertOk()->assertSee('/produit/', false);
         $this->get('/produit/angel-moon')->assertOk()->assertSee('"@type":"Product"', false);
