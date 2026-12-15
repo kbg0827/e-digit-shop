@@ -4,6 +4,11 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.6.1 - 2026-12-15
+
+- Correctif boutique Laravel : la carte E-House reste affichée pendant les actualisations du catalogue et les libellés de prix « au détail » / « par set » sont préservés.
+- Mise à jour de la référence du script de boutique pour éviter qu’un cache navigateur conserve l’ancienne version.
+
 ## 1.6.0 - 2026-12-08
 
 - Intégration de la boutique E-House dans « Autres produits disponibles » sur l’accueil PHP et Laravel, avec son logo, sa bannière et un lien direct vers sa boutique.

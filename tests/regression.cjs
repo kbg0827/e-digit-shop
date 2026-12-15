@@ -57,6 +57,23 @@ async function run() {
     check(fs.readFileSync(path.join(root,'img/brand/e-house',asset)).equals(fs.readFileSync(path.join(root,'laravel/public/img/brand/e-house',asset))),true);
   }
 
+  const laravelStore = read('laravel/public/js/bzzworld-store.js');
+  const priceFormatter = laravelStore.slice(
+    laravelStore.indexOf('    function formatPrice('),
+    laravelStore.indexOf('    function formatBV(')
+  );
+  const priceContext = {
+    priceForMarket: product => product.price,
+    priceLabelForMarket: () => 'Sur devis',
+    marketById: () => ({currency:'USD'}),
+    activeMarketId:'rdc',
+    activeCurrency:() => 'USD'
+  };
+  vm.runInNewContext(priceFormatter, priceContext);
+  check(priceContext.formatPrice({price:12,category:'ventes-details'}).endsWith(' au détail'),true);
+  check(priceContext.formatPrice({price:12,category:'nutrition'}).endsWith(' par set'),true);
+  check(priceContext.formatPrice(12).endsWith(' au détail'),false);
+
   const fn = (name,next) => store.slice(store.indexOf('    function '+name+'('),store.indexOf('    function '+next+'('));
   const urls = {document:{baseURI:'https://example.test/shop/'},URL,productUrl:()=> './produit/angel-moon'};
   vm.runInNewContext(fn('productAbsoluteUrl','productWhatsappMessage'), urls);
