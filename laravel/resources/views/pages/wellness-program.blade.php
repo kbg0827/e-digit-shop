@@ -20,8 +20,8 @@
     <link rel="stylesheet" href="{{ asset('css/fonts-local.css?v=20260928-security1') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-4.6.2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness3') }}">
-    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness3') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness4') }}">
+    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness4') }}">
 </head>
 <body class="wellness-page">
     <a class="wellness-skip-link" href="#main-content">Aller au contenu principal</a>
@@ -157,8 +157,8 @@
     <script src="{{ asset('js/jquery.slicknav.js') }}"></script>
     <script src="{{ asset('js/bzzworld-products.js?v=20261108-world1') }}"></script>
     <script src="{{ asset('js/edigit-api.js?v=20260929-laravel1') }}"></script>
-    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness3') }}"></script>
-    <script src="{{ asset('js/main.js?v=20261216-wellness3') }}"></script>
-    <script src="{{ asset('js/site-motion.js?v=20261216-wellness3') }}" defer></script>
+    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness4') }}"></script>
+    <script src="{{ asset('js/main.js?v=20261216-wellness4') }}"></script>
+    <script src="{{ asset('js/site-motion.js?v=20261216-wellness4') }}" defer></script>
 </body>
 </html>

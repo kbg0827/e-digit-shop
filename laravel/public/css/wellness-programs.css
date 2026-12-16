@@ -580,3 +580,31 @@
         padding-top: 24px;
     }
 }
+
+/* Match the storefront header without inheriting the global blue header theme. */
+.wellness-page .header.bzz-header {
+    background: #ffffff;
+    box-shadow: 0 5px 10px rgba(91, 91, 91, 0.1);
+}
+
+.wellness-page .header.bzz-header .header__menu ul li a,
+.wellness-page .header.bzz-header .header__right__auth a,
+.wellness-page .header.bzz-header .header__right__widget li a {
+    color: #111111 !important;
+}
+
+.wellness-page .header.bzz-header .header__menu ul li.active a,
+.wellness-page .header.bzz-header .header__menu ul li:hover a {
+    color: #111111 !important;
+}
+
+.wellness-page .header.bzz-header .header__menu ul li.active a:after,
+.wellness-page .header.bzz-header .header__menu ul li a:after {
+    background: #ca1515;
+}
+
+.wellness-page .header.bzz-header .header__logo,
+.wellness-page .header.bzz-header .header__logo a,
+.wellness-page .header.bzz-header .bzz-logo--image {
+    background: transparent;
+}
