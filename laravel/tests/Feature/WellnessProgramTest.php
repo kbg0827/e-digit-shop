@@ -21,14 +21,33 @@ class WellnessProgramTest extends TestCase
             ->assertSee('/programme-bien-etre/alpha-vmax', false)
             ->assertSee('/programme-bien-etre/alpha-meta', false);
 
-        $this->get('/programme-bien-etre/silvienana')
+        $silvieNaNaPage = $this->get('/programme-bien-etre/silvienana')
             ->assertOk()
             ->assertSee('28 jours')
-            ->assertSee('Exemple de repas à 13 h')
-            ->assertSee('crudités, des œufs durs et de la pastèque')
+            ->assertSee('Les habitudes de bien-être au quotidien qui régulent notre métabolisme.')
+            ->assertSee('AU RÉVEIL')
+            ->assertSee('1. Méditation et gratitude')
+            ->assertSee('RAPPELS QUOTIDIENS ET HEBDOMADAIRES')
+            ->assertSee('LUNDI')
+            ->assertSee('REPAS 13H')
+            ->assertSee('Crudités + œufs durs')
+            ->assertSee('Courges et citrouilles, pondu (feuilles de manioc)')
+            ->assertSee('jus de Lemon.')
+            ->assertSee('Diapositive 12 sur 12')
+            ->assertSee('Transcription complète de l’affiche SilvieNaNa')
+            ->assertSee('12 sachets Alpha Meta / Jour')
+            ->assertSee('Eviter les viandes rouge')
+            ->assertSee('silvienana-affiche.webp')
+            ->assertSee('tabindex="-1"', false)
             ->assertSee('https://wa.me/243991768556?text=', false)
             ->assertSee('Programme%20SilvieNaNa', false)
-            ->assertSee('Retour à tous les programmes');
+            ->assertSee('Retour à tous les programmes')
+            ->assertDontSee('Information importante')
+            ->assertDontSee('professionnel de santé');
+
+        for ($slideNumber = 1; $slideNumber <= 12; $slideNumber++) {
+            $silvieNaNaPage->assertSee(sprintf('silvienana-slide-%02d.webp', $slideNumber));
+        }
 
         $this->get('/programme-bien-etre/alpha-vmax')
             ->assertOk()

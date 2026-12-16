@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="{{ asset('css/bootstrap-4.6.2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness5') }}">
-    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness5') }}">
+    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness6') }}">
 </head>
 <body class="wellness-page">
     <a class="wellness-skip-link" href="#main-content">Aller au contenu principal</a>

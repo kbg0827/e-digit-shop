@@ -4,6 +4,11 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.6 - 2026-12-16
+
+- Reprise fidèle des 12 diapositives SilvieNaNa avec leur transcription et leurs visuels originaux, accessibles individuellement depuis un sommaire.
+- Remplacement de l’affiche de couverture SilvieNaNa par celle du document source.
+
 ## 1.7.5 - 2026-12-16
 
 - Suppression des avertissements médicaux des pages Programme Bien-être.
