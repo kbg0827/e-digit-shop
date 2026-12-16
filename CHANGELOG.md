@@ -4,6 +4,10 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.1 - 2026-12-16
+
+- Préservation des routes du réseau distributeurs installé en production, avec chargement conditionnel pour les environnements où son module n'est pas installé.
+
 ## 1.7.0 - 2026-12-16
 
 - Remplacement de la rubrique « Annonces » par « Programme Bien-être », avec un catalogue et une URL permanente par programme ; les anciennes URL redirigent vers le nouveau catalogue.

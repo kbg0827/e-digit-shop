@@ -59,3 +59,7 @@ Route::get('/sitemap.xml', [SeoPages::class, 'sitemap'])->name('sitemap');
 Route::redirect('/sitemap.php', '/sitemap.xml', 301);
 Route::get('/404.php', [SeoPages::class, 'notFound']);
 Route::fallback([SeoPages::class, 'notFound']);
+
+if (is_file(base_path('distributor-network/routes.php'))) {
+    require base_path('distributor-network/routes.php');
+}
