@@ -20,28 +20,34 @@
     <link rel="stylesheet" href="{{ asset('css/fonts-local.css?v=20260928-security1') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-4.6.2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness1') }}">
-    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness1') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness3') }}">
+    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness3') }}">
 </head>
 <body class="wellness-page">
     <a class="wellness-skip-link" href="#main-content">Aller au contenu principal</a>
-    <header class="header wellness-header">
-        <div class="container">
-            <a class="wellness-brand" href="{{ route('home') }}">E-Digit Shop</a>
-            <nav aria-label="Navigation principale">
-                <a href="{{ route('home') }}">Accueil</a>
-                <a href="{{ route('shop') }}">Boutique</a>
-                <a href="{{ route('wellness.programs') }}">Programme Bien-être</a>
-                <a href="{{ route('contact') }}">Contact</a>
-            </nav>
+    <div id="preloder"><div class="loader"></div></div>
+    <div class="offcanvas-menu-overlay"></div>
+    <div class="offcanvas-menu-wrapper">
+        <div class="offcanvas__close">+</div>
+        <ul class="offcanvas__widget"></ul>
+        <div class="offcanvas__logo"><a href="{{ route('home') }}"><img src="{{ asset('img/logo.png') }}" alt="E-Digit Shop"></a></div>
+        <div id="mobile-menu-wrap"></div>
+        <div class="offcanvas__auth"></div>
+    </div>
+    <header class="header">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-xl-3 col-lg-2"><div class="header__logo"><a href="{{ route('home') }}"><img src="{{ asset('img/logo.png') }}" alt="E-Digit Shop"></a></div></div>
+                <div class="col-xl-6 col-lg-7"><nav class="header__menu" aria-label="Navigation principale"><ul><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('shop') }}">Boutique</a></li><li><a href="{{ route('consultations') }}">Formation &amp; Consultation</a></li><li><a href="{{ route('about') }}">À propos</a></li><li class="active"><a href="{{ route('wellness.programs') }}" aria-current="page">Programme Bien-être</a></li><li><a href="{{ route('contact') }}">Contact</a></li></ul></nav></div>
+                <div class="col-lg-3"><div class="header__right"><div class="header__right__auth"></div><ul class="header__right__widget"></ul></div></div>
+            </div>
+            <div class="canvas__open"><i class="fa fa-bars"></i></div>
         </div>
     </header>
+    <div class="breadcrumb-option">
+        <div class="container"><div class="breadcrumb__links"><a href="{{ route('home') }}"><i class="fa fa-home"></i> Accueil</a><a href="{{ route('wellness.programs') }}">Programme Bien-être</a><span aria-current="page">{{ $program['name'] }}</span></div></div>
+    </div>
     <main id="main-content" class="wellness-main" tabindex="-1">
-        <nav class="wellness-breadcrumb container" aria-label="Fil d’Ariane">
-            <a href="{{ route('wellness.programs') }}">Programme Bien-être</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{{ $program['name'] }}</span>
-        </nav>
         <article class="wellness-detail container">
             <header class="wellness-detail__hero">
                 <div class="wellness-detail__copy">
@@ -145,15 +151,14 @@
             </div>
         </article>
     </main>
-    <footer class="wellness-footer">
-        <div class="container">
-            <p>E-Digit Shop · Kinshasa, RDC</p>
-            <p><a href="{{ route('home') }}">Accueil</a> · <a href="{{ route('contact') }}">Contact</a> · <a href="{{ route('legal.confidentialite') }}">Confidentialité</a></p>
-        </div>
-    </footer>
+    <footer class="footer"></footer>
+    <script src="{{ asset('js/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset('js/bootstrap-4.6.2.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/jquery.slicknav.js') }}"></script>
     <script src="{{ asset('js/bzzworld-products.js?v=20261108-world1') }}"></script>
     <script src="{{ asset('js/edigit-api.js?v=20260929-laravel1') }}"></script>
-    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness1') }}"></script>
-    <script src="{{ asset('js/main.js?v=20260928-security1') }}"></script>
+    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness3') }}"></script>
+    <script src="{{ asset('js/main.js?v=20261216-wellness3') }}"></script>
+    <script src="{{ asset('js/site-motion.js?v=20261216-wellness3') }}" defer></script>
 </body>
 </html>

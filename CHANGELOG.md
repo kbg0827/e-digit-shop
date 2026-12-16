@@ -4,6 +4,10 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.3 - 2026-12-16
+
+- Harmonisation des pages Programme Bien-être avec l’en-tête, le fil d’Ariane, les cartes, les couleurs rouges et le pied de page de la boutique E-Digit Shop.
+
 ## 1.7.2 - 2026-12-16
 
 - Conservation du raccourci d’administration vers l’espace distributeurs présent sur la production, conjointement au chargement conditionnel de ses routes.
