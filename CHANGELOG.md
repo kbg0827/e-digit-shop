@@ -4,6 +4,10 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.2 - 2026-12-16
+
+- Conservation du raccourci d’administration vers l’espace distributeurs présent sur la production, conjointement au chargement conditionnel de ses routes.
+
 ## 1.7.1 - 2026-12-16
 
 - Préservation des routes du réseau distributeurs installé en production, avec chargement conditionnel pour les environnements où son module n'est pas installé.

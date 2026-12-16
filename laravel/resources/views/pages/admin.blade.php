@@ -75,6 +75,7 @@
                 <nav id="admin-navigation" class="admin-navigation" aria-label="Rubriques">
                     <a href="#overview" data-admin-nav="overview" aria-current="page"><i class="fa fa-th-large" aria-hidden="true"></i><span>Vue d’ensemble</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#orders" data-admin-nav="orders"><i class="fa fa-shopping-bag" aria-hidden="true"></i><span>Commandes</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+                    <a href="/mes-distributeurs.php"><i class="fa fa-users" aria-hidden="true"></i><span>Mes distributeurs</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#products" data-admin-nav="products"><i class="fa fa-cube" aria-hidden="true"></i><span>Produits & stock</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#delivery" data-admin-nav="delivery"><i class="fa fa-truck" aria-hidden="true"></i><span>Livraison</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#discounts" data-admin-nav="discounts"><i class="fa fa-ticket" aria-hidden="true"></i><span>Promotions</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
