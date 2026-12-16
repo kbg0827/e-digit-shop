@@ -142,9 +142,11 @@
 }
 
 .wellness-card__image-link img {
-    aspect-ratio: 1;
     display: block;
-    object-fit: cover;
+    height: auto;
+    max-height: 28rem;
+    object-fit: contain;
+    object-position: center;
     transition: transform 180ms ease;
     width: 100%;
 }
@@ -274,7 +276,15 @@
     border-radius: 0.7rem;
     display: block;
     height: auto;
+    max-height: 40rem;
+    object-fit: contain;
+    object-position: center;
     width: 100%;
+}
+
+.wellness-card__image-link,
+.wellness-detail__visual {
+    background: #ffffff;
 }
 
 .wellness-contact-note {

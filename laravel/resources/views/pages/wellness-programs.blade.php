@@ -23,8 +23,8 @@
     <link rel="stylesheet" href="{{ asset('css/fonts-local.css?v=20260928-security1') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-4.6.2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness4') }}">
-    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness4') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness5') }}">
+    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness5') }}">
 </head>
 <body class="wellness-page">
     <a class="wellness-skip-link" href="#main-content">Aller au contenu principal</a>
@@ -64,7 +64,7 @@
                     @foreach ($programs as $program)
                         <article class="wellness-card">
                             <a class="wellness-card__image-link" href="{{ route('wellness.program', ['slug' => $program['slug']]) }}">
-                                <img src="{{ asset($program['image']) }}" alt="{{ $program['imageAlt'] }}" loading="lazy" width="768" height="768">
+                                <img src="{{ asset($program['image']) }}" alt="{{ $program['imageAlt'] }}" loading="lazy">
                             </a>
                             <div class="wellness-card__body">
                                 <p class="wellness-duration">{{ $program['duration'] }}</p>
@@ -78,11 +78,6 @@
             @else
                 <p class="wellness-empty">Les programmes sont momentanément indisponibles. Merci de revenir plus tard.</p>
             @endif
-            <aside class="wellness-notice" aria-labelledby="wellness-notice-title">
-                <h2 id="wellness-notice-title">Information importante</h2>
-                <p>Les objectifs, bénéfices et indications de prise mentionnés sur ces pages sont rapportés à partir des supports transmis. Ils ne sont pas vérifiés ni validés médicalement par E-Digit Shop, ne garantissent aucun résultat et ne remplacent pas l’avis d’un professionnel de santé.</p>
-                <p>Avant toute restriction alimentaire, période de jeûne ou utilisation d’un complément, demandez un avis médical personnalisé, en particulier en cas de maladie, de traitement, de grossesse ou d’allaitement.</p>
-            </aside>
         </section>
     </main>
     <footer class="footer"></footer>
@@ -91,8 +86,8 @@
     <script src="{{ asset('js/jquery.slicknav.js') }}"></script>
     <script src="{{ asset('js/bzzworld-products.js?v=20261108-world1') }}"></script>
     <script src="{{ asset('js/edigit-api.js?v=20260929-laravel1') }}"></script>
-    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness4') }}"></script>
-    <script src="{{ asset('js/main.js?v=20261216-wellness4') }}"></script>
-    <script src="{{ asset('js/site-motion.js?v=20261216-wellness4') }}" defer></script>
+    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness5') }}"></script>
+    <script src="{{ asset('js/main.js?v=20261216-wellness5') }}"></script>
+    <script src="{{ asset('js/site-motion.js?v=20261216-wellness5') }}" defer></script>
 </body>
 </html>

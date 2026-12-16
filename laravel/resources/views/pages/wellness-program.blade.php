@@ -20,8 +20,8 @@
     <link rel="stylesheet" href="{{ asset('css/fonts-local.css?v=20260928-security1') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-4.6.2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness4') }}">
-    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness4') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css?v=20261216-wellness5') }}">
+    <link rel="stylesheet" href="{{ asset('css/wellness-programs.css?v=20261216-wellness5') }}">
 </head>
 <body class="wellness-page">
     <a class="wellness-skip-link" href="#main-content">Aller au contenu principal</a>
@@ -58,7 +58,7 @@
                     <p class="wellness-contact-note">Le message WhatsApp mentionnera automatiquement « {{ $program['name'] }} ».</p>
                 </div>
                 <figure class="wellness-detail__visual">
-                    <img src="{{ asset($program['image']) }}" alt="{{ $program['imageAlt'] }}" width="768" height="768">
+                    <img src="{{ asset($program['image']) }}" alt="{{ $program['imageAlt'] }}">
                 </figure>
             </header>
 
@@ -139,12 +139,6 @@
                 </section>
             @endif
 
-            <aside class="wellness-notice" aria-labelledby="wellness-notice-title">
-                <h2 id="wellness-notice-title">Précautions de santé</h2>
-                <p>Les objectifs, bénéfices et indications de prise mentionnés sur cette page proviennent du support transmis. E-Digit Shop ne les valide pas médicalement : ils ne constituent ni un avis, ni un diagnostic, ni un traitement et ne garantissent aucun résultat.</p>
-                <p>Les restrictions alimentaires, périodes de jeûne et compléments peuvent présenter des contre-indications. Demandez un avis personnalisé à un médecin ou un pharmacien avant de commencer, notamment en cas de maladie, de traitement, de grossesse ou d’allaitement. Ne remplacez pas un traitement par ce programme.</p>
-            </aside>
-
             <div class="wellness-detail__actions">
                 <a class="wellness-button" href="https://wa.me/243991768556?text={{ rawurlencode('Bonjour, je souhaite obtenir davantage d’informations sur le programme '.$program['name'].'.') }}">En savoir plus sur WhatsApp</a>
                 <a class="wellness-back" href="{{ route('wellness.programs') }}">Retour à tous les programmes</a>
@@ -157,8 +151,8 @@
     <script src="{{ asset('js/jquery.slicknav.js') }}"></script>
     <script src="{{ asset('js/bzzworld-products.js?v=20261108-world1') }}"></script>
     <script src="{{ asset('js/edigit-api.js?v=20260929-laravel1') }}"></script>
-    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness4') }}"></script>
-    <script src="{{ asset('js/main.js?v=20261216-wellness4') }}"></script>
-    <script src="{{ asset('js/site-motion.js?v=20261216-wellness4') }}" defer></script>
+    <script src="{{ asset('js/bzzworld-store.js?v=20261216-wellness5') }}"></script>
+    <script src="{{ asset('js/main.js?v=20261216-wellness5') }}"></script>
+    <script src="{{ asset('js/site-motion.js?v=20261216-wellness5') }}" defer></script>
 </body>
 </html>

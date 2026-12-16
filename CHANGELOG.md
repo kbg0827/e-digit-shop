@@ -4,6 +4,11 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.5 - 2026-12-16
+
+- Suppression des avertissements médicaux des pages Programme Bien-être.
+- Ajustement responsive des images des programmes pour conserver l’ensemble du visuel sans rognage.
+
 ## 1.7.4 - 2026-12-16
 
 - Correction du thème du header sur les pages Programme Bien-être : retour au header blanc, aux liens noirs et à la ligne rouge de la boutique E-Digit Shop.
