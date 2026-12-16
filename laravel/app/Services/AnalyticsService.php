@@ -7,7 +7,7 @@ final class AnalyticsService
     private const PAGES = [
         'accueil' => 'Accueil', 'boutique' => 'Boutique', 'produits' => 'Fiches produits',
         'formations' => 'Formations', 'consultations' => 'Consultations',
-        'ebooks' => 'Livres et eBooks', 'annonces' => 'Annonces', 'contact' => 'Contact',
+        'ebooks' => 'Livres et eBooks', 'programme-bien-etre' => 'Programme Bien-être', 'annonces' => 'Programme Bien-être', 'contact' => 'Contact',
         'a-propos' => 'À propos', 'livraison' => 'Livraison et retours',
     ];
 

@@ -30,8 +30,10 @@ Route::view('/consultation', 'pages.consultation')->name('consultation');
 Route::redirect('/consultation.php', '/consultation', 301);
 Route::view('/livres-ebooks', 'pages.livres-ebooks')->name('ebooks');
 Route::redirect('/livres-ebooks.php', '/livres-ebooks', 301);
-Route::view('/annonces', 'pages.annonces')->name('announcements');
-Route::redirect('/annonces.php', '/annonces', 301);
+Route::get('/programme-bien-etre', [SeoPages::class, 'wellnessPrograms'])->name('wellness.programs');
+Route::get('/programme-bien-etre/{slug}', [SeoPages::class, 'wellnessProgram'])->where('slug', '[a-z0-9-]+')->name('wellness.program');
+Route::redirect('/annonces', '/programme-bien-etre', 301);
+Route::redirect('/annonces.php', '/programme-bien-etre', 301);
 
 Route::view('/account.php', 'pages.account')->name('account');
 Route::view('/login.php', 'pages.login')->name('login');

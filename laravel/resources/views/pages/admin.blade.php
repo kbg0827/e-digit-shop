@@ -18,7 +18,7 @@
 
     <link rel="stylesheet" href="css/fonts-local.css?v=20260928-security1">
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
-    <link rel="stylesheet" href="css/admin.css?v=20261013-payment1" type="text/css">
+    <link rel="stylesheet" href="css/admin.css?v=20261216-wellness1" type="text/css">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
@@ -67,6 +67,7 @@
         </section>
 
         <section id="admin-dashboard" class="bzz-admin-dashboard" hidden>
+            <a class="admin-skip-link" href="#admin-view-title">Passer à l’administration</a>
 
             <aside class="admin-sidebar" aria-label="Navigation de l’administration">
                 <a class="admin-brand" href="./" aria-label="E-Digit Shop — accueil"><img src="img/brand/e-digit-logo-wide.png" alt="E-Digit Shop"><span>ESPACE ADMINISTRATEUR</span></a>
@@ -77,6 +78,7 @@
                     <a href="#products" data-admin-nav="products"><i class="fa fa-cube" aria-hidden="true"></i><span>Produits & stock</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#delivery" data-admin-nav="delivery"><i class="fa fa-truck" aria-hidden="true"></i><span>Livraison</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#discounts" data-admin-nav="discounts"><i class="fa fa-ticket" aria-hidden="true"></i><span>Promotions</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+                    <a href="#wellness-programs" data-admin-nav="wellness-programs"><i class="fa fa-heartbeat" aria-hidden="true"></i><span>Programmes bien-être</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#formations" data-admin-nav="formations"><i class="fa fa-graduation-cap" aria-hidden="true"></i><span>Formations</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#consultations" data-admin-nav="consultations"><i class="fa fa-calendar-check-o" aria-hidden="true"></i><span>Consultations</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
                     <a href="#testimonials" data-admin-nav="testimonials"><i class="fa fa-comment-o" aria-hidden="true"></i><span>Avis clients</span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
@@ -328,6 +330,46 @@
                     </section>
                 </section>
 
+                <section class="admin-view bzz-admin-grid bzz-admin-code-grid" data-admin-view="wellness-programs" hidden>
+                    <form id="wellness-program-form" class="bzz-admin-panel bzz-admin-form" aria-labelledby="wellness-program-form-title">
+                        <div class="bzz-admin-form-head">
+                            <div>
+                                <span class="bzz-kicker">Contenu du site</span>
+                                <h2 id="wellness-program-form-title">Nouveau programme</h2>
+                            </div>
+                            <button id="wellness-program-reset" type="button">Nouveau</button>
+                        </div>
+                        <p>Les champs marqués d’un astérisque (*) sont obligatoires.</p>
+                        <input id="wellness-program-id" type="hidden">
+                        <div class="bzz-admin-field"><label for="wellness-program-name">Nom du programme <span aria-hidden="true">*</span></label><input id="wellness-program-name" type="text" maxlength="180" required></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-slug">URL permanente (slug) <span aria-hidden="true">*</span></label><input id="wellness-program-slug" type="text" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="wellness-program-slug-help" required><small id="wellness-program-slug-help">Minuscules et chiffres séparés par des traits d’union simples, sans trait initial ni final. Le slug est permanent et ne peut plus être modifié après la création.</small></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-duration">Durée <span aria-hidden="true">*</span></label><input id="wellness-program-duration" type="text" maxlength="80" placeholder="28 jours" required></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-description">Description courte <span aria-hidden="true">*</span></label><textarea id="wellness-program-description" maxlength="500" rows="3" required></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-presentation">Présentation détaillée <span aria-hidden="true">*</span></label><textarea id="wellness-program-presentation" maxlength="10000" rows="5" required></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-objectives">Objectifs et bénéfices annoncés (un par ligne)</label><textarea id="wellness-program-objectives" maxlength="10000" rows="5"></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-benefits">Bénéfices annoncés sur le support (un par ligne)</label><textarea id="wellness-program-benefits" maxlength="10000" rows="5"></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-steps">Déroulement (une étape par ligne : période | détail)</label><textarea id="wellness-program-steps" maxlength="10000" rows="5"></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-recommendations">Habitudes et recommandations (une par ligne)</label><textarea id="wellness-program-recommendations" maxlength="10000" rows="5"></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-products">Produits mentionnés (un par ligne)</label><textarea id="wellness-program-products" maxlength="5000" rows="3"></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-image">Chemin de l’image principale</label><input id="wellness-program-image" type="text" maxlength="255" placeholder="img/programmes/mon-programme.jpg"><small>Utilisez un chemin local du site. Vous pouvez aussi téléverser une image ci-dessous. Une image principale est requise pour publier.</small></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-image-alt">Description de l’image principale <span aria-hidden="true">*</span></label><input id="wellness-program-image-alt" type="text" maxlength="255" aria-describedby="wellness-program-image-alt-help" required><small id="wellness-program-image-alt-help">Décrivez brièvement l’affiche et ses informations visuelles essentielles. Les textes détaillés doivent aussi figurer dans la fiche.</small></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-image-file">Téléverser une image principale (JPEG, PNG ou WebP, 5 Mo max.)</label><input id="wellness-program-image-file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-gallery">Galerie (un chemin local par ligne : chemin | description)</label><textarea id="wellness-program-gallery" maxlength="10000" rows="4"></textarea></div>
+                        <div class="bzz-admin-field"><label for="wellness-program-order">Ordre d’affichage <span aria-hidden="true">*</span></label><input id="wellness-program-order" type="number" min="0" max="9999" value="0" required></div>
+                        <label class="bzz-admin-check"><input id="wellness-program-published" type="checkbox"><span>Publier ce programme</span></label>
+                        <button type="submit" class="site-btn">Enregistrer le programme</button>
+                        <p id="wellness-program-feedback" role="status" aria-live="polite"></p>
+                    </form>
+                    <section class="bzz-admin-panel bzz-admin-list">
+                        <div class="bzz-admin-list-head">
+                            <div><span class="bzz-kicker">Pages dédiées</span><h2>Programmes bien-être</h2></div>
+                            <button type="button" class="admin-primary" data-wellness-program-create><i class="fa fa-plus" aria-hidden="true"></i> Nouveau</button>
+                        </div>
+                        <p id="admin-wellness-program-status" role="status" aria-live="polite">Chargement des programmes…</p>
+                        <div id="admin-wellness-programs" class="bzz-admin-products"></div>
+                    </section>
+                </section>
+
                 <section class="admin-view" data-admin-view="formations" hidden>
                     <section class="bzz-admin-panel bzz-admin-list">
                         <div class="bzz-admin-list-head">
@@ -358,7 +400,7 @@
 
     <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/edigit-admin.js?v=20261108-world1"></script>
+    <script src="js/edigit-admin.js?v=20261216-wellness1"></script>
 </body>
 
 </html>

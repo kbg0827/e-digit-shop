@@ -59,7 +59,7 @@ $whatsappHref = 'https://wa.me/243849268413?text=' . rawurlencode($applicationTe
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
     <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261216-wellness1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
 </head>
 <body class="legal-page announcement-page">
@@ -195,7 +195,7 @@ $whatsappHref = 'https://wa.me/243849268413?text=' . rawurlencode($applicationTe
     <script src="js/jquery.slicknav.js"></script>
     <script src="js/bzzworld-products.js?v=20261108-world1"></script>
     <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-    <script src="js/bzzworld-store.js?v=20261108-world1"></script>
+    <script src="js/bzzworld-store.js?v=20261216-wellness1"></script>
     <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>

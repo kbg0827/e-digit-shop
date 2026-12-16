@@ -67,7 +67,8 @@
             "formations": "formations.php",
             "consultations": "consultations.php",
             "livres-ebooks": "livres-ebooks.php",
-            "annonces": "annonces.php",
+            "annonces": "programme-bien-etre.php",
+            "programme-bien-etre": "programme-bien-etre.php",
             "livraison-retours": "livraison-retours.php",
             "mentions-legales": "mentions-legales.php",
             "confidentialite": "confidentialite.php",
@@ -714,8 +715,12 @@
                 description: "Découvrez les livres et eBooks E-Digit Shop pour vente en ligne, accompagnement Bzzworld et suivi business."
             },
             "annonces.php": {
-                title: "Stage-formation métiers du numérique | Annonces E-Digit",
-                description: "Découvrez les annonces E-Digit et candidatez au programme de stage-formation en création de contenu, montage vidéo, community management et voix off."
+                title: "Programme Bien-être | E-Digit Shop",
+                description: "Découvrez les parcours bien-être présentés par E-Digit Shop, leur durée, leurs supports et les précautions à connaître."
+            },
+            "programme-bien-etre.php": {
+                title: "Programme Bien-être | E-Digit Shop",
+                description: "Découvrez les parcours bien-être présentés par E-Digit Shop, leur durée, leurs supports et les précautions à connaître."
             },
             "livraison-retours.php": {
                 title: "Livraison et retours | E-Digit Shop RDC",
@@ -1067,7 +1072,7 @@
         var isHome = page === "index.php" || page === "main.php";
         var isShop = ["shop.php", "product-details.php", "shop-cart.php", "checkout.php"].indexOf(page) !== -1;
         var isConsultation = ["consultation.php", "formations.php", "consultations.php", "livres-ebooks.php"].indexOf(page) !== -1;
-        var isAnnouncement = page === "annonces.php";
+        var isWellnessProgram = page === "annonces.php" || page === "programme-bien-etre.php" || window.location.pathname.indexOf("/programme-bien-etre") !== -1;
         var isAbout = page === "a-propos.php";
         var menu = '' +
             '<li class="' + (isHome ? "active" : "") + '"><a href="./">Accueil</a></li>' +
@@ -1082,7 +1087,7 @@
                 '</ul>' +
             '</li>' +
             '<li class="' + (isConsultation ? "active" : "") + '"><a href="./consultation">Formation &amp; Consultation</a></li>' +
-            '<li class="bzz-menu-announcement ' + (isAnnouncement ? "active" : "") + '"><a href="./annonces">Annonces</a></li>' +
+            '<li class="bzz-menu-wellness ' + (isWellnessProgram ? "active" : "") + '"><a href="/programme-bien-etre">Programme Bien-être</a></li>' +
             '<li class="' + (isAbout ? "active" : "") + '"><a href="./a-propos">À propos</a></li>' +
             '<li class="' + (page === "contact.php" ? "active" : "") + '"><a href="./contact">Contact</a></li>';
 
@@ -1207,7 +1212,7 @@
                                     '<li><a href="./shop-cart.php">Panier</a></li>' +
                                     '<li><a href="./checkout.php">Commande</a></li>' +
                                     '<li><a href="./account.php">Espace client</a></li>' +
-                                    '<li><a href="./annonces">Annonces & recrutements</a></li>' +
+                                    '<li><a href="/programme-bien-etre">Programme Bien-être</a></li>' +
                                     '<li><a href="./formations">Formations</a></li>' +
                                     '<li><a href="./consultations">Consultations</a></li>' +
                                     '<li><a href="./contact">Contact</a></li>' +
@@ -1258,7 +1263,8 @@
             "checkout.php": "Commande",
             "contact.php": "Contact",
             "consultation.php": "Consultation & Formation",
-            "annonces.php": "Annonces",
+            "annonces.php": "Programme Bien-être",
+            "programme-bien-etre.php": "Programme Bien-être",
             "mentions-legales.php": "Mentions legales",
             "confidentialite.php": "Politique de confidentialite",
             "a-propos.php": "À propos",

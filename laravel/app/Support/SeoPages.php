@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Services\CatalogService;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 final class SeoPages
@@ -87,6 +88,35 @@ final class SeoPages
         return $this->notFound();
     }
 
+    public function wellnessPrograms(): Response
+    {
+        $programs = DB::table('wellness_programs')
+            ->where('published', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (object $program): array => $this->decodeWellnessProgram($program))
+            ->all();
+
+        return Seo::page('pages.wellness-programs', ['programs' => $programs]);
+    }
+
+    public function wellnessProgram(string $slug): HttpResponse
+    {
+        $program = DB::table('wellness_programs')
+            ->where('slug', $slug)
+            ->where('published', true)
+            ->first();
+
+        if (! $program) {
+            return $this->notFound();
+        }
+
+        return Seo::page('pages.wellness-program', [
+            'program' => $this->decodeWellnessProgram($program),
+        ]);
+    }
+
     public function sitemap(CatalogService $catalog): Response
     {
         $payload = $catalog->payload();
@@ -98,10 +128,13 @@ final class SeoPages
             ['path' => '/consultations', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/consultation', 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['path' => '/livres-ebooks', 'priority' => '0.8', 'changefreq' => 'weekly'],
-            ['path' => '/annonces', 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['path' => '/programme-bien-etre', 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['path' => '/contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['path' => '/livraison-retours', 'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
+        foreach (DB::table('wellness_programs')->where('published', true)->orderBy('sort_order')->get(['slug']) as $program) {
+            $paths[] = ['path' => '/programme-bien-etre/'.rawurlencode((string) $program->slug), 'priority' => '0.8', 'changefreq' => 'monthly'];
+        }
         foreach (['mentions-legales', 'confidentialite', 'conditions-vente', 'conditions-utilisation', 'cookies'] as $legalPath) {
             $paths[] = ['path' => '/'.$legalPath, 'priority' => '0.4', 'changefreq' => 'yearly'];
         }
@@ -144,6 +177,22 @@ final class SeoPages
     public function notFound(): Response
     {
         return Seo::page('pages.404', [], 404);
+    }
+
+    private function decodeWellnessProgram(object $program): array
+    {
+        $data = (array) $program;
+        foreach (['objectives', 'benefits', 'schedule', 'recommendations', 'support_products', 'gallery'] as $field) {
+            $data[$field === 'support_products' ? 'supportProducts' : $field] = json_decode((string) ($data[$field] ?? '[]'), true, 512, JSON_THROW_ON_ERROR);
+            if ($field === 'support_products') {
+                unset($data[$field]);
+            }
+        }
+        $data['imageAlt'] = (string) ($data['image_alt'] ?? '');
+        unset($data['image_alt']);
+        $data['sortOrder'] = (int) ($data['sort_order'] ?? 0);
+
+        return $data;
     }
 
     private function activeCategories(array $payload): array

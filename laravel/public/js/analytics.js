@@ -5,7 +5,7 @@
     if (robots && /noindex/i.test(robots.content)) return;
     var path = window.location.pathname.replace(/\/$/, "");
     var last = path.split("/").pop().replace(/\.php$/, "");
-    var pages = {"": "accueil", "index": "accueil", "main": "accueil", "shop": "boutique", "boutique": "boutique", "formations": "formations", "consultation": "consultations", "consultations": "consultations", "livres-ebooks": "ebooks", "annonces": "annonces", "contact": "contact", "a-propos": "a-propos", "livraison-retours": "livraison"};
+    var pages = {"": "accueil", "index": "accueil", "main": "accueil", "shop": "boutique", "boutique": "boutique", "formations": "formations", "consultation": "consultations", "consultations": "consultations", "livres-ebooks": "ebooks", "annonces": "programme-bien-etre", "programme-bien-etre": "programme-bien-etre", "contact": "contact", "a-propos": "a-propos", "livraison-retours": "livraison"};
     var page = /\/produit\/[^/]+$/.test(path) || last === "product-details" ? "produits" : pages[last];
     if (!page) return;
     var sent = false;

@@ -4,6 +4,14 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.0 - 2026-12-16
+
+- Remplacement de la rubrique « Annonces » par « Programme Bien-être », avec un catalogue et une URL permanente par programme ; les anciennes URL redirigent vers le nouveau catalogue.
+- Ajout de fiches administrables pour SilvieNaNa, ALPHA VMAX et ALPHA META, avec durées, présentations, objectifs, bénéfices attribués aux supports, déroulements, recommandations et visuels.
+- Ajout de la gestion admin des programmes, de la publication des brouillons et du téléversement sécurisé des images.
+- Ajout des liens WhatsApp personnalisés vers le +243 991 768 556 et des précautions de santé sur chaque fiche.
+- Ajout de tests de fonctionnalités pour le catalogue, les URL, la gestion admin et les visuels.
+
 ## 1.6.1 - 2026-12-15
 
 - Correctif boutique Laravel : la carte E-House reste affichée pendant les actualisations du catalogue et les libellés de prix « au détail » / « par set » sont préservés.

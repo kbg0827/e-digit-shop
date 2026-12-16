@@ -232,6 +232,157 @@ final class AdminController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    public function wellnessPrograms(Request $request): JsonResponse
+    {
+        $this->accounts->requireAdmin($request);
+
+        return response()->json([
+            'programs' => DB::table('wellness_programs')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (object $program): array => $this->wellnessProgramPayload($program))
+                ->all(),
+        ]);
+    }
+
+    public function createWellnessProgram(Request $request): JsonResponse
+    {
+        $this->accounts->requireAdmin($request);
+        $data = $this->validatedWellnessProgram($request, true);
+        $now = now()->toDateTimeString();
+        $id = DB::table('wellness_programs')->insertGetId($this->wellnessProgramColumns($data) + [
+            'slug' => $data['slug'],
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return response()->json([
+            'program' => $this->wellnessProgramPayload(DB::table('wellness_programs')->where('id', $id)->first()),
+        ], 201);
+    }
+
+    public function updateWellnessProgram(Request $request, string $id): JsonResponse
+    {
+        $this->accounts->requireAdmin($request);
+        $programId = ApiSupport::positiveId($id);
+        if (! DB::table('wellness_programs')->where('id', $programId)->exists()) {
+            ApiSupport::fail(404, 'Programme introuvable.');
+        }
+        $data = $this->validatedWellnessProgram($request, false);
+        DB::table('wellness_programs')->where('id', $programId)->update($this->wellnessProgramColumns($data) + [
+            'updated_at' => now()->toDateTimeString(),
+        ]);
+
+        return response()->json([
+            'program' => $this->wellnessProgramPayload(DB::table('wellness_programs')->where('id', $programId)->first()),
+        ]);
+    }
+
+    public function uploadWellnessProgramImage(Request $request, string $id): JsonResponse
+    {
+        $this->accounts->requireAdmin($request);
+        $programId = ApiSupport::positiveId($id);
+        $program = DB::table('wellness_programs')->where('id', $programId)->first();
+        if (! $program) {
+            ApiSupport::fail(404, 'Programme introuvable.');
+        }
+        $validated = $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+        $image = $validated['image'];
+        $extension = strtolower((string) $image->guessExtension());
+        if (! in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            ApiSupport::fail(422, 'Le format de cette image n’est pas pris en charge.');
+        }
+        $directory = public_path('img/programmes');
+        if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {
+            throw new \RuntimeException('Impossible de préparer le dossier des images de programmes.');
+        }
+        $filename = $program->slug.'-'.bin2hex(random_bytes(8)).'.'.$extension;
+        $image->move($directory, $filename);
+        $imagePath = 'img/programmes/'.$filename;
+        DB::table('wellness_programs')->where('id', $programId)->update([
+            'image' => $imagePath,
+            'updated_at' => now()->toDateTimeString(),
+        ]);
+
+        return response()->json([
+            'program' => $this->wellnessProgramPayload(DB::table('wellness_programs')->where('id', $programId)->first()),
+        ]);
+    }
+
+    private function validatedWellnessProgram(Request $request, bool $creating): array
+    {
+        $localImage = 'regex:/\Aimg\/programmes\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:jpg|jpeg|png|webp)\z/i';
+        $rules = [
+            'name' => ['required', 'string', 'max:180'],
+            'duration' => ['required', 'string', 'max:80'],
+            'summary' => ['required', 'string', 'max:500'],
+            'description' => ['required', 'string', 'max:10000'],
+            'objectives' => ['present', 'array', 'max:20'],
+            'objectives.*' => ['required', 'string', 'max:500'],
+            'benefits' => ['present', 'array', 'max:20'],
+            'benefits.*' => ['required', 'string', 'max:1000'],
+            'schedule' => ['present', 'array', 'max:30'],
+            'schedule.*.title' => ['required', 'string', 'max:180'],
+            'schedule.*.description' => ['required', 'string', 'max:2000'],
+            'recommendations' => ['present', 'array', 'max:30'],
+            'recommendations.*' => ['required', 'string', 'max:1000'],
+            'supportProducts' => ['present', 'array', 'max:20'],
+            'supportProducts.*' => ['required', 'string', 'max:180'],
+            'image' => ['nullable', 'string', 'max:255', $localImage, 'required_if:published,true'],
+            'imageAlt' => ['required', 'string', 'max:255'],
+            'gallery' => ['present', 'array', 'max:12'],
+            'gallery.*.image' => ['required', 'string', 'max:255', $localImage],
+            'gallery.*.alt' => ['required', 'string', 'max:250'],
+            'published' => ['required', 'boolean'],
+            'sortOrder' => ['required', 'integer', 'min:0', 'max:9999'],
+        ];
+        if ($creating) {
+            $rules['slug'] = ['required', 'string', 'max:120', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', 'unique:wellness_programs,slug'];
+        }
+
+        return $request->validate($rules);
+    }
+
+    private function wellnessProgramColumns(array $data): array
+    {
+        return [
+            'name' => $data['name'],
+            'duration' => $data['duration'],
+            'summary' => $data['summary'],
+            'description' => $data['description'],
+            'objectives' => json_encode($data['objectives'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'benefits' => json_encode($data['benefits'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'schedule' => json_encode($data['schedule'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'recommendations' => json_encode($data['recommendations'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'support_products' => json_encode($data['supportProducts'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'image' => $data['image'] ?? null,
+            'image_alt' => $data['imageAlt'],
+            'gallery' => json_encode($data['gallery'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            'published' => (bool) $data['published'],
+            'sort_order' => (int) $data['sortOrder'],
+        ];
+    }
+
+    private function wellnessProgramPayload(object $program): array
+    {
+        $data = (array) $program;
+        foreach (['objectives', 'benefits', 'schedule', 'recommendations', 'support_products', 'gallery'] as $field) {
+            $data[$field === 'support_products' ? 'supportProducts' : $field] = json_decode((string) ($data[$field] ?? '[]'), true, 512, JSON_THROW_ON_ERROR);
+            if ($field === 'support_products') {
+                unset($data[$field]);
+            }
+        }
+        $data['imageAlt'] = (string) ($data['image_alt'] ?? '');
+        unset($data['image_alt']);
+        $data['sortOrder'] = (int) ($data['sort_order'] ?? 0);
+        $data['published'] = (bool) $data['published'];
+
+        return $data;
+    }
+
     private function applyCatalogChange(callable $mutation): mixed
     {
         $before = $this->catalog->products(true);

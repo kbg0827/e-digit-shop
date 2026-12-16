@@ -23,12 +23,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <?php \App\Support\Seo::render([
-        'title' => 'E-Digit Shop | Produits BZZWORLD, formations et ebooks',
-        'description' => 'Découvrez les produits BZZWORLD, nos formations digitales, ebooks et consultations. Consultez les fiches et choisissez les tarifs correspondant à votre pays.',
-        'keywords' => 'E-Digit Shop, boutique en ligne, produits bien-être, formations digitales, eBooks, consultation, Bzzworld, achat en ligne',
+        'title' => 'E-Digit Shop | Produits BZZWORLD, formations et programmes bien-être',
+        'description' => 'Découvrez les produits BZZWORLD, nos formations digitales, ebooks et programmes bien-être. Consultez les fiches et choisissez les tarifs correspondant à votre pays.',
+        'keywords' => 'E-Digit Shop, boutique en ligne, produits bien-être, programmes bien-être, formations digitales, eBooks, consultation, Bzzworld, achat en ligne',
         'path' => '/',
         'ogTitle' => 'E-Digit Shop | Boutique en ligne et services',
-        'ogDescription' => 'Produits bien-être, formations digitales, consultations, eBooks et solutions pour vendre en ligne.',
+        'ogDescription' => 'Produits bien-être, programmes bien-être, formations digitales, consultations, eBooks et solutions pour vendre en ligne.',
         'structuredData' => [[
             '@context' => 'https://schema.org',
             '@type' => 'OnlineStore',
@@ -58,7 +58,7 @@
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
     <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261108-world1" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=20261216-wellness1" type="text/css">
     <link rel="stylesheet" href="css/ehouse-project.css?v=20261208-ehouse1" type="text/css">
     <link rel="stylesheet" href="css/site-motion.css?v=20260929-video2" type="text/css">
 </head>
@@ -176,7 +176,7 @@
                     <span class="home-section-head__eyebrow">Un choix simple et éclairé</span>
                     <h2 id="home-editorial-title">Trouvez ce qui vous fait <em>avancer.</em></h2>
                     <p>Retrouvez nos produits BZZWORLD, nos formations digitales et nos ebooks de création de contenu. Consultez les tarifs selon votre pays et confirmez votre commande avec notre équipe.</p>
-                    <a href="./boutique">Découvrir la boutique <span aria-hidden="true">↗</span></a><p><a href="./formations">Formations digitales</a> · <a href="./livres-ebooks">Ebooks création de contenu</a> · <a href="./consultations">Conseils beauté et bien-être</a></p>
+                    <a href="./boutique">Découvrir la boutique <span aria-hidden="true">↗</span></a>                    <p><a href="./formations">Formations digitales</a> · <a href="./livres-ebooks">Ebooks création de contenu</a> · <a href="./consultations">Conseils beauté et bien-être</a> · <a href="./programme-bien-etre">Programme Bien-être</a></p>
                 </div>
                 <div class="home-editorial__visual"><img src="img/brand/e-digit-brand-hero.png" width="800" height="800" alt="E-Digit Shop" loading="lazy"></div>
             </div>
@@ -226,7 +226,7 @@
     <div class="container home-footer-fallback">
         <p>E-Digit Shop · Kinshasa, RDC</p>
         <p><a href="./boutique">Boutique</a> · <a href="./contact">Contact</a> · <a href="./confidentialite">Confidentialité</a></p>
-        <nav aria-label="Services et informations"><a href="./formations">Formations</a> · <a href="./consultations">Consultations</a> · <a href="./livres-ebooks">Livres et ebooks</a> · <a href="./annonces">Annonces</a> · <a href="./conditions-utilisation">Conditions d’utilisation</a></nav>
+        <nav aria-label="Services et informations"><a href="./formations">Formations</a> · <a href="./consultations">Consultations</a> · <a href="./livres-ebooks">Livres et ebooks</a> · <a href="./programme-bien-etre">Programme Bien-être</a> · <a href="./conditions-utilisation">Conditions d’utilisation</a></nav>
     </div>
 </footer>
 <!-- Footer Section End -->
@@ -254,7 +254,7 @@
 <script src="js/jquery.nicescroll.min.js"></script>
 <script src="js/bzzworld-products.js?v=20261108-world1"></script>
 <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-<script src="js/bzzworld-store.js?v=20261215-ehouse2"></script>
+<script src="js/bzzworld-store.js?v=20261216-wellness1"></script>
 <script src="js/main.js?v=20260928-security1"></script>
     <script src="js/site-motion.js?v=20260929-video2" defer></script>
 </body>

@@ -20,7 +20,7 @@ class SecurityHeaders
 
         $bodyLimit = $request->is('api/analytics/pageview') ? 256 : 1048576;
         $trailingSlashPath = parse_url($request->getRequestUri(), PHP_URL_PATH) ?: $request->getPathInfo();
-        $isCanonicalPage = preg_match('#^/(?:produit/[a-z0-9-]+|categorie/[a-z0-9-]+|boutique|contact|a-propos|formations|consultations|consultation|livres-ebooks|annonces|livraison-retours|mentions-legales|confidentialite|conditions-vente|conditions-utilisation|cookies)/$#D', $trailingSlashPath) === 1;
+        $isCanonicalPage = preg_match('#^/(?:produit/[a-z0-9-]+|categorie/[a-z0-9-]+|programme-bien-etre(?:/[a-z0-9-]+)?|boutique|contact|a-propos|formations|consultations|consultation|livres-ebooks|livraison-retours|mentions-legales|confidentialite|conditions-vente|conditions-utilisation|cookies)/$#D', $trailingSlashPath) === 1;
         if ($request->isMethod('GET') && $isCanonicalPage) {
             $destination = rtrim($trailingSlashPath, '/');
             if ($request->getQueryString() !== null) {

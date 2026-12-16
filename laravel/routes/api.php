@@ -51,3 +51,7 @@ Route::get('/admin/formation-inscriptions', [AdminController::class, 'formations
 Route::delete('/admin/formation-inscriptions/{id}', [AdminController::class, 'deleteFormation']);
 Route::get('/admin/consultations', [AdminController::class, 'consultations']);
 Route::delete('/admin/consultations/{id}', [AdminController::class, 'deleteConsultation']);
+Route::get('/admin/wellness-programs', [AdminController::class, 'wellnessPrograms']);
+Route::post('/admin/wellness-programs', [AdminController::class, 'createWellnessProgram']);
+Route::put('/admin/wellness-programs/{id}', [AdminController::class, 'updateWellnessProgram'])->whereNumber('id');
+Route::post('/admin/wellness-programs/{id}/image', [AdminController::class, 'uploadWellnessProgramImage'])->whereNumber('id');

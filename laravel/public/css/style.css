@@ -10200,11 +10200,11 @@ ol {
 	margin-right: 18px;
 }
 
-.bzz-header .header__menu > ul > li.bzz-menu-announcement > a {
+.bzz-header .header__menu > ul > li.bzz-menu-wellness > a {
 	color: #bb7f00;
 }
 
-.bzz-header .header__menu > ul > li.bzz-menu-announcement > a:before {
+.bzz-header .header__menu > ul > li.bzz-menu-wellness > a:before {
 	background: #e5aa2b;
 	border-radius: 50%;
 	content: "";
@@ -10378,7 +10378,7 @@ select:focus-visible, textarea:focus-visible {
 .home-page .bzz-header .header__right__auth a:hover { color: var(--home-blue); }
 .home-page .bzz-header .header__menu ul li .dropdown { background: #ffffff; }
 .home-page .bzz-header .header__menu ul li .dropdown a { color: var(--home-ink); }
-.home-page .bzz-header .header__menu > ul > li.bzz-menu-announcement > a { color: #8d6100; }
+.home-page .bzz-header .header__menu > ul > li.bzz-menu-wellness > a { color: #8d6100; }
 .home-page .bzz-header .bzz-market-control--header select {
     background: #f3f8fc;
     border-color: #cbdfe9;

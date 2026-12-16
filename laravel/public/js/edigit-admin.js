@@ -10,6 +10,7 @@
     var catalogPromotionCountries = {};
     var discounts = [];
     var deliveryRates = [];
+    var wellnessPrograms = [];
     var formationRequests = [];
     var consultations = [];
     var orders = [];
@@ -95,7 +96,7 @@
     }
 
     function showAdminView(view, focus) {
-        var views = ["overview", "orders", "products", "delivery", "discounts", "formations", "consultations", "testimonials", "analytics"];
+        var views = ["overview", "orders", "products", "delivery", "discounts", "wellness-programs", "formations", "consultations", "testimonials", "analytics"];
         if (views.indexOf(view) === -1) view = "overview";
         document.querySelectorAll("[data-admin-view]").forEach(function (panel) {
             panel.hidden = panel.getAttribute("data-admin-view") !== view;
@@ -142,6 +143,15 @@
                 resetForm();
                 openProductEditor();
             }
+            if (event.target.closest("[data-wellness-program-create]")) {
+                resetWellnessProgramForm();
+                openWellnessProgramEditor();
+            }
+            var wellnessEdit = event.target.closest("[data-wellness-program-edit]");
+            if (wellnessEdit) {
+                var wellnessProgram = wellnessPrograms.find(function (item) { return String(item.id) === wellnessEdit.getAttribute("data-wellness-program-edit"); });
+                if (wellnessProgram) fillWellnessProgramForm(wellnessProgram);
+            }
             var edit = event.target.closest("[data-admin-featured-edit]");
             if (edit) {
                 var product = products.find(function (item) { return item.id === edit.getAttribute("data-admin-featured-edit"); });
@@ -173,6 +183,188 @@
         });
         window.addEventListener("hashchange", function () { showAdminView(location.hash.slice(1)); });
         window.addEventListener("popstate", function () { showAdminView(location.hash.slice(1)); });
+    }
+
+    function parseProgramLines(value) {
+        return value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    }
+
+    function parseProgramSchedule(value) {
+        return parseProgramLines(value).map(function (line, index) {
+            var separator = line.indexOf("|");
+            return separator === -1
+                ? { title: "Étape " + (index + 1), description: line }
+                : { title: line.slice(0, separator).trim(), description: line.slice(separator + 1).trim() };
+        });
+    }
+
+    function parseProgramGallery(value) {
+        return parseProgramLines(value).map(function (line) {
+            var separator = line.indexOf("|");
+            return {
+                image: (separator === -1 ? line : line.slice(0, separator)).trim(),
+                alt: separator === -1 ? "Visuel du programme" : line.slice(separator + 1).trim()
+            };
+        });
+    }
+
+    function wellnessProgramPayload() {
+        return {
+            name: qs("#wellness-program-name").value.trim(),
+            slug: qs("#wellness-program-slug").value.trim(),
+            duration: qs("#wellness-program-duration").value.trim(),
+            summary: qs("#wellness-program-description").value.trim(),
+            description: qs("#wellness-program-presentation").value.trim(),
+            objectives: parseProgramLines(qs("#wellness-program-objectives").value),
+            benefits: parseProgramLines(qs("#wellness-program-benefits").value),
+            schedule: parseProgramSchedule(qs("#wellness-program-steps").value),
+            recommendations: parseProgramLines(qs("#wellness-program-recommendations").value),
+            supportProducts: parseProgramLines(qs("#wellness-program-products").value),
+            image: qs("#wellness-program-image").value.trim(),
+            imageAlt: qs("#wellness-program-image-alt").value.trim(),
+            gallery: parseProgramGallery(qs("#wellness-program-gallery").value),
+            published: qs("#wellness-program-published").checked,
+            sortOrder: Number(qs("#wellness-program-order").value)
+        };
+    }
+
+    function renderWellnessPrograms() {
+        var container = qs("#admin-wellness-programs");
+        if (!container) return;
+        if (!wellnessPrograms.length) {
+            container.textContent = "Aucun programme. Utilisez « Nouveau » pour en créer un.";
+            return;
+        }
+        container.innerHTML = wellnessPrograms.map(function (program) {
+            var status = program.published ? "Publié" : "Brouillon";
+            return '<article class="admin-wellness-program">' +
+                (program.image ? '<img src="' + escapeHtml(program.image.charAt(0) === "/" ? program.image : "/" + program.image) + '" alt="" loading="lazy">' : '<div class="admin-wellness-program__placeholder" aria-hidden="true">Image à ajouter</div>') +
+                '<div class="admin-wellness-program__content"><h3>' + escapeHtml(program.name) + '</h3>' +
+                '<p>' + escapeHtml(program.duration) + ' · ' + escapeHtml(status) + '</p>' +
+                '<p><code>/programme-bien-etre/' + escapeHtml(program.slug) + '</code></p>' +
+                '<button type="button" data-wellness-program-edit="' + escapeHtml(program.id) + '">Modifier</button></div></article>';
+        }).join("");
+    }
+
+    function refreshWellnessPrograms() {
+        setText("#admin-wellness-program-status", "Chargement des programmes…");
+        return api.request("/api/admin/wellness-programs").then(function (data) {
+            wellnessPrograms = Array.isArray(data.programs) ? data.programs : [];
+            renderWellnessPrograms();
+            setText("#admin-wellness-program-status", wellnessPrograms.length + (wellnessPrograms.length === 1 ? " programme chargé." : " programmes chargés."));
+            return wellnessPrograms;
+        }).catch(function (error) {
+            setText("#admin-wellness-programs", error.message || "Impossible de charger les programmes. Réessayez.");
+            setText("#admin-wellness-program-status", "Le chargement des programmes a échoué.");
+            throw error;
+        });
+    }
+
+    function resetWellnessProgramForm() {
+        var form = qs("#wellness-program-form");
+        if (!form) return;
+        form.reset();
+        qs("#wellness-program-id").value = "";
+        qs("#wellness-program-slug").readOnly = false;
+        qs("#wellness-program-slug").dataset.edited = "";
+        qs("#wellness-program-order").value = "0";
+        qs("#wellness-program-form-title").textContent = "Nouveau programme";
+        setText("#wellness-program-feedback", "");
+    }
+
+    function openWellnessProgramEditor() {
+        showAdminView("wellness-programs", true);
+        qs("#wellness-program-name").focus({ preventScroll: true });
+        qs("#wellness-program-form").scrollIntoView({ block: "start", behavior: "instant" });
+    }
+
+    function fillWellnessProgramForm(program) {
+        qs("#wellness-program-id").value = program.id;
+        qs("#wellness-program-name").value = program.name || "";
+        qs("#wellness-program-slug").value = program.slug || "";
+        qs("#wellness-program-slug").readOnly = true;
+        qs("#wellness-program-duration").value = program.duration || "";
+        qs("#wellness-program-description").value = program.summary || "";
+        qs("#wellness-program-presentation").value = program.description || "";
+        qs("#wellness-program-objectives").value = (program.objectives || []).join("\n");
+        qs("#wellness-program-benefits").value = (program.benefits || []).join("\n");
+        qs("#wellness-program-steps").value = (program.schedule || []).map(function (step) { return step.title + " | " + step.description; }).join("\n");
+        qs("#wellness-program-recommendations").value = (program.recommendations || []).join("\n");
+        qs("#wellness-program-products").value = (program.supportProducts || []).join("\n");
+        qs("#wellness-program-image").value = program.image || "";
+        qs("#wellness-program-image-alt").value = program.imageAlt || "";
+        qs("#wellness-program-gallery").value = (program.gallery || []).map(function (visual) { return visual.image + " | " + visual.alt; }).join("\n");
+        qs("#wellness-program-order").value = program.sort_order || program.sortOrder || 0;
+        qs("#wellness-program-published").checked = !!program.published;
+        qs("#wellness-program-form-title").textContent = "Modifier " + program.name;
+        setText("#wellness-program-feedback", "");
+        openWellnessProgramEditor();
+    }
+
+    function saveWellnessProgram(event) {
+        event.preventDefault();
+        var form = qs("#wellness-program-form");
+        var button = form.querySelector('[type="submit"]');
+        var id = qs("#wellness-program-id").value;
+        var payload = wellnessProgramPayload();
+        var publishAfterUpload = payload.published;
+        var imageFile = qs("#wellness-program-image-file").files[0];
+        var savedSuccessfully = false;
+        if (!api || !api.request) {
+            setText("#wellness-program-feedback", "Le service est temporairement indisponible. Réessayez dans quelques instants.");
+            return;
+        }
+        button.disabled = true;
+        setText("#wellness-program-feedback", "Enregistrement…");
+
+        if (imageFile && !payload.image) payload.published = false;
+        var save = id
+            ? api.request("/api/admin/wellness-programs/" + encodeURIComponent(id), { method: "PUT", body: payload })
+            : api.request("/api/admin/wellness-programs", { method: "POST", body: payload });
+
+        save.then(function (data) {
+            var saved = data.program;
+            qs("#wellness-program-id").value = saved.id;
+            qs("#wellness-program-slug").readOnly = true;
+            qs("#wellness-program-form-title").textContent = "Modifier " + saved.name;
+            if (!imageFile) return saved;
+            var upload = new FormData();
+            upload.append("image", imageFile);
+            return api.request("/api/admin/wellness-programs/" + encodeURIComponent(saved.id) + "/image", { method: "POST", body: upload }).then(function (imageData) {
+                if (!publishAfterUpload) return imageData.program;
+                var completedPayload = wellnessProgramPayload();
+                completedPayload.image = imageData.program.image;
+                return api.request("/api/admin/wellness-programs/" + encodeURIComponent(saved.id), { method: "PUT", body: completedPayload }).then(function (updated) {
+                    return updated.program;
+                });
+            });
+        }).then(function () {
+            savedSuccessfully = true;
+            resetWellnessProgramForm();
+            setText("#wellness-program-feedback", "Programme enregistré.");
+            return refreshWellnessPrograms().catch(function (error) {
+                setText("#wellness-program-feedback", "Programme enregistré, mais la liste n’a pas pu être actualisée : " + (error.message || "réessayez."));
+            });
+        }).catch(function (error) {
+            setText("#wellness-program-feedback", error.message || "Le programme n’a pas pu être enregistré.");
+        }).finally(function () {
+            button.disabled = false;
+            if (savedSuccessfully) qs("#wellness-program-name").focus({ preventScroll: true });
+        });
+    }
+
+    function wireWellnessPrograms() {
+        var form = qs("#wellness-program-form");
+        if (!form) return;
+        qs("#wellness-program-reset").addEventListener("click", resetWellnessProgramForm);
+        form.addEventListener("submit", saveWellnessProgram);
+        qs("#wellness-program-name").addEventListener("input", function () {
+            var slug = qs("#wellness-program-slug");
+            if (!qs("#wellness-program-id").value && !slug.dataset.edited) slug.value = slugify(this.value);
+        });
+        qs("#wellness-program-slug").addEventListener("input", function () {
+            this.dataset.edited = "true";
+        });
     }
 
     function renderOverview() {
@@ -441,6 +633,7 @@
             ["#admin-recent-orders", "#admin-orders", "#admin-formation-requests", "#admin-consultations", "#admin-testimonials"].forEach(function (selector) { setText(selector, "Données indisponibles. Actualisez la page pour réessayer."); });
             showDashboardError(error);
         });
+        refreshWellnessPrograms().catch(showDashboardError);
         refreshAnalytics();
     }
 
@@ -454,13 +647,15 @@
             requestsLoaded = false;
             products = [];
             discounts = [];
+            wellnessPrograms = [];
+            resetWellnessProgramForm();
             stockFilter = "all";
             search = "";
             qs("#admin-search").value = "";
             qs("#admin-stock-filter").value = "all";
             qs("#product-form").hidden = true;
             ["#admin-total-products", "#admin-active-products", "#admin-stock-alerts", "#admin-formation-count", "#admin-consultation-count", "#admin-order-count", "#admin-testimonial-count", "#admin-revenue", "#admin-views-total", "#admin-chart-total", "#admin-chart-today"].forEach(function (selector) { setText(selector, "—"); });
-            ["#admin-products", "#admin-discounts", "#admin-featured-products", "#admin-recent-orders", "#admin-audience-chart"].forEach(function (selector) { setText(selector, ""); });
+            ["#admin-products", "#admin-discounts", "#admin-featured-products", "#admin-recent-orders", "#admin-audience-chart", "#admin-wellness-programs"].forEach(function (selector) { setText(selector, ""); });
             formationRequests = [];
             consultations = [];
             orders = [];
@@ -1401,6 +1596,7 @@
             if (image && image.tagName === "IMG" && image.hasAttribute("data-admin-image")) image.style.display = "none";
         }, true);
         wireDashboard();
+        wireWellnessPrograms();
         wireEvents();
         if (qs("#admin-analytics-refresh")) qs("#admin-analytics-refresh").addEventListener("click", refreshAnalytics);
         if (api && api.admin) {
