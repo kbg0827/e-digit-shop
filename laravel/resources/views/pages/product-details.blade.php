@@ -113,37 +113,19 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <link rel="stylesheet" href="css/fonts-local.css?v=20260928-security1">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/bootstrap-4.6.2.min.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/font-awesome.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/elegant-icons.css')) ?>" type="text/css">
+    " type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/jquery-ui-1.14.2.min.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/magnific-popup-1.2.0.css')) ?>" type="text/css">
     <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/owl.carousel.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/slicknav.min.css')) ?>" type="text/css">
-    <link rel="stylesheet" href="<?= e(\App\Support\Seo::asset('css/style.css?v=20261216-wellness1')) ?>" type="text/css">
-    <link rel="stylesheet" href="css/site-motion.css?v=20260924-motion1" type="text/css">
+    " type="text/css">
+    @include('partials.store-styles')" type="text/css">
+
 </head>
 
 <body>
     <div id="preloder"><div class="loader"></div></div>
 
-    <div class="offcanvas-menu-overlay"></div>
-    <div class="offcanvas-menu-wrapper">
-        <div class="offcanvas__close">+</div>
-        <ul class="offcanvas__widget"></ul>
-        <div class="offcanvas__logo"><a href="./"><img src="img/logo.png" alt="E-Digit Shop"></a></div>
-        <div id="mobile-menu-wrap"></div>
-        <div class="offcanvas__auth"></div>
-    </div>
-
-    <header class="header">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-xl-3 col-lg-2"><div class="header__logo"><a href="./"><img src="img/logo.png" alt="E-Digit Shop"></a></div></div>
-                <div class="col-xl-6 col-lg-7"><nav class="header__menu"><ul><li><a href="./">Accueil</a></li><li class="active"><a href="./boutique">Boutique</a></li><li><a href="./consultation">Formation &amp; Consultation</a></li><li><a href="./a-propos">À propos</a></li><li><a href="./contact">Contact</a></li></ul></nav></div>
-                <div class="col-lg-3"><div class="header__right"><div class="header__right__auth"></div><ul class="header__right__widget"></ul></div></div>
-            </div>
-            <div class="canvas__open"><i class="fa fa-bars"></i></div>
-        </div>
-    </header>
+    @include('partials.store-header')
 
     <div class="breadcrumb-option">
         <div class="container">
@@ -237,7 +219,7 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
         </div>
     </section>
 
-    <footer class="footer"></footer>
+    @include('partials.store-footer')
 
     <div class="search-model">
         <div class="h-100 d-flex align-items-center justify-content-center">
@@ -257,8 +239,8 @@ if ($hasNumericPrice && preg_match('/^[A-Z]{3}$/D', $rdcCurrency)) {
     <script src="<?= e(\App\Support\Seo::asset('js/jquery.nicescroll.min.js')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-products.js?v=20261108-world1')) ?>"></script>
     <script src="<?= e(\App\Support\Seo::asset('js/edigit-api.js?v=20260929-laravel1')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=20261216-wellness1')) ?>"></script>
-    <script src="<?= e(\App\Support\Seo::asset('js/main.js?v=20260928-security1')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/bzzworld-store.js?v=1.7.7')) ?>"></script>
+    <script src="<?= e(\App\Support\Seo::asset('js/main.js?v=1.7.7')) ?>"></script>
     <script src="js/site-motion.js?v=20260928-security1" defer></script>
 </body>
 

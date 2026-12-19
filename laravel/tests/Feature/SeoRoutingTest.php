@@ -19,7 +19,7 @@ class SeoRoutingTest extends TestCase
         config()->set('seo.site_url', 'https://e-digitshop.com');
         $paths = ['/', '/boutique', '/categorie/nutrition', '/produit/alpha-meta',
             '/a-propos', '/contact', '/formations', '/consultations', '/consultation',
-            '/livres-ebooks', '/annonces', '/mentions-legales', '/confidentialite',
+            '/livres-ebooks', '/programme-bien-etre', '/programme-bien-etre/silvienana', '/mentions-legales', '/confidentialite',
             '/conditions-vente', '/conditions-utilisation', '/cookies', '/livraison-retours',
             '/account.php', '/admin.php', '/checkout.php', '/login.php', '/register.php', '/shop-cart.php', '/404.php'];
         $expected = view('partials.favicon')->render();
@@ -27,6 +27,16 @@ class SeoRoutingTest extends TestCase
         foreach ($paths as $path) {
             $response = $this->get($path)->assertStatus($path === '/404.php' ? 404 : 200);
             $response->assertSee($expected, false);
+            if (! in_array($path, ['/admin.php', '/404.php'], true)) {
+                $response->assertSee('aria-label="Navigation principale"', false)
+                    ->assertSee('aria-controls="store-menu"', false)
+                    ->assertSee('css/elegant-icons.css', false)
+                    ->assertSee('css/slicknav.min.css', false)
+                    ->assertSee('css/site-motion.css', false)
+                    ->assertSee('class="footer"', false);
+                $this->assertSame(1, substr_count($response->getContent(), 'class="header bzz-header"'), $path);
+                $this->assertSame(1, substr_count($response->getContent(), 'css/style.css?'), $path);
+            }
             preg_match_all('/<link\s+rel="(?:icon|apple-touch-icon)"[^>]*>/', $response->getContent(), $icons);
             $this->assertCount(4, $icons[0], $path);
             $response->assertDontSee('rel="icon" type="image/png" href="./img/logo.png"', false);

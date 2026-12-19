@@ -77,6 +77,9 @@
             "cookies": "cookies.php"
         };
 
+        if (previous === "programme-bien-etre") {
+            return "programme-bien-etre.php";
+        }
         if (previous === "produit") {
             return "product-details.php";
         }
@@ -1069,50 +1072,16 @@
 
     function renderHeader() {
         var page = currentPage();
-        var isHome = page === "index.php" || page === "main.php";
-        var isShop = ["shop.php", "product-details.php", "shop-cart.php", "checkout.php"].indexOf(page) !== -1;
-        var isConsultation = ["consultation.php", "formations.php", "consultations.php", "livres-ebooks.php"].indexOf(page) !== -1;
-        var isWellnessProgram = page === "annonces.php" || page === "programme-bien-etre.php" || window.location.pathname.indexOf("/programme-bien-etre") !== -1;
-        var isAbout = page === "a-propos.php";
-        var menu = '' +
-            '<li class="' + (isHome ? "active" : "") + '"><a href="./">Accueil</a></li>' +
-            '<li class="bzz-shop-menu ' + (isShop ? "active" : "") + '">' +
-                '<a href="./boutique">Boutique <i class="fa fa-angle-down" aria-hidden="true"></i></a>' +
-                '<ul class="dropdown">' +
-                    '<li><a href="./boutique">Tous les produits</a></li>' +
-                    '<li><a href="./categorie/nutrition">Nutrition</a></li>' +
-                    '<li><a href="./categorie/beauty">Beauty</a></li>' +
-                    '<li><a href="./categorie/living">Living</a></li>' +
-                    '<li><a href="./categorie/packs">Packs</a></li>' +
-                '</ul>' +
-            '</li>' +
-            '<li class="' + (isConsultation ? "active" : "") + '"><a href="./consultation">Formation &amp; Consultation</a></li>' +
-            '<li class="bzz-menu-wellness ' + (isWellnessProgram ? "active" : "") + '"><a href="/programme-bien-etre">Programme Bien-être</a></li>' +
-            '<li class="' + (isAbout ? "active" : "") + '"><a href="./a-propos">À propos</a></li>' +
-            '<li class="' + (page === "contact.php" ? "active" : "") + '"><a href="./contact">Contact</a></li>';
-
         var meta = pageMeta(page);
         setPageMeta(meta.title, meta.description);
         document.body.classList.add("bzz-storefront");
-
-        document.querySelectorAll(".header").forEach(function (header) {
-            var columns = header.querySelectorAll(".container-fluid > .row > div");
-
-            header.classList.add("bzz-header");
-
-            if (columns.length >= 3) {
-                columns[0].className = "col-xl-2 col-lg-2";
-                columns[1].className = "col-xl-6 col-lg-6";
-                columns[2].className = "col-xl-4 col-lg-4";
-            }
-        });
 
         document.querySelectorAll(".header__logo, .offcanvas__logo").forEach(function (logo) {
             logo.innerHTML = brandLogoMarkup("");
         });
 
-        document.querySelectorAll(".header__menu > ul").forEach(function (list) {
-            list.innerHTML = menu;
+        document.querySelectorAll(".header__menu > ul > li.active > a").forEach(function (link) {
+            link.setAttribute("aria-current", "page");
         });
 
         document.querySelectorAll(".offcanvas__auth").forEach(function (auth) {
@@ -1135,29 +1104,6 @@
                     '<i class="icon_bag_alt" aria-hidden="true"></i><span>Panier</span><b class="tip">0</b>' +
                 '</a>' +
                 '<a class="bzz-header-appointment" href="./consultation#prendre-rendez-vous">Prendre rendez-vous</a>';
-        });
-
-        document.querySelectorAll(".header__right__widget").forEach(function (widget) {
-            widget.innerHTML = "";
-        });
-
-        document.querySelectorAll(".offcanvas__widget").forEach(function (widget) {
-            widget.innerHTML = '' +
-                '<li><span class="icon_search search-switch" aria-label="Rechercher"></span></li>' +
-                '<li><a href="./shop-cart.php" aria-label="Panier"><span class="icon_bag_alt"></span><div class="tip">0</div></a></li>';
-        });
-
-        document.querySelectorAll(".icon_heart_alt").forEach(function (icon) {
-            var link = icon.closest("a");
-            var tip = link ? link.querySelector(".tip") : null;
-
-            if (link) {
-                link.setAttribute("href", "./boutique");
-            }
-
-            if (tip) {
-                tip.textContent = "0";
-            }
         });
 
         renderCartCount();

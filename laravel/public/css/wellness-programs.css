@@ -1,26 +1,20 @@
 .wellness-page {
-    --wellness-navy: #102a43;
-    --wellness-blue: #1f5274;
-    --wellness-gold: #b47712;
-    --wellness-ink: #203040;
-    --wellness-muted: #526579;
-    background: #f7f9fb;
-    color: var(--wellness-ink);
-    font-family: Arial, Helvetica, sans-serif;
+    --wellness-navy: var(--home-navy);
+    --wellness-muted: #465c71;
 }
 
-.wellness-page a {
-    color: #174e72;
+.wellness-main a {
+    color: var(--home-blue);
     text-decoration: underline;
     text-underline-offset: 0.18em;
 }
 
-.wellness-page a:hover {
+.wellness-main a:hover {
     color: #0c304b;
 }
 
-.wellness-page a:focus-visible {
-    outline: 3px solid #8a5700;
+.wellness-main a:focus-visible {
+    outline: 3px solid var(--home-blue);
     outline-offset: 4px;
 }
 
@@ -31,53 +25,26 @@
     position: absolute;
     top: 0.5rem;
     transform: translateY(-160%);
-    z-index: 20;
+    z-index: 110;
 }
 
 .wellness-skip-link:focus {
     transform: translateY(0);
 }
 
-.wellness-header {
-    background: #fff;
-    border-bottom: 1px solid #dce4eb;
-    padding: 1rem 0;
-}
-
-.wellness-header .container,
-.wellness-header nav,
-.wellness-footer .container {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 1.5rem;
-    justify-content: space-between;
-}
-
-.wellness-brand {
-    color: var(--wellness-navy) !important;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    text-decoration: none !important;
-}
-
-.wellness-header nav {
-    gap: 0.75rem 1.25rem;
-}
-
 .wellness-main {
     min-height: 65vh;
+    overflow-wrap: anywhere;
 }
 
 .wellness-hero {
-    background: linear-gradient(120deg, #102a43, #235a77);
-    color: #fff;
+    background: linear-gradient(110deg, #fff, var(--home-wash));
+    color: var(--home-ink);
     padding: clamp(3rem, 8vw, 6.5rem) 0;
 }
 
 .wellness-eyebrow {
-    color: #7a4c00;
+    color: var(--home-blue);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -86,20 +53,22 @@
 }
 
 .wellness-hero .wellness-eyebrow {
-    color: #ffe2a1;
+    color: var(--home-blue);
 }
 
-.wellness-page h1,
-.wellness-page h2,
-.wellness-page h3 {
+.wellness-main h1,
+.wellness-main h2,
+.wellness-main h3 {
     color: var(--wellness-navy);
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
     line-height: 1.2;
 }
 
 .wellness-hero h1 {
-    color: #fff;
-    font-size: clamp(2.2rem, 5vw, 4rem);
+    color: var(--home-navy);
+    font-weight: 400;
+    font-size: clamp(1.85rem, 5vw, 4rem);
     margin-bottom: 1rem;
 }
 
@@ -110,7 +79,7 @@
 }
 
 .wellness-hero .wellness-lead {
-    color: #edf5fa;
+    color: var(--wellness-muted);
     margin: 0;
 }
 
@@ -127,7 +96,7 @@
 
 .wellness-card {
     background: #fff;
-    border: 1px solid #7f8b96;
+    border: 1px solid var(--home-line);
     border-radius: 1rem;
     box-shadow: 0 0.6rem 1.8rem rgb(16 42 67 / 8%);
     display: flex;
@@ -152,7 +121,7 @@
 }
 
 .wellness-card__image-link:hover img {
-    transform: scale(1.025);
+    transform: scale(0.98);
 }
 
 .wellness-card__body {
@@ -163,7 +132,7 @@
 }
 
 .wellness-duration {
-    color: #744700;
+    color: var(--home-blue);
     font-size: 0.9rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
@@ -204,7 +173,7 @@
 
 .wellness-notice {
     background: #fff9eb;
-    border: 1px solid #9a6813;
+    border: 1px solid var(--home-blue);
     border-left: 0.35rem solid #815400;
     border-radius: 0.55rem;
     margin: 2.5rem 0;
@@ -212,7 +181,7 @@
 }
 
 .wellness-notice h2 {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: inherit;
     font-size: 1.2rem;
     font-weight: 700;
     margin: 0 0 0.65rem;
@@ -242,7 +211,7 @@
 }
 
 .wellness-detail {
-    padding-bottom: 3rem;
+    padding-block: 2rem 3rem;
 }
 
 .wellness-detail__hero {
@@ -307,7 +276,7 @@
 }
 
 .wellness-detail__section h3 {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: inherit;
     font-size: 1.05rem;
     font-weight: 700;
     margin: 0 0 0.5rem;
@@ -337,7 +306,7 @@
 }
 
 .wellness-timeline li {
-    border-left: 0.2rem solid #9a6813;
+    border-left: 0.2rem solid var(--home-blue);
     padding: 0.25rem 0 0.25rem 1rem;
 }
 
@@ -360,7 +329,7 @@
 }
 
 .wellness-poster-transcript summary:focus-visible {
-    outline: 3px solid #8a5700;
+    outline: 3px solid var(--home-blue);
     outline-offset: 4px;
 }
 
@@ -401,16 +370,16 @@
     gap: 1.5rem;
     grid-template-columns: minmax(0, 0.85fr) minmax(15rem, 1.15fr);
     padding: clamp(1rem, 3vw, 1.75rem);
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 8rem;
 }
 
 .wellness-slide:target {
-    outline: 3px solid #8a5700;
+    outline: 3px solid var(--home-blue);
     outline-offset: 3px;
 }
 
 .wellness-slide__number {
-    color: #744700;
+    color: var(--home-blue);
     font-size: 0.9rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
@@ -471,36 +440,9 @@
     padding: 1.5rem 0;
 }
 
-.wellness-footer {
-    background: var(--wellness-navy);
-    color: #f4f8fb;
-    padding: 1.5rem 0;
-}
-
-.wellness-footer .container {
-    align-items: flex-start;
-}
-
-.wellness-footer p {
-    margin: 0;
-}
-
-.wellness-footer a {
-    color: #fff;
-}
-
 @media (max-width: 767.98px) {
-    .wellness-header .container {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .wellness-header nav {
-        width: 100%;
-    }
-
     .wellness-detail__hero {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .wellness-detail__visual {
@@ -508,7 +450,7 @@
     }
 
     .wellness-slide {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .wellness-slide__visual {
@@ -520,199 +462,4 @@
     .wellness-card__image-link img {
         transition: none;
     }
-}
-
-/* E-Digit Shop storefront integration */
-.wellness-page {
-    --wellness-navy: #111111;
-    --wellness-blue: #333333;
-    --wellness-gold: #ca1515;
-    --wellness-ink: #111111;
-    --wellness-muted: #666666;
-    background: #f8fbfe;
-    font-family: "Poppins", sans-serif;
-}
-
-.wellness-page a {
-    color: #111111;
-}
-
-.wellness-header {
-    border-bottom: 0;
-}
-
-.wellness-main {
-    min-height: 0;
-}
-
-.wellness-hero {
-    background: #ffffff;
-    border-bottom: 1px solid #e1e1e1;
-    color: #111111;
-    padding: 72px 0 66px;
-}
-
-.wellness-hero h1,
-.wellness-detail__copy h1 {
-    color: #111111;
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 700;
-}
-
-.wellness-hero .wellness-lead {
-    color: #666666;
-}
-
-.wellness-eyebrow,
-.wellness-hero .wellness-eyebrow {
-    color: #ca1515;
-}
-
-.wellness-catalog {
-    padding-top: 56px;
-}
-
-.wellness-grid {
-    gap: 30px;
-}
-
-.wellness-card {
-    border: 1px solid #e1e1e1;
-    border-radius: 8px;
-    box-shadow: 0 8px 26px rgb(17 17 17 / 6%);
-}
-
-.wellness-card__image-link {
-    background: #ffffff;
-}
-
-.wellness-card h2,
-.wellness-detail__section h2,
-.wellness-notice h2 {
-    font-family: Georgia, "Times New Roman", serif;
-}
-
-.wellness-card h2 {
-    color: #111111;
-}
-
-.wellness-duration {
-    color: #ca1515;
-}
-
-.wellness-button {
-    background: #ca1515;
-    border-color: #ca1515;
-    border-radius: 2px;
-    font-size: 14px;
-    text-transform: uppercase;
-}
-
-.wellness-button:hover,
-.wellness-button:focus {
-    background: #111111;
-    border-color: #111111;
-}
-
-.wellness-back {
-    color: #111111;
-    font-weight: 600;
-}
-
-.wellness-detail {
-    padding-bottom: 70px;
-    padding-top: 38px;
-}
-
-.wellness-detail__hero,
-.wellness-detail__section {
-    border-color: #e1e1e1;
-    border-radius: 8px;
-}
-
-.wellness-detail__hero {
-    box-shadow: 0 8px 26px rgb(17 17 17 / 5%);
-}
-
-.wellness-detail__section h2 {
-    color: #111111;
-}
-
-.wellness-detail__section h3 {
-    color: #111111;
-}
-
-.wellness-timeline li {
-    border-left-color: #ca1515;
-}
-
-.wellness-tags li {
-    background: #f6f6f6;
-    border-color: #e1e1e1;
-    color: #111111;
-}
-
-.wellness-notice {
-    background: #fff8f8;
-    border: 1px solid #e8caca;
-    border-left: 4px solid #ca1515;
-}
-
-.wellness-notice h2,
-.wellness-notice p {
-    color: #111111;
-}
-
-.wellness-detail__actions {
-    border-top: 1px solid #e1e1e1;
-}
-
-.wellness-footer {
-    background: #111111;
-}
-
-.wellness-footer a {
-    color: #ffffff;
-}
-
-@media (max-width: 767.98px) {
-    .wellness-hero {
-        padding: 48px 0 44px;
-    }
-
-    .wellness-catalog {
-        padding-top: 38px;
-    }
-
-    .wellness-detail {
-        padding-top: 24px;
-    }
-}
-
-/* Match the storefront header without inheriting the global blue header theme. */
-.wellness-page .header.bzz-header {
-    background: #ffffff;
-    box-shadow: 0 5px 10px rgba(91, 91, 91, 0.1);
-}
-
-.wellness-page .header.bzz-header .header__menu ul li a,
-.wellness-page .header.bzz-header .header__right__auth a,
-.wellness-page .header.bzz-header .header__right__widget li a {
-    color: #111111 !important;
-}
-
-.wellness-page .header.bzz-header .header__menu ul li.active a,
-.wellness-page .header.bzz-header .header__menu ul li:hover a {
-    color: #111111 !important;
-}
-
-.wellness-page .header.bzz-header .header__menu ul li.active a:after,
-.wellness-page .header.bzz-header .header__menu ul li a:after {
-    background: #ca1515;
-}
-
-.wellness-page .header.bzz-header .header__logo,
-.wellness-page .header.bzz-header .header__logo a,
-.wellness-page .header.bzz-header .bzz-logo--image {
-    background: transparent;
 }

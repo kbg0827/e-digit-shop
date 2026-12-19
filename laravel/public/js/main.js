@@ -57,16 +57,30 @@ Created: Colorib
         });
     });
 
-    //Canvas Menu
-    $(".canvas__open").on('click', function () {
-        $(".offcanvas-menu-wrapper").addClass("active");
-        $(".offcanvas-menu-overlay").addClass("active");
-    });
-
-    $(".offcanvas-menu-overlay, .offcanvas__close").on('click', function () {
-        $(".offcanvas-menu-wrapper").removeClass("active");
-        $(".offcanvas-menu-overlay").removeClass("active");
-    });
+    var drawer = document.getElementById("store-menu");
+    var trigger = document.querySelector('[aria-controls="store-menu"]');
+    if (drawer && trigger) {
+        var mobile = window.matchMedia("(max-width: 991px)");
+        function toggleMenu(open) {
+            drawer.inert = !open;
+            drawer.classList.toggle("active", open);
+            $(".offcanvas-menu-overlay").toggleClass("active", open);
+            trigger.setAttribute("aria-expanded", String(open));
+            if (open) {
+                drawer.querySelector(".offcanvas__close").focus();
+            } else if (mobile.matches) {
+                trigger.focus();
+            }
+        }
+        trigger.addEventListener("click", function () { toggleMenu(true); });
+        $(".offcanvas-menu-overlay, .offcanvas__close").on("click", function () { toggleMenu(false); });
+        document.addEventListener("keydown", function (event) {
+            if (!drawer.inert && event.key === "Escape") toggleMenu(false);
+        });
+        mobile.addEventListener("change", function () {
+            if (!drawer.inert) toggleMenu(false);
+        });
+    }
 
     /*------------------
 		Navigation

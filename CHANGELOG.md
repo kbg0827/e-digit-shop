@@ -4,6 +4,13 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.7 - 2026-12-19
+
+- En-tête blanc, navigation, icônes et pied de page communs aux pages publiques Laravel, avec les couleurs de l’accueil.
+- Menu sur deux lignes sur tablette, sélection du tarif lisible et commandes du menu mobile accessibles au clavier.
+- Alignement des cartes, titres et boutons des programmes avec la boutique. Correction de la rubrique active sur les fiches Bien-être.
+- Contrôles de la navigation commune et des liens vers les programmes dans les tests SEO.
+
 ## 1.7.6 - 2026-12-16
 
 - Reprise fidèle des 12 diapositives SilvieNaNa avec leur transcription et leurs visuels originaux, accessibles individuellement depuis un sommaire.

@@ -53,14 +53,14 @@
     <!-- Css Styles -->
     <link rel="stylesheet" href="css/bootstrap-4.6.2.min.css" type="text/css">
     <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
-    <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
+
     <link rel="stylesheet" href="css/jquery-ui-1.14.2.min.css" type="text/css">
     <link rel="stylesheet" href="css/magnific-popup-1.2.0.css" type="text/css">
     <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
-    <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
-    <link rel="stylesheet" href="css/style.css?v=20261216-wellness1" type="text/css">
+
+    @include('partials.store-styles')
     <link rel="stylesheet" href="css/ehouse-project.css?v=20261208-ehouse1" type="text/css">
-    <link rel="stylesheet" href="css/site-motion.css?v=20260929-video2" type="text/css">
+
 </head>
 
 <body class="home-page">
@@ -69,74 +69,7 @@
         <div class="loader"></div>
     </div>
 
-    <!-- Offcanvas Menu Begin -->
-    <div class="offcanvas-menu-overlay"></div>
-    <div class="offcanvas-menu-wrapper">
-        <div class="offcanvas__close">+</div>
-        <ul class="offcanvas__widget">
-            <li><span class="icon_search search-switch"></span></li>
-            <li><a href="./boutique"><span class="icon_heart_alt"></span>
-                <div class="tip">0</div>
-            </a></li>
-            <li><a href="./boutique"><span class="icon_bag_alt"></span>
-                <div class="tip">0</div>
-            </a></li>
-        </ul>
-        <div class="offcanvas__logo">
-            <a href="./"><img src="img/logo.png" alt=""></a>
-        </div>
-        <div id="mobile-menu-wrap"></div>
-        <div class="offcanvas__auth">
-                            <a href="./account.php">Compte</a>
-                            <a href="./consultation">Consultation</a>
-        </div>
-    </div>
-    <!-- Offcanvas Menu End -->
-
-    <!-- Header Section Begin -->
-    <header class="header">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-xl-3 col-lg-2">
-                    <div class="header__logo">
-                        <a href="./"><img src="img/logo.png" alt=""></a>
-                    </div>
-                </div>
-                <div class="col-xl-6 col-lg-7">
-                    <nav class="header__menu">
-                        <ul>
-                            <li class="active"><a href="./">Accueil</a></li>
-                            <li><a href="./boutique">Boutique</a></li>
-                            <li><a href="./consultation">Consultation</a></li>
-                            <li><a href="./account.php">Compte</a></li>
-                            <li><a href="./contact">Contact</a></li>
-                        </ul>
-                    </nav>
-                </div>
-                <div class="col-lg-3">
-                    <div class="header__right">
-                        <div class="header__right__auth">
-                            <a href="./account.php">Compte</a>
-                            <a href="./consultation">Consultation</a>
-                        </div>
-                        <ul class="header__right__widget">
-                            <li><span class="icon_search search-switch"></span></li>
-                            <li><a href="./boutique"><span class="icon_heart_alt"></span>
-                                <div class="tip">0</div>
-                            </a></li>
-                            <li><a href="./boutique"><span class="icon_bag_alt"></span>
-                                <div class="tip">0</div>
-                            </a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="canvas__open">
-                <i class="fa fa-bars"></i>
-            </div>
-        </div>
-    </header>
-    <!-- Header Section End -->
+    @include('partials.store-header')
 
     <!-- Homepage composition -->
 <main id="main-content">
@@ -221,15 +154,7 @@
 
 </main>
 
-<!-- Footer Section Begin -->
-<footer class="footer">
-    <div class="container home-footer-fallback">
-        <p>E-Digit Shop · Kinshasa, RDC</p>
-        <p><a href="./boutique">Boutique</a> · <a href="./contact">Contact</a> · <a href="./confidentialite">Confidentialité</a></p>
-        <nav aria-label="Services et informations"><a href="./formations">Formations</a> · <a href="./consultations">Consultations</a> · <a href="./livres-ebooks">Livres et ebooks</a> · <a href="./programme-bien-etre">Programme Bien-être</a> · <a href="./conditions-utilisation">Conditions d’utilisation</a></nav>
-    </div>
-</footer>
-<!-- Footer Section End -->
+@include('partials.store-footer')
 
 <!-- Search Begin -->
 <div class="search-model">
@@ -254,8 +179,8 @@
 <script src="js/jquery.nicescroll.min.js"></script>
 <script src="js/bzzworld-products.js?v=20261108-world1"></script>
 <script src="js/edigit-api.js?v=20260929-laravel1"></script>
-<script src="js/bzzworld-store.js?v=20261216-wellness1"></script>
-<script src="js/main.js?v=20260928-security1"></script>
+<script src="js/bzzworld-store.js?v=1.7.7"></script>
+<script src="js/main.js?v=1.7.7"></script>
     <script src="js/site-motion.js?v=20260929-video2" defer></script>
 </body>
 
