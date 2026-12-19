@@ -45,65 +45,13 @@
                 </figure>
             </header>
 
-            @if ($program['slug'] === 'silvienana')
-                <details class="wellness-detail__section wellness-poster-transcript">
-                    <summary>Transcription complète de l’affiche SilvieNaNa</summary>
-                    <div class="wellness-poster-transcript__content">
-                        <h2>Programme SilvieNaNa</h2>
-                        <p>Jeûne Intermittent &amp; Activation de l’Autophagie</p>
-                        <p>Retrouver son Bien-Être &amp; sa Jeunesse</p>
-                        <p>en 28 jours avec Alpha Meta</p>
-                        <h3>Programme de 28 jours</h3>
-                        <ul class="wellness-list">
-                            <li>12 sachets Alpha Meta / Jour</li>
-                            <li>1 repas Bio. / jour</li>
-                            <li>3L d’eau structurée / jour</li>
-                        </ul>
-                        <h3>Fenêtre de Jeûne</h3>
-                        <p>16 h – 18 h (Exemple : 20 h – 12 h)</p>
-                        <p>Favorise l’autophagie et la régénération cellulaire</p>
-                        <h3>NOTE</h3>
-                        <ul class="wellness-list">
-                            <li>10 boîtes Alpha Meta pour le programme de 28 jours</li>
-                            <li>Si nécessaire boire des jus &amp; potages naturels</li>
-                            <li>Faire 30min – 1h d’activité physique à son rythme</li>
-                            <li>Eviter les viandes rouge</li>
-                        </ul>
-                        <p>Dr Taila Wenie</p>
-                        <p>3H LifeStyle | Healthy. Happy. Harmony</p>
-                    </div>
-                </details>
-                <section class="wellness-detail__section wellness-slide-section" aria-labelledby="silvienana-slides-title">
-                    <h2 id="silvienana-slides-title">Les 12 diapositives du programme SilvieNaNa</h2>
-                    <p>Transcription et visuels originaux, dans l’ordre du document source.</p>
-                    <nav class="wellness-slide-nav" aria-label="Sommaire des diapositives SilvieNaNa">
-                        <ol>
-                            @foreach ($program['schedule'] as $index => $slide)
-                                <li><a href="#silvienana-slide-{{ $index + 1 }}">Diapositive {{ $index + 1 }} : {{ $slide['title'] }}</a></li>
-                            @endforeach
-                        </ol>
-                    </nav>
-                    <div class="wellness-slides">
-                        @foreach ($program['schedule'] as $index => $slide)
-                            <article class="wellness-slide" id="silvienana-slide-{{ $index + 1 }}" tabindex="-1" aria-labelledby="silvienana-slide-title-{{ $index + 1 }}">
-                                <div class="wellness-slide__copy">
-                                    <p class="wellness-slide__number">Diapositive {{ $index + 1 }} sur {{ count($program['schedule']) }}</p>
-                                    <h3 id="silvienana-slide-title-{{ $index + 1 }}">{{ $slide['title'] }}</h3>
-                                    <p class="wellness-slide__transcript">{{ $slide['description'] }}</p>
-                                </div>
-                                @if (isset($program['gallery'][$index]))
-                                    <figure class="wellness-slide__visual">
-                                        <img src="{{ asset($program['gallery'][$index]['image']) }}" alt="{{ $program['gallery'][$index]['alt'] }}" width="1022" height="1022" loading="lazy" decoding="async">
-                                    </figure>
-                                @endif
-                            </article>
-                        @endforeach
-                    </div>
-                </section>
-            @else
+            @php
+                $silvieSource = $program['slug'] === 'silvienana' ? require resource_path('views/data/silvienana.php') : null;
+            @endphp
+            @if (! $silvieSource || $program['description'] !== $program['summary'] || count($program['benefits']) || count($program['objectives']) || count($program['recommendations']) || count($program['supportProducts']) || $program['schedule'] != $silvieSource['slides'] || $program['gallery'] != $silvieSource['gallery'])
                 <section class="wellness-detail__section" aria-labelledby="program-description-title">
                     <h2 id="program-description-title">Présentation du programme</h2>
-                    <p>{{ $program['description'] }}</p>
+                    <p>{!! nl2br(e($program['description'])) !!}</p>
                 </section>
 
                 @if (count($program['objectives']))
@@ -129,7 +77,7 @@
                     </section>
                 @endif
 
-                @if (count($program['schedule']))
+                @if (count($program['schedule']) && $program['schedule'] != ($silvieSource['slides'] ?? []))
                     <section class="wellness-detail__section" aria-labelledby="program-schedule-title">
                         <h2 id="program-schedule-title">Déroulement décrit</h2>
                         <ol class="wellness-timeline">
@@ -165,7 +113,7 @@
                     </section>
                 @endif
 
-                @if (count($program['gallery']))
+                @if (count($program['gallery']) && $program['gallery'] != ($silvieSource['gallery'] ?? []))
                     <section class="wellness-detail__section" aria-labelledby="program-gallery-title">
                         <h2 id="program-gallery-title">Visuels et supports</h2>
                         <div class="wellness-gallery">
@@ -177,6 +125,63 @@
                         </div>
                     </section>
                 @endif
+            @endif
+
+            @if ($program['slug'] === 'silvienana')
+                <details class="wellness-detail__section wellness-poster-transcript">
+                    <summary>Transcription complète de l’affiche SilvieNaNa</summary>
+                    <div class="wellness-poster-transcript__content">
+                        <h2>Programme SilvieNaNa</h2>
+                        <p>Jeûne Intermittent &amp; Activation de l’Autophagie</p>
+                        <p>Retrouver son Bien-Être &amp; sa Jeunesse</p>
+                        <p>en 28 jours avec Alpha Meta</p>
+                        <h3>Programme de 28 jours</h3>
+                        <ul class="wellness-list">
+                            <li>12 sachets Alpha Meta / Jour</li>
+                            <li>1 repas Bio. / jour</li>
+                            <li>3L d’eau structurée / jour</li>
+                        </ul>
+                        <h3>Fenêtre de Jeûne</h3>
+                        <p>16 h – 18 h (Exemple : 20 h – 12 h)</p>
+                        <p>Favorise l’autophagie et la régénération cellulaire</p>
+                        <h3>NOTE</h3>
+                        <ul class="wellness-list">
+                            <li>10 boîtes Alpha Meta pour le programme de 28 jours</li>
+                            <li>Si nécessaire boire des jus &amp; potages naturels</li>
+                            <li>Faire 30min – 1h d’activité physique à son rythme</li>
+                            <li>Eviter les viandes rouge</li>
+                        </ul>
+                        <p>Dr Taila Wenie</p>
+                        <p>3H LifeStyle | Healthy. Happy. Harmony</p>
+                    </div>
+                </details>
+                <section class="wellness-detail__section wellness-slide-section" aria-labelledby="silvienana-slides-title">
+                    <h2 id="silvienana-slides-title">Les 12 diapositives du programme SilvieNaNa</h2>
+                    <p>Transcription et visuels originaux, dans l’ordre du document source.</p>
+                    <nav class="wellness-slide-nav" aria-label="Sommaire des diapositives SilvieNaNa">
+                        <ol>
+                            @foreach ($silvieSource['slides'] as $index => $slide)
+                                <li><a href="#silvienana-slide-{{ $index + 1 }}">Diapositive {{ $index + 1 }} : {{ $slide['title'] }}</a></li>
+                            @endforeach
+                        </ol>
+                    </nav>
+                    <div class="wellness-slides">
+                        @foreach ($silvieSource['slides'] as $index => $slide)
+                            <article class="wellness-slide" id="silvienana-slide-{{ $index + 1 }}" tabindex="-1" aria-labelledby="silvienana-slide-title-{{ $index + 1 }}">
+                                <div class="wellness-slide__copy">
+                                    <p class="wellness-slide__number">Diapositive {{ $index + 1 }} sur {{ count($silvieSource['slides']) }}</p>
+                                    <h3 id="silvienana-slide-title-{{ $index + 1 }}">{{ $slide['title'] }}</h3>
+                                    <p class="wellness-slide__transcript">{{ $slide['description'] }}</p>
+                                </div>
+                                @if (isset($silvieSource['gallery'][$index]))
+                                    <figure class="wellness-slide__visual">
+                                        <img src="{{ asset($silvieSource['gallery'][$index]['image']) }}" alt="{{ $silvieSource['gallery'][$index]['alt'] }}" width="1022" height="1022" loading="lazy" decoding="async">
+                                    </figure>
+                                @endif
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
             @endif
 
             <div class="wellness-detail__actions">

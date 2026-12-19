@@ -4,6 +4,10 @@ Le fichier `VERSION` contient le numéro de la dernière livraison de référenc
 Chaque livraison correspond à un tag Git annoté `vX.Y.Z`. Les commits entre deux
 livraisons décrivent les étapes de travail sans créer une nouvelle livraison.
 
+## 1.7.8 - 2026-12-19
+
+- Conservation des textes et du déroulement modifiés dans l’administration lors de la publication des douze diapositives SilvieNaNa. Les diapositives sont désormais indépendantes du planning personnalisé.
+
 ## 1.7.7 - 2026-12-19
 
 - En-tête blanc, navigation, icônes et pied de page communs aux pages publiques Laravel, avec les couleurs de l’accueil.

@@ -63,6 +63,29 @@ class WellnessProgramTest extends TestCase
             ->assertSee('ne constituent ni un avis médical ni une garantie de résultat');
     }
 
+    public function test_silvienana_keeps_custom_content_alongside_the_original_slides(): void
+    {
+        $program = DB::table('wellness_programs')->where('slug', 'silvienana');
+        $program->update([
+            'summary' => 'Résumé personnalisé',
+            'description' => 'Présentation personnalisée',
+            'benefits' => json_encode(['Bénéfice personnalisé'], JSON_THROW_ON_ERROR),
+            'schedule' => json_encode([['title' => 'Étape personnalisée', 'description' => 'Activité du matin']], JSON_THROW_ON_ERROR),
+            'image' => 'img/programmes/silvienana.jpg',
+            'gallery' => '[]',
+            'updated_at' => now()->addDay(),
+        ]);
+        $migration = require database_path('migrations/2026_12_16_133856_update_silvienana_with_original_slides.php');
+        $migration->up();
+        $this->get('/programme-bien-etre/silvienana')->assertOk()
+            ->assertSee('Résumé personnalisé')->assertSee('Présentation personnalisée')
+            ->assertSee('Bénéfice personnalisé')->assertSee('Étape personnalisée')
+            ->assertSee('silvienana-affiche.webp')->assertSee('Diapositive 12 sur 12')
+            ->assertSee('silvienana-slide-12.webp')->assertDontSee('Diapositive 13 sur');
+        $migration->down();
+        $this->assertSame('Présentation personnalisée', $program->value('description'));
+    }
+
     public function test_legacy_announcement_urls_redirect_and_unpublished_programs_are_hidden(): void
     {
         $this->get('/annonces')->assertStatus(301)->assertRedirect('/programme-bien-etre');
